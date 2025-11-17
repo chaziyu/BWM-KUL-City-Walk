@@ -2,88 +2,187 @@
 body, html {
     margin: 0;
     padding: 0;
-    overflow: hidden; /* Prevents scrolling on the main page */
+    overflow: hidden;
 }
-
 #map { 
     width: 100vw; 
     height: 100vh; 
-    height: 100dvh; /* FIX: Prevents address bar glitches on mobile */
-    z-index: 1; 
+    height: 100dvh;
+    z-index: 1;
     position: absolute;
     top: 0;
     left: 0;
 }
 
-/* --- 2. UI LAYER INTERACTION (CRITICAL FIX) --- */
-/* This ensures you can click the Map PINS even though the UI is on top */
-/* Add this to section 2 of your style.css */
-#btnChat {
-    pointer-events: auto; 
+/* --- 2. UI LAYOUT --- */
+#progress-container {
+    pointer-events: none;
+}
+#progress-container > div {
+    pointer-events: auto;
+}
+/* MODIFIED: Added #btnChallenge */
+#btnChat, #btnPassport, #btnRecenter, #btnChallenge {
+    z-index: 1000;
 }
 
-
-
-#game-ui {
-    position: absolute;
-    inset: 0;      /* Full screen */
-    z-index: 100;  /* Above the map */
-    pointer-events: none; /* <--- MAGICAL LINE: Lets clicks pass through to Map */
-}
-
-/* Re-enable clicking for Buttons and Inputs inside the UI */
-#game-ui button, 
-#game-ui input, 
-#game-ui a,
-#game-ui .bg-white, /* Makes the card backgrounds clickable */
-#btnRecenter {
-    pointer-events: auto; 
-}
-
-/* --- 3. TRANSITIONS & MODALS --- */
-
-#gatekeeper, #staff-screen, #rewardModal, #siteModal { 
-    transition: opacity 0.3s ease; 
-    z-index: 2000; /* Ensure Modals are always on TOP of everything */
-}
-
-/* --- 4. ANIMATIONS --- */
-
-@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-.animate-bounce-up { animation: slideUp 0.3s ease-out; }
-
+/* --- 3. TRANSITIONS & ANIMATIONS --- */
 @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 .animate-fade-in { animation: fadeIn 1s ease-out forwards; }
-
 @keyframes slideUpFade { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 .animate-slide-up { opacity: 0; animation: slideUpFade 0.8s ease-out 0.3s forwards; }
 
-/* --- 5. GAMIFICATION STYLES --- */
+/* --- 4. "CLASSIC" MODAL STYLE (Site & Passport) --- */
+.classic-modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.classic-modal-content {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    max-width: 500px;
+    width: 90%;
+    overflow: hidden;
+    animation: slideUpFade 0.3s ease-out forwards;
+    position: relative;
+}
 
-/* Turns the default Blue Leaflet marker into Gold */
+/* --- 5. "MODERN" MODAL STYLE (Chatbox) --- */
+.modern-modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 2000;
+    transition: opacity 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.modern-modal-content {
+    height: 70vh;
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    max-width: 500px;
+    width: 90%;
+    animation: slideUpFade 0.3s ease-out forwards;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- 6. GAMIFICATION STYLES --- */
 .marker-visited {
     filter: hue-rotate(140deg) brightness(1.2) saturate(3);
-    transition: filter 0.5s ease; /* Smooth color change */
+    transition: filter 0.5s ease;
 }
 
-/* Confetti/Pulse effect for reward text */
-#rewardModal .text-6xl {
-    animation: pulse 1s infinite;
+/* --- 7. PASSPORT GRID STYLES --- */
+.passport-stamp {
+    position: relative;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid #eee;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
 }
-@keyframes pulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.2); }
+.passport-stamp img {
+    display: block;
+    width: 100%;
+    height: 80px; /* Small square-ish image */
+    object-fit: cover;
+}
+.passport-stamp p {
+    font-size: 10px;
+    font-weight: bold;
+    text-align: center;
+    background: rgba(255,255,255,0.9);
+    padding: 4px;
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    color: #333;
+}
+.grayscale {
+    filter: grayscale(100%);
+    opacity: 0.6;
 }
 
-/* --- 6. SPECIFIC ELEMENTS --- */
-
-/* Optional: Add to section 6 for layout */
-#btnChat {
-    z-index: 1000; /* Above map, below modals */
+/* ---
+8. NEW USER LOCATION PIN
+---
+*/
+.user-location-pin {
+    background-color: #10B981; /* Green */
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 3px solid #ffffff;
+    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    
+    /* MODIFIED: Set default animation to medium */
+    animation: pulse-animation-medium 1.5s infinite;
 }
 
-/* Recenter Button */
-#btnRecenter {
-    z-index: 1000; /* Above map, below modals */
-    /* Ensure it has pointer-events: auto (handled in section 2, but good to double check) */
+/* Renamed old animation to medium */
+@keyframes pulse-animation-medium {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.7; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* ADDED: New animation speeds */
+@keyframes pulse-animation-slow {
+    0% { transform: scale(1); opacity: 0.8; }
+    50% { transform: scale(1.2); opacity: 0.5; }
+    100% { transform: scale(1); opacity: 0.8; }
+}
+
+@keyframes pulse-animation-fast {
+    0% { transform: scale(1.2); opacity: 1; }
+    50% { transform: scale(1.6); opacity: 1; }
+    100% { transform: scale(1.2); opacity: 1; }
+}
+
+/* ADDED: Classes to trigger new animations */
+.pulse-slow {
+    animation: pulse-animation-slow 3s infinite !important;
+}
+.pulse-medium {
+    animation: pulse-animation-medium 1.5s infinite !important;
+}
+.pulse-fast {
+    animation: pulse-animation-fast 0.7s infinite !important;
+}
+
+
+/* --- 9. NEW UI ADDITIONS --- */
+#logoOverlay {
+    position: fixed;
+    top: 15px; 
+    right: 15px;
+    z-index: 1000;
+    pointer-events: none;
+    
+    background-color: white;
+    border-radius: 8px;
+    padding: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    width: 120px; 
+}
+#logoOverlay img {
+    width: 80px; 
+    height: 80px;
+    display: block;
+    margin: 0 auto 8px auto; 
+}
+#logoOverlay p {
+    font-size: 10px;
+    font-weight: 600; 
+    color: #333;
+    text-align: center;
+    line-height: 1.2;
+    letter-spacing: 0.5px;
 }
