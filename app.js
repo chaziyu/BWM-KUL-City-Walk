@@ -1,3 +1,6 @@
+//PROBLEM: Kedai Ubat Kwong Ban Heng is not there anymore!!!
+//The garden flower stall is also not there anymore. Only the teochew association
+
 // --- CONFIGURATION ---
 const HISTORY_WINDOW_SIZE = 10;
 const MAX_MESSAGES_PER_SESSION = 10;
@@ -7,7 +10,24 @@ const SESSION_DURATION = 24 * 60 * 60 * 1000; // 24 hours
 let map = null;
 let visitedSites = JSON.parse(localStorage.getItem('jejak_visited')) || [];
 let discoveredSites = JSON.parse(localStorage.getItem('jejak_discovered')) || [];
-const TOTAL_SITES = 13; 
+// Data cleanup: remove deprecated site IDs (8 and 10) from stored state
+/*
+(() => {
+    const removedIds = ['8', '10'];
+    const normalize = (ids) => (Array.isArray(ids) ? ids.map(String).filter(id => !removedIds.includes(id)) : []);
+    const newVisited = normalize(visitedSites);
+    const newDiscovered = normalize(discoveredSites);
+    if (newVisited.length !== visitedSites.length) {
+        visitedSites = newVisited;
+        localStorage.setItem('jejak_visited', JSON.stringify(visitedSites));
+    }
+    if (newDiscovered.length !== discoveredSites.length) {
+        discoveredSites = newDiscovered;
+        localStorage.setItem('jejak_discovered', JSON.stringify(discoveredSites));
+    }
+})();
+*/
+const TOTAL_SITES = 11; 
 let allSiteData = []; 
 let chatHistory = [];
 let userMessageCount = parseInt(localStorage.getItem('jejak_message_count')) || 0;
@@ -15,6 +35,19 @@ let currentModalSite = null; // To track the currently open pin
 let currentModalMarker = null; // To track the currently open marker
 let userMarker = null; // Make userMarker global for proximity pulse
 let solvedRiddle = JSON.parse(localStorage.getItem('jejak_solved_riddle')) || {};
+// Get or Create a unique Device ID for this browser
+let markersLayer = null;  // New: Layer group for markers
+let polygonsLayer = null; // New: Layer group for polygons
+const ZOOM_THRESHOLD = 18; // New: Define the zoom level where the switch happens
+let allMarkers = {}; // NEW: Global object to store all Leaflet marker objects by site ID.
+let allPolygons = {}; // NEW: Global object to store all Leaflet polygon objects by site ID.
+const VISITED_POLYGON_COLOR = '#007bff'; // Blue color for visited polygons
+// --- END NEW FIXES ---
+let deviceId = localStorage.getItem('bwm_device_id');
+if (!deviceId) {
+    deviceId = 'device-' + Math.random().toString(36).substr(2, 9);
+    localStorage.setItem('bwm_device_id', deviceId);
+}
 
 // --- ADDED: DAILY RIDDLE DATABASE ---
 const allRiddles = [
@@ -25,28 +58,112 @@ const allRiddles = [
     { q: "My Art Deco clock tower was built in 1937 to commemorate the coronation of King George VI.", a: "5" },
     { q: "I am KL's oldest Chinese temple, and I am uniquely angled to follow Feng Shui principles.", a: "6" },
     { q: "I am an unusual triangular building with no 'five-foot way' and whimsical garlic-shaped finials on my roof.", a: "7" },
-    { q: "I am a traditional medicine shop, a 'living museum' for over 30 years, where you can still buy herbs.", a: "8" },
     { q: "In 1932, I was the tallest building in KL, standing at 85 feet. I also housed Radio Malaya.", a: "9" },
-    { q: "I am not a building, but a fragrant stop where artisans weave fresh flower garlands.", a: "10" },
     { q: "My prayer services are held in both Arabic and Tamil, a unique feature for a mosque in this area.", a: "11" },
     { q: "I am Malaysia's oldest existing jewellers, founded by a man who was shipwrecked!", a: "12" },
     { q: "I was KL's only theatre, but I was heavily damaged by a major fire in the 1980s.", a: "13" }
 ];
 
 // --- DOM Elements ---
-let siteModal, siteModalImage, siteModalLabel, siteModalTitle, siteModalInfo, siteModalQuizArea, siteModalQuizQ, siteModalQuizInput, siteModalQuizBtn, siteModalQuizResult, closeSiteModal, siteModalAskAI, siteModalDirections, siteModalCheckInBtn, siteModalSolveChallengeBtn;
+let siteModal, siteModalImage, siteModalLabel, siteModalTitle, siteModalInfo, siteModalQuizArea, siteModalQuizQ, siteModalQuizInput, siteModalQuizBtn, siteModalQuizResult, closeSiteModal, siteModalAskAI, siteModalDirections, siteModalCheckInBtn, siteModalSolveChallengeBtn, siteModalMoreBtn, siteModalMoreContent, siteModalMore;
 let chatModal, closeChatModal, chatHistoryEl, chatInput, chatSendBtn, chatLimitText;
 let passportModal, closePassportModal, passportInfo, passportGrid;
 let welcomeModal, closeWelcomeModal;
 let congratsModal, closeCongratsModal, shareWhatsAppBtn;
 let challengeModal, closeChallengeModal, btnChallenge, challengeRiddle, challengeResult;
 let chaChingSound;
+let siteModalHintBtn, siteModalHintText;
+
+//BUG FIX
+// --- UTILITY FUNCTION FOR SAFELY MANAGING MARKER STATE ---
+function safelyUpdateMarkerVisitedState(marker, isVisited) {
+    // 1. Persist state on the Leaflet object (Custom Property)
+    marker.options.isVisited = isVisited;
+
+    // 2. Safely apply the CSS class to the icon (if currently rendered)
+    if (marker && marker._icon) {
+        if (isVisited) {
+            marker._icon.classList.add('marker-visited');
+        } else {
+            marker._icon.classList.remove('marker-visited');
+        }
+    }
+}
+
+// NEW HELPER: Safely updates the polygon's color
+function safelyUpdatePolygonVisitedState(siteId, isVisited) {
+    const polygon = allPolygons[siteId];
+    if (polygon) {
+        if (isVisited) {
+            polygon.setStyle({
+                color: VISITED_POLYGON_COLOR, // Blue Outline
+                fillColor: VISITED_POLYGON_COLOR, // Blue Fill
+                fillOpacity: 0.2 // Reduced opacity for visited
+            });
+        } else {
+            // Logic to revert to original colors if needed (for completeness)
+            const site = allSiteData.find(s => s.id === siteId);
+            if (site) {
+                const { markerColor, fillColor } = getSiteColors(site);
+                polygon.setStyle({
+                    color: markerColor,
+                    fillColor: fillColor,
+                    fillOpacity: 0.5 
+                });
+            }
+        }
+    }
+}
+
+//MAP LOGIC
+// 2. The Switcher Function (No "site" variable needed here!)
+// --- MAP VISIBILITY TOGGLE ---
+function updateVisibility() {
+    // Safety check: ensure map and layers are initialized before proceeding
+    if (!map || !markersLayer || !polygonsLayer) return;
+
+    const currentZoom = map.getZoom();
+
+    if (currentZoom >= ZOOM_THRESHOLD) {
+        // Zoomed in: Show Polygons, Hide Markers
+        if (map.hasLayer(markersLayer)) map.removeLayer(markersLayer);
+        if (!map.hasLayer(polygonsLayer)) map.addLayer(polygonsLayer);
+    } else {
+        // Zoomed out: Show Markers, Hide Polygons
+        if (map.hasLayer(polygonsLayer)) map.removeLayer(polygonsLayer);
+        if (!map.hasLayer(markersLayer)) map.addLayer(markersLayer);
+    }
+}
+
+// --- UTILITY FUNCTION FOR COLOR CODING BASED ON ID ---
+function getSiteColors(site) {
+    const isMainLocation = /^\d+$/.test(site.id); // Checks if ID is a number (1, 2, 3...)
+
+    if (isMainLocation) {
+        // Colors for Main Heritage Sites (Numerical ID: 1, 2, 3...)
+        const markerColor = "#A0522D"; // Sienna Brown
+        const fillColor = "#DEB887";   // Light Tan for polygon fill
+        const className = 'main-marker-pin';
+        return { markerColor, fillColor, className };
+    } else {
+        // Colors for Checkpoints/Bonus Sites (Alphabetical ID: A, B, M...)
+        const markerColor = "#4CAF50"; // Green for checkpoint/bonus sites
+        const fillColor = "#635b5bff";   // Light Green for polygon fill
+        const className = 'bonus-marker-pin';
+        return { markerColor, fillColor, className };
+    }
+}
 
 // --- CORE GAME & MAP INITIALIZATION ---
 function initializeGameAndMap() {
     if (map) return;
-    map = L.map('map').setView([3.1483, 101.6938], 16);
     
+    // 1. Initialize the map object FIRST
+    map = L.map('map').setView([3.1495519988154683, 101.69609103393907], 16);
+    
+    // 2. NOW you can SAFELY attach the event listener, preventing the TypeError
+    map.on('zoomend', updateVisibility); // <--- FIX IS HERE
+
     // MODIFIED: Reverted to the original map style
     L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
         attribution: '© OpenStreetMap contributors © CARTO',
@@ -55,33 +172,143 @@ function initializeGameAndMap() {
 
     setTimeout(() => { map.invalidateSize(); }, 100);
 
-    const heritageZoneCoords = [[3.148934,101.694228],[3.148012,101.694051],[3.147936,101.694399],[3.147164,101.694292],[3.147067,101.695104],[3.146902,101.695994],[3.146215,101.695884],[3.146004,101.69586],[3.145961,101.695897],[3.145896,101.69616],[3.145642,101.696179],[3.145672,101.696616],[3.145883,101.696592],[3.145982,101.696922],[3.146416,101.69667],[3.146694,101.696546],[3.146828,101.696584],[3.146903,101.69689],[3.147075,101.697169],[3.147541,101.697517],[3.147889,101.697807],[3.147969,101.697872],[3.148366,101.697491],[3.149041,101.696868],[3.14933,101.696632],[3.149549,101.696718],[3.150106,101.697303],[3.15038,101.697576],[3.150439,101.697668],[3.150733,101.697576],[3.151065,101.697694],[3.151467,101.697791],[3.15181,101.698011],[3.152051,101.698306],[3.152158,101.698413],[3.152485,101.698435],[3.152586,101.698413],[3.151802,101.697252],[3.151796,101.697171],[3.152102,101.696968],[3.151684,101.696683],[3.151914,101.69627],[3.151298,101.695889],[3.151581,101.695549],[3.150951,101.695173],[3.150238,101.694712],[3.149922,101.69451],[3.148934,101.694228]];
+    const heritageZoneCoords = [
+      [3.147975450896226, 101.69407218460753],
+      [3.147875669801323, 101.69457723912365],
+      [3.147127721948337, 101.6944130737071],
+      [3.1470551688521766, 101.69489184188524],
+      [3.147040581431142, 101.6953510702482],
+      [3.146910977360818, 101.69596787508766],
+      [3.146040219660293, 101.69582514844836],
+      [3.1459295524663276, 101.69591377737044],
+      [3.1458637739165027, 101.69617940300776],
+      [3.145620507639194, 101.69619754843524],
+      [3.1454236958548734, 101.69644408495282],
+      [3.1454269210279193, 101.69664152594663],
+      [3.145876457674504, 101.69661151752189],
+      [3.145989111582452, 101.69696174751328],
+      [3.1461807892438145, 101.6967713155949],
+      [3.146446040826959, 101.69663637886669],
+      [3.1466857109719655, 101.69655305879348],
+      [3.1468060604896664, 101.69655801223007],
+      [3.146937297155233, 101.69705182258997],
+      [3.1479001753267966, 101.69784272570865],
+      [3.1487399967401046, 101.69704196933861],
+      [3.1491752105470994, 101.69664523897148],
+      [3.149414835714637, 101.69667637206499],
+      [3.1496467598275046, 101.69679166205447],
+      [3.150331101888554, 101.69749987377344],
+      [3.1504978321912773, 101.69782269435706],
+      [3.1511062051509526, 101.69778453086059],
+      [3.151545588948821, 101.69793104810935],
+      [3.1518111265568223, 101.69815387102346],
+      [3.1520067804815, 101.69841858672044],
+      [3.152150698997616, 101.69845017521152],
+      [3.152608986205081, 101.69846133998499],
+      [3.1518050329278964, 101.6972225224726],
+      [3.1518256789736085, 101.69716162454762],
+      [3.152118750930242, 101.696964832047],
+      [3.1512956011897018, 101.69643352266093],
+      [3.1510097545517226, 101.69612397196687],
+      [3.1513137554572097, 101.69585324808077],
+      [3.151576527436319, 101.6955174573178],
+      [3.150015739068621, 101.69453740808854],
+      [3.147974025683567, 101.69407485071252]
+    ];
     
     // Original heritage zone polygon
-    L.polygon(heritageZoneCoords, { 
-        color: '#666', 
-        fillColor: '#333', 
-        fillOpacity: 0.1, 
-        weight: 2, 
-        dashArray: '5, 5', 
-        interactive: false 
+    L.polyline(heritageZoneCoords, {
+        color: '#8B4513',
+        weight: 4,
+        dashArray: '20, 10', // Key: Sets a dashed line pattern
+        interactive: false,
+        className: 'animated-trail' // Key: Assign a CSS class
     }).addTo(map);
+    
+    // 3. Initialize the Layer Groups
+    markersLayer = L.layerGroup().addTo(map); // Add markers layer to map (visible by default)
+    polygonsLayer = L.layerGroup();           // Do NOT add polygons layer to map yet
+
+    markersLayer.on('add', () => {
+        markersLayer.eachLayer(layer => {
+            // Check the state we saved on the marker object
+            if (layer.options.isVisited) {
+                safelyUpdateMarkerVisitedState(layer, true);
+            }
+        });
+    });
 
     fetch('data.json').then(res => res.json()).then(sites => {
-        allSiteData = sites; // This makes it available for proximity check
+        allSiteData = sites; 
         sites.forEach(site => {
-            const marker = L.marker(site.coordinates)
-                .addTo(map)
+            
+            // 1. FIX: DEFINE THE VARIABLE HERE!
+            const isSiteVisited = visitedSites.includes(site.id) || discoveredSites.includes(site.id); // <--- FIX IS HERE
+
+            // 1. Get Colors and Classes based on ID (Numerical vs. Alphabetical)
+            const { markerColor, fillColor, className } = getSiteColors(site);
+
+            // --- Determine Coordinates ---
+            let latlng = Array.isArray(site.coordinates) ? site.coordinates : site.coordinates?.marker;
+            if (!latlng) return; 
+
+            // 2. Create the Custom Div Icon using the calculated color
+            /*
+            const customIcon = L.divIcon({
+                className: 'custom-map-pin ' + className,
+                iconSize: [25, 41],
+                iconAnchor: [12, 41],
+                // Use inline style for the color block of the pin
+                html: `<div style="background-color: ${markerColor};" class="pin-head"></div><div class="pin-shadow"></div>`
+            });
+            */
+            // 3. Create the Marker
+            const marker = L.marker(latlng)
                 .bindTooltip(site.name, {
                     permanent: false, 
                     direction: 'top', 
                     sticky: true 
                 });
                 
+            // NEW: Store the marker globally
+            allMarkers[site.id] = marker; 
+            
+            // FIX: Use the 'add' event and the helper to safely apply the class
             if (visitedSites.includes(site.id) || discoveredSites.includes(site.id)) {
-                marker._icon.classList.add('marker-visited');
+                // Set the state on the marker object itself for persistence
+                marker.options.isVisited = true;
+                
+                // Use the 'add' event to guarantee the icon is in the DOM when we try to style it
+                marker.on('add', (e) => {
+                    safelyUpdateMarkerVisitedState(e.target, true);
+                });
             }
+            // END FIX
+
             marker.on('click', () => handleMarkerClick(site, marker));
+            markersLayer.addLayer(marker); 
+            
+            // 4. Create the Polygon
+            if (site.coordinates.polygon) {
+                const poly = L.polygon(site.coordinates.polygon, {
+                    color: markerColor,          // Outline: Category Color
+                    fillColor: fillColor,        // Fill: Lighter Category Color
+                    fillOpacity: 0.5,
+                    weight: 2
+                });
+
+                // NEW: Store the polygon globally
+                allPolygons[site.id] = poly; 
+
+                // NEW: Check if already visited and apply VISITED_POLYGON_COLOR
+                if (isSiteVisited) {
+                    safelyUpdatePolygonVisitedState(site.id, true);
+                }
+                
+                poly.on('click', () => handleMarkerClick(site, marker));
+                polygonsLayer.addLayer(poly); 
+            }
+            
         });
         updateGameProgress();
         updatePassport(); 
@@ -90,33 +317,46 @@ function initializeGameAndMap() {
     
     // --- Custom User Location Pin ---
     const userIcon = L.divIcon({
-        className: 'user-location-pin',
+        // 1. Keep the wrapper clean (no animation here!)
+        className: 'user-pin-wrapper', 
         iconSize: [20, 20],
-        iconAnchor: [10, 10]
+        iconAnchor: [10, 10],
+        // 2. Add the style class to this INNER div instead
+        html: '<div class="user-location-pin"></div>' 
     });
     
     // Make userMarker global
     userMarker = L.marker([0, 0], { icon: userIcon }).addTo(map);
+    //userMarker = L.marker([0, 0]).addTo(map);
 
     const userCircle = L.circle([0, 0], {
-        radius: 10,
         color: "#10B981",
+        opacity: 0.4,
         fillColor: "#10B981",
-        fillOpacity: 0.1,
+        fillOpacity: 0.05,
         weight: 1
     }).addTo(map);
     
     map.on('locationfound', (e) => {
         userMarker.setLatLng(e.latlng);
-        userCircle.setLatLng(e.latlng).setRadius(e.accuracy / 2);
+        userCircle.setLatLng(e.latlng).setRadius(Math.min(e.accuracy / 2, 100));
         
         // --- ADDED: Proximity Feature Logic ---
         if (allSiteData.length > 0) {
             updateProximityPulse(e.latlng);
         }
     });
-    map.locate({ watch: true, enableHighAccuracy: true });
+
+    map.on('locationerror', (e) => {
+    console.error("GPS Error:", e.message);
+    alert("GPS Error: " + e.message + "\nPlease make sure Location Services are enabled and you are using HTTPS.");
+});
+
+    map.locate({ watch: true, enableHighAccuracy: true});
     
+    // 4. Set initial layer visibility based on starting zoom
+    updateVisibility(); 
+
     if (!sessionStorage.getItem('jejak_welcome_shown')) {
         document.getElementById('welcomeModal').classList.remove('hidden');
         sessionStorage.setItem('jejak_welcome_shown', 'true');
@@ -185,23 +425,80 @@ function handleMarkerClick(site, marker) {
     }
 
     currentModalSite = site;
-    currentModalMarker = marker; // Store the marker
+    currentModalMarker = marker; // Store the marker reference
 
+    // 1. Basic Site Info
     siteModalLabel.textContent = site.id ? `${site.id}.` : "";
     siteModalTitle.textContent = site.name;
     siteModalInfo.textContent = site.info;
     siteModalImage.src = site.image || 'https://placehold.co/600x400/eee/ccc?text=Site+Image';
-    
-    const isMainSite = site.quiz && !isNaN(parseInt(site.id));
-    
-    // Show "Ask AI" and "Directions" for ALL sites
-    siteModalDirections.style.display = 'block';
-    siteModalAskAI.style.display = 'block';
 
+    // 2. MORE INFO SECTION (Replaced AI-Context with Flyer-Text, kept original font)
+    if (!siteModalMore || !siteModalMoreBtn || !siteModalMoreContent) {
+        siteModalMore = document.getElementById('siteModalMore');
+        siteModalMoreBtn = document.getElementById('siteModalMoreBtn');
+        siteModalMoreContent = document.getElementById('siteModalMoreContent');
+    }
+
+    if (siteModalMore && siteModalMoreBtn && siteModalMoreContent) {
+        // --- Flyer Image (B&W PNG) ---
+        const bwImageHtml = (site.flyer_image && site.flyer_image.trim() !== "") 
+            ? `<img src="${site.flyer_image}" class="w-full h-auto rounded-lg mb-4 shadow-md border border-gray-200" alt="Historical view">` 
+            : "";
+
+        // --- Flyer Text (Replacing AI Context - Kept original text styling) ---
+        const flyerTextHtml = site.flyer_text 
+            ? `<p class="text-gray-700 mb-4">${site.flyer_text}</p>` 
+            : "";
+
+        // --- Visitor FAQ ---
+        let faqHtml = "";
+        if (site.faq) {
+            faqHtml = `
+                <div class="mt-4 pt-4 border-t border-gray-200">
+                    <h4 class="font-bold text-gray-900 text-sm">📍 Visitor Quick Facts</h4>
+                    <ul class="text-sm text-gray-700">
+                        <li><strong>🕒 Hours:</strong> ${site.faq.opening_hours || 'Exterior view 24/7'}</li>
+                        <li><strong>🎟️ Fee:</strong> ${site.faq.ticket_fee || 'Free Admission'}</li>
+                        <li><strong>💡 Tip:</strong> ${site.faq.tips || 'Great for photography!'}</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        // --- Combine into the dropdown ---
+        // Strictly using Flyer info only. ai_context is deleted here.
+        siteModalMoreContent.innerHTML = `${bwImageHtml}${flyerTextHtml}${faqHtml}`;
+
+        // Reset visibility for each new site opened
+        siteModalMoreContent.classList.add('hidden');
+        siteModalMoreBtn.textContent = 'More info';
+
+        // Only show button if Flyer or FAQ data exists
+        const hasExtraInfo = bwImageHtml || flyerTextHtml || faqHtml;
+        siteModalMore.style.display = hasExtraInfo ? 'block' : 'none';
+
+        siteModalMoreBtn.onclick = () => {
+            const isHidden = siteModalMoreContent.classList.contains('hidden');
+            if (isHidden) {
+                siteModalMoreContent.classList.remove('hidden');
+                siteModalMoreBtn.textContent = 'Hide info';
+            } else {
+                siteModalMoreContent.classList.add('hidden');
+                siteModalMoreBtn.textContent = 'More info';
+            }
+        };
+    }
+    
+    // 3. ACTIONS (Kept the AI button visible)
+    siteModalDirections.style.display = 'block';
+    siteModalAskAI.style.display = 'block'; 
+
+    // 4. QUIZ & CHECK-IN LOGIC
+    const isMainSite = site.quiz && !isNaN(parseInt(site.id));
     if (isMainSite) {
-        // This is a main site (1-13)
         siteModalQuizArea.style.display = 'block';
-        siteModalCheckInBtn.style.display = 'none'; // Hide Check-in button
+        siteModalCheckInBtn.style.display = 'none'; 
         
         siteModalQuizQ.textContent = site.quiz.q;
         siteModalQuizInput.value = "";
@@ -211,26 +508,55 @@ function handleMarkerClick(site, marker) {
         siteModalQuizBtn.parentNode.replaceChild(newQuizBtn, siteModalQuizBtn);
         siteModalQuizBtn = newQuizBtn; 
         
+        siteModalHintText.textContent = site.quiz.hint || "No hint available.";
+        siteModalHintText.classList.add('hidden'); 
+
+        const newHintBtn = siteModalHintBtn.cloneNode(true);
+        siteModalHintBtn.parentNode.replaceChild(newHintBtn, siteModalHintBtn);
+        siteModalHintBtn = newHintBtn;
+
+        siteModalHintBtn.addEventListener('click', () => {
+            siteModalHintText.classList.toggle('hidden');
+        });
+
         siteModalQuizBtn.addEventListener('click', () => {
-            const userAnswer = siteModalQuizInput.value.trim().toLowerCase();
-            const correctAnswer = site.quiz.a.trim().toLowerCase();
-            
-            if (userAnswer === correctAnswer) {
+            const normalize = (val) => {
+                if (!val) return '';
+                let s = val.toString().toLowerCase().replace(/[^a-z0-9]/g, '');
+                const numMap = {
+                    'one': '1', 'two': '2', 'three': '3', 'four': '4', 'five': '5',
+                    'six': '6', 'seven': '7', 'eight': '8', 'nine': '9', 'ten': '10'
+                };
+                return numMap[s] || s;
+            };
+
+            if (normalize(siteModalQuizInput.value) === normalize(site.quiz.a)) {
                 siteModalQuizResult.textContent = "Correct! Well done!";
                 siteModalQuizResult.className = "text-sm mt-2 text-center font-bold text-green-600";
                 
                 if (!visitedSites.includes(site.id)) {
                     visitedSites.push(site.id);
                     localStorage.setItem('jejak_visited', JSON.stringify(visitedSites));
-                    marker._icon.classList.add('marker-visited');
+
+                    const markerToUpdate = allMarkers[site.id];
+                    safelyUpdateMarkerVisitedState(markerToUpdate, true); 
+                    safelyUpdatePolygonVisitedState(site.id, true);
+
                     updateGameProgress();
                     updatePassport();
-                    
-                    // --- ADDED: Play Sound & Check for Completion ---
                     chaChingSound.play();
                     
                     if (visitedSites.length === TOTAL_SITES) {
                         congratsModal.classList.remove('hidden');
+                        if (typeof confetti === 'function') {
+                            const duration = 3 * 1000;
+                            const end = Date.now() + duration;
+                            (function frame() {
+                                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 } });
+                                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 } });
+                                if (Date.now() < end) requestAnimationFrame(frame);
+                            }());
+                        }
                     }
                 }
             } else {
@@ -241,31 +567,23 @@ function handleMarkerClick(site, marker) {
         });
 
     } else {
-        // This is a "discovery" pin (A, B, C...)
-        siteModalQuizArea.style.display = 'none'; // Hide Quiz
-        siteModalCheckInBtn.style.display = 'block'; // Show Check-in button
+        siteModalQuizArea.style.display = 'none'; 
+        siteModalCheckInBtn.style.display = 'block'; 
         
-        // Set the state of the Check-in button
         if (discoveredSites.includes(site.id)) {
             siteModalCheckInBtn.disabled = true;
             siteModalCheckInBtn.textContent = 'Visited';
-            siteModalCheckInBtn.classList.add('bg-gray-400', 'hover:bg-gray-400');
-            siteModalCheckInBtn.classList.remove('bg-purple-600', 'hover:bg-purple-700');
+            siteModalCheckInBtn.classList.add('bg-gray-400');
         } else {
             siteModalCheckInBtn.disabled = false;
             siteModalCheckInBtn.textContent = 'Check In to this Site';
-            siteModalCheckInBtn.classList.remove('bg-gray-400', 'hover:bg-gray-400');
-            siteModalCheckInBtn.classList.add('bg-purple-600', 'hover:bg-purple-700');
+            siteModalCheckInBtn.classList.remove('bg-gray-400');
         }
     }
 
-    // --- ADDED: Daily Challenge Button Logic ---
-    const dayOfYear = getDayOfYear();
-    const riddleIndex = dayOfYear % allRiddles.length;
-    const todayRiddle = allRiddles[riddleIndex];
-    
-    // Check if riddle is unsolved AND this is the correct site
-    if (solvedRiddle.day !== dayOfYear && currentModalSite.id === todayRiddle.a) {
+    // 5. DAILY CHALLENGE LOGIC
+    const todayRiddle = allRiddles[getDayOfYear() % allRiddles.length];
+    if (solvedRiddle.day !== getDayOfYear() && currentModalSite.id === todayRiddle.a) {
         siteModalSolveChallengeBtn.style.display = 'block';
     } else {
         siteModalSolveChallengeBtn.style.display = 'none';
@@ -286,7 +604,14 @@ function handleCheckIn() {
         localStorage.setItem('jejak_discovered', JSON.stringify(discoveredSites));
         
         // Update the marker icon to "visited" (red)
-        currentModalMarker._icon.classList.add('marker-visited');
+        // FIX: Look up marker from global map and use safe helper
+        const markerToUpdate = allMarkers[currentModalSite.id]; // Look up the marker globally
+        safelyUpdateMarkerVisitedState(markerToUpdate, true); 
+        // END FIX
+
+        // NEW: Update polygon color
+        safelyUpdatePolygonVisitedState(currentModalSite.id, true); // <--- ADD THIS LINE
+        // END NEW
         
         // Update the button state
         siteModalCheckInBtn.disabled = true;
@@ -305,7 +630,8 @@ async function handleSendMessage() {
     chatSendBtn.disabled = true;
 
     addChatMessage('user', userQuery);
-    const thinkingEl = addChatMessage('ai', '...');
+    // Modified: Use skeleton loader instead of "..."
+    const thinkingEl = addChatMessage('ai', '<span class="skeleton text-xs px-8 rounded">Loading...</span>');
     
     try {
         const response = await fetch('/api/chat', {
@@ -330,11 +656,11 @@ async function handleSendMessage() {
         localStorage.setItem('jejak_message_count', userMessageCount.toString());
         updateChatUIWithCount();
         
-        thinkingEl.querySelector('p').innerHTML = data.reply; 
+        thinkingEl.querySelector('p:last-child').innerHTML = data.reply; // Select the content paragraph
 
     } catch (error) {
         console.error("Chat error:", error);
-        thinkingEl.querySelector('p').textContent = "Sorry, I couldn't connect. Please try again.";
+        thinkingEl.querySelector('p:last-child').textContent = "Sorry, I couldn't connect. Please try again.";
         thinkingEl.classList.add('bg-red-100', 'text-red-900');
     }
 
@@ -363,15 +689,30 @@ function addChatMessage(role, text) {
 // --- UI UPDATE FUNCTIONS ---
 
 function updateGameProgress() {
-    const visitedCount = visitedSites.length;
+    const count = visitedSites.length;
+    // Calculate total based on numerical IDs (1-13)
     const mainSitesTotal = allSiteData.filter(site => !isNaN(parseInt(site.id))).length || TOTAL_SITES;
+
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
     
-    if (document.getElementById('progressBar') && document.getElementById('progressText')) {
-        const percent = (visitedCount / mainSitesTotal) * 100;
-        document.getElementById('progressBar').style.width = `${percent}%`;
-        document.getElementById('progressText').textContent = `${visitedCount}/${mainSitesTotal} Sites`;
+    if (progressBar && progressText) {
+        const percentage = (count / mainSitesTotal) * 100;
+        progressBar.style.width = `${percentage}%`;
+        progressText.textContent = `${count}/${mainSitesTotal} Sites`;
     }
 }
+
+// function updateGameProgress() {
+//     const visitedCount = visitedSites.length;
+//     const mainSitesTotal = allSiteData.filter(site => !isNaN(parseInt(site.id))).length || TOTAL_SITES;
+    
+//     if (document.getElementById('progressBar') && document.getElementById('progressText')) {
+//         const percent = (visitedCount / mainSitesTotal) * 100;
+//         document.getElementById('progressBar').style.width = `${percent}%`;
+//         document.getElementById('progressText').textContent = `${visitedCount}/${mainSitesTotal} Sites`;
+//     }
+// }
 
 function updateChatUIWithCount() {
     if (!chatLimitText) return;
@@ -401,7 +742,7 @@ function updatePassport() {
     const mainSites = allSiteData.filter(site => !isNaN(parseInt(site.id)));
     const visitedCount = visitedSites.length;
     
-    passportInfo.textContent = `You have collected ${visitedCount} of the ${mainSites.length} stamps.`;
+    passportInfo.textContent = `You have visited ${visitedCount} of the ${mainSites.length} heritage buildings in Kuala Lumpur!`;
     passportGrid.innerHTML = "";
 
     mainSites.forEach(site => {
@@ -411,6 +752,9 @@ function updatePassport() {
         const isVisited = visitedSites.includes(site.id);
         if (!isVisited) {
             stamp.classList.add('grayscale');
+        }else {
+            // ADDED: Stamp animation for visited sites
+            stamp.querySelector('img')?.classList.add('stamp-animate'); // Optional: animate the image or the whole stamp
         }
 
         const img = document.createElement('img');
@@ -464,7 +808,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function setupLandingPage() {
         document.getElementById('btnVisitor').addEventListener('click', () => {
             document.getElementById('landing-page').classList.add('hidden');
-            document.getElementById('gatekeeper').classList.remove('hidden');
+
+            const gatekeeper = document.getElementById('gatekeeper');
+            gatekeeper.classList.remove('hidden');
+            //gatekeeper.style.display = 'flex';
         });
         
         document.getElementById('btnStaff').addEventListener('click', () => {
@@ -491,118 +838,171 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- LOGIN & MODAL FUNCTIONS ---
 
-    function showAdminCode() {
+ function showAdminCode() {
         document.getElementById('landing-page').classList.add('hidden');
         document.getElementById('staff-screen').classList.remove('hidden');
     }
 
-    function setupAdminLoginLogic() {
-        const adminLoginBtn = document.getElementById('adminLoginBtn');
-        if (!adminLoginBtn) return;
 
-        adminLoginBtn.addEventListener('click', async () => {
-            const password = document.getElementById('adminPasswordInput').value;
-            const errorMsg = document.getElementById('adminErrorMsg');
-            const loginBtn = document.getElementById('adminLoginBtn');
 
-            loginBtn.disabled = true;
-            loginBtn.textContent = 'Checking...';
-            errorMsg.classList.add('hidden');
+function setupAdminLoginLogic() {
+    const adminLoginBtn = document.getElementById('adminLoginBtn');
+    if (!adminLoginBtn) return;
 
-            try {
-                const response = await fetch('/api/get-admin-code', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ password: password })
-                });
-                const data = await response.json();
-                if (response.ok) {
-                    document.getElementById('adminLoginForm').classList.add('hidden');
-                    document.getElementById('passkeyDate').textContent = `Date: ${data.date}`;
-                    document.getElementById('passkeyResult').textContent = data.passkey;
-                    document.getElementById('adminResult').classList.remove('hidden');
-                } else {
-                    errorMsg.textContent = data.error || 'Wrong password.';
-                    errorMsg.classList.remove('hidden');
-                }
-            } catch (error) {
-                console.error('Error in admin login:', error);
-                errorMsg.textContent = 'Network error. Please try again.';
-                errorMsg.classList.remove('hidden');
-            }
-            loginBtn.disabled = false;
-            loginBtn.textContent = 'Get Passkey';
-        });
-    }
+    adminLoginBtn.addEventListener('click', async () => {
+        const password = document.getElementById('adminPasswordInput').value;
+        const errorMsg = document.getElementById('adminErrorMsg');
+        const loginBtn = document.getElementById('adminLoginBtn');
 
-    function setupGatekeeperLogic() {
-        const unlockBtn = document.getElementById('unlockBtn');
-        if (!unlockBtn) return;
+        // !!! USE THE SAME URL YOU USED IN verifyCode !!!
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyPSOwI9RSslAOcJSynxHScgz-aw7glqIeRS1OxCXanEkh0Bzk_iSBtuLLRSL97QSfTyw/exec";
 
-        unlockBtn.addEventListener('click', async () => {
-            const passcodeInput = document.getElementById('passcodeInput');
-            const enteredCode = passcodeInput.value;
-            if (!enteredCode) return;
-            
-            unlockBtn.disabled = true;
-            unlockBtn.textContent = 'Verifying...';
-            
-            await verifyCode(enteredCode);
-            
-            if (!localStorage.getItem('jejak_session')) {
-                 unlockBtn.disabled = false;
-                 unlockBtn.textContent = 'Verify & Unlock';
-            }
-        });
-    }
-
-    async function verifyCode(enteredCode) {
-        const errorMsg = document.getElementById('errorMsg');
+        loginBtn.disabled = true;
+        loginBtn.textContent = 'Verifying...';
         errorMsg.classList.add('hidden');
 
         try {
-            const response = await fetch('/api/check-passkey', { 
+            // We send the admin password as the "passkey"
+            // The Google Script is already programmed to recognize this!
+            const response = await fetch(GOOGLE_SCRIPT_URL, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ passkey: enteredCode })
+                mode: 'cors',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ 
+                    passkey: password,
+                    deviceId: 'ADMIN_DEVICE' // Device ID doesn't matter for Admin
+                })
             });
 
-            if (response.ok) {
+            const result = await response.json();
+
+            if (result.success && result.isAdmin) {
+                // Save session as Admin
                 localStorage.setItem('jejak_session', JSON.stringify({
                     valid: true,
-                    start: Date.now()
+                    start: Date.now(),
+                    role: 'admin'
                 }));
 
-                document.getElementById('gatekeeper').style.opacity = 0;
-                document.getElementById('landing-page').style.opacity = 0;
+                // Update UI to show they are logged in
+                document.getElementById('adminLoginForm').classList.add('hidden');
+                
+                // If you want to show a success message or redirect to map:
+                document.getElementById('passkeyDate').textContent = `Authenticated as Admin`;
+                document.getElementById('passkeyResult').textContent = "ACCESS GRANTED";
+                document.getElementById('adminResult').classList.remove('hidden');
 
+                // Optional: Automatically move to the map after 1.5 seconds
                 setTimeout(() => {
-                    document.getElementById('gatekeeper').remove();
-                    document.getElementById('landing-page').remove();
-                    document.getElementById('progress-container').classList.remove('hidden');
-                    
-                    initializeGameAndMap();
-                    setupGameUIListeners();
-                    
-                }, 500);
+                    location.reload(); 
+                }, 1500);
 
             } else {
-                const data = await response.json();
-                console.error('Passkey error:', data.error);
-                errorMsg.textContent = data.error || 'Invalid or expired passkey.';
+                errorMsg.textContent = result.error || 'Invalid Admin Password.';
                 errorMsg.classList.remove('hidden');
             }
         } catch (error) {
-            console.error('Error during passkey verification:', error);
-            errorMsg.textContent = 'Network error. Please try again.';
+            console.error('Error in admin login:', error);
+            errorMsg.textContent = 'Network error. Check Google Script deployment.';
+            errorMsg.classList.remove('hidden');
+        } finally {
+            loginBtn.disabled = false;
+            loginBtn.textContent = 'Get Access';
+        }
+    });
+}
+
+    function setupGatekeeperLogic() {
+    const unlockBtn = document.getElementById('unlockBtn');
+    if (!unlockBtn) return;
+
+    unlockBtn.addEventListener('click', async () => {
+        const passcodeInput = document.getElementById('passcodeInput');
+        const enteredCode = passcodeInput.value.trim();
+        if (!enteredCode) return;
+        
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = 'Verifying...';
+        
+        await verifyCode(enteredCode);
+        
+        // If verification failed, reset the button
+        if (!localStorage.getItem('jejak_session')) {
+             unlockBtn.disabled = false;
+             unlockBtn.textContent = 'Verify & Unlock';
+        }
+    });
+}
+
+async function verifyCode(enteredCode) {
+    const errorMsg = document.getElementById('errorMsg');
+    errorMsg.classList.add('hidden');
+
+    // !!! REPLACE THIS WITH YOUR DEPLOYED WEB APP URL !!!
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyPSOwI9RSslAOcJSynxHScgz-aw7glqIeRS1OxCXanEkh0Bzk_iSBtuLLRSL97QSfTyw/exec";
+
+    try {
+        // We use text/plain to bypass CORS "preflight" checks in Google Apps Script
+        const response = await fetch(GOOGLE_SCRIPT_URL, { 
+            method: 'POST',
+            mode: 'cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ 
+                passkey: enteredCode, 
+                deviceId: deviceId 
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            // Save session
+            localStorage.setItem('jejak_session', JSON.stringify({
+                valid: true,
+                start: Date.now(),
+                role: result.isAdmin ? 'admin' : 'user'
+            }));
+
+            // UI Transitions
+            document.getElementById('gatekeeper').style.opacity = 0;
+            document.getElementById('landing-page').style.opacity = 0;
+
+            setTimeout(() => {
+                document.getElementById('gatekeeper').remove();
+                document.getElementById('landing-page').remove();
+                document.getElementById('progress-container').classList.remove('hidden');
+                
+                // Start the app
+                initializeGameAndMap();
+                setupGameUIListeners();
+            }, 500);
+
+        } else {
+            errorMsg.textContent = result.error || 'Invalid or expired passkey.';
             errorMsg.classList.remove('hidden');
         }
+    } catch (error) {
+        console.error('Verification Error:', error);
+        errorMsg.textContent = 'Network error. Make sure the script is deployed to "Anyone".';
+        errorMsg.classList.remove('hidden');
     }
+}
     
     /**
      * Finds all DOM elements and attaches all in-game listeners.
      */
     function setupGameUIListeners() {
+        // --- NEW: LOGO CLICK LISTENER ---
+        const logoElement = document.getElementById('logoOverlay');
+        if (logoElement) {
+            logoElement.addEventListener('click', () => {
+                // Open the Badan Warisan Malaysia website in a new tab
+                window.open('https://badanwarisanmalaysia.org/', '_blank'); 
+            });
+            // Optional: Change cursor to indicate clickability
+            logoElement.style.cursor = 'pointer';
+        }
+
         // --- Find all elements first ---
         siteModal = document.getElementById('siteModal');
         siteModalImage = document.getElementById('siteModalImage');
@@ -619,6 +1019,8 @@ document.addEventListener('DOMContentLoaded', () => {
         siteModalDirections = document.getElementById('siteModalDirections');
         siteModalCheckInBtn = document.getElementById('siteModalCheckInBtn');
         siteModalSolveChallengeBtn = document.getElementById('siteModalSolveChallengeBtn'); // ADDED
+        siteModalHintBtn = document.getElementById('siteModalHintBtn');
+        siteModalHintText = document.getElementById('siteModalHintText');
         
         chatModal = document.getElementById('chatModal');
         closeChatModal = document.getElementById('closeChatModal');
@@ -650,7 +1052,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.getElementById('btnRecenter').addEventListener('click', () => {
             if (map) {
-                map.setView([3.1483, 101.6938], 16);
+                map.setView([3.1495519988154683, 101.69609103393907], 16);
             }
         });
 
@@ -696,8 +1098,8 @@ document.addEventListener('DOMContentLoaded', () => {
         siteModalDirections.addEventListener('click', () => {
             if (!currentModalSite) return;
             
-            const lat = currentModalSite.coordinates[0];
-            const lon = currentModalSite.coordinates[1];
+            const lat = currentModalSite.coordinates.marker[0];
+            const lon = currentModalSite.coordinates.marker[1];
             
             // === CRITICAL FIX ===
             // This is the correct, universal URL for Google Maps directions
@@ -721,7 +1123,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         
         shareWhatsAppBtn.addEventListener('click', () => {
-            const message = "🎉 Mission Accomplished! I've collected all 13 heritage stamps on the BWM KUL City Walk! 🏛️✨\n\nDiscover KL's history and start your own adventure here: https://bwm-kul-city-walk.vercel.app/";
+            const message = "🎉 Mission Accomplished! I've collected all 11 heritage stamps on the BWM KUL City Walk! 🏛️✨\n\nDiscover KL's history and start your own adventure here: https://bwm-kul-city-walk.vercel.app/";
             const whatsappMsg = encodeURIComponent(message);
             window.open(`https://wa.me/?text=${whatsappMsg}`, '_blank');
         });
@@ -751,8 +1153,18 @@ document.addEventListener('DOMContentLoaded', () => {
             // Show result in challenge modal
             updateChallengeModal();
             challengeModal.classList.remove('hidden');
+            // BOMBASTIC: Trigger Small Confetti Burst!
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 150,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
         });
     }
+
+    
 
     // --- Run the app ---
     initApp();
