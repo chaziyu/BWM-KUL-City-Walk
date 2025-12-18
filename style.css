@@ -1,12 +1,14 @@
 /* --- 1. MAP & LAYOUT SETTINGS --- */
-body, html {
+body,
+html {
     margin: 0;
     padding: 0;
     overflow: hidden;
 }
-#map { 
-    width: 100vw; 
-    height: 100vh; 
+
+#map {
+    width: 100vw;
+    height: 100vh;
     height: 100dvh;
     z-index: 1;
     position: absolute;
@@ -18,12 +20,14 @@ body, html {
 #progress-container {
     pointer-events: none;
 }
-#progress-container > div {
+
+#progress-container>div {
     pointer-events: auto;
 }
 
 #progress-container {
-  padding-left: 50px; /* leave space for zoom controls */
+    padding-left: 50px;
+    /* leave space for zoom controls */
 }
 
 #progress-container {
@@ -42,6 +46,7 @@ body, html {
     background: none !important;
     backdrop-filter: none !important;
 }
+
 /* A subtle pulse for the progress bar head */
 #progressBar::after {
     content: '';
@@ -65,53 +70,181 @@ body, html {
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     background: rgba(255, 255, 255, 0.85) !important;
-    /* Slightly more opaque */
     border: 1px solid rgba(255, 255, 255, 0.6);
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(255, 255, 255, 0.5) inset;
+    /* PREMIUM SPRING TRANSITION */
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 #btnChat:active,
 #btnPassport:active,
 #btnRecenter:active,
 #btnChallenge:active {
-    transform: scale(0.95);
+    transform: scale(0.85) translateY(2px);
 }
 
 /* --- 3. TRANSITIONS & ANIMATIONS --- */
-@keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
-.animate-fade-in { animation: fadeIn 1s ease-out forwards; }
-@keyframes slideUpFade { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-.animate-slide-up { opacity: 0; animation: slideUpFade 0.8s ease-out 0.3s forwards; }
+@keyframes cinematicFadeIn {
+    from {
+        opacity: 0;
+        backdrop-filter: blur(0);
+    }
+
+    to {
+        opacity: 1;
+        backdrop-filter: blur(8px);
+    }
+}
+
+@keyframes cinematicFadeOut {
+    from {
+        opacity: 1;
+        backdrop-filter: blur(8px);
+    }
+
+    to {
+        opacity: 0;
+        backdrop-filter: blur(0);
+    }
+}
+
+@keyframes pageSlideOpen {
+    0% {
+        transform: translateY(100%) scale(0.95);
+        opacity: 0;
+    }
+
+    100% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes pageSlideClose {
+    0% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(100%) scale(0.95);
+        opacity: 0;
+    }
+}
+
+@keyframes bubbleIn {
+    0% {
+        transform: scale(0.8) translateY(10px);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes staggeredEntrance {
+    from {
+        transform: translateY(15px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.animate-staggered {
+    animation: staggeredEntrance 0.6s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+}
+
+.chat-bubble {
+    animation: bubbleIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
 
 /* --- 4. UNIFIED "HERITAGE GLASS" MODAL STYLE --- */
 .classic-modal-backdrop,
 .modern-modal-backdrop {
-    background-color: rgba(0, 0, 0, 0.4);
-    /* Lighter dark overlay */
+    background-color: rgba(0, 0, 0, 0.6);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    z-index: 2000;
+    z-index: 8000;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.5s ease;
+    transition: opacity 0.4s ease;
+}
+
+.classic-modal-backdrop.hidden-animate,
+.modern-modal-backdrop.hidden-animate {
+    opacity: 0;
+    pointer-events: none;
 }
 
 .classic-modal-content,
 .modern-modal-content {
-    background: rgba(255, 255, 255, 0.85);
-    /* Frosted Glass */
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.6);
-    border-radius: 16px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-    width: 90%;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 24px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    width: 92%;
     max-width: 500px;
-    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-    /* Springy pop */
     position: relative;
     overflow: hidden;
+    /* Physics-based slide up */
+    transform: translateY(0);
+    transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.modal-opening .classic-modal-content,
+.modal-opening .modern-modal-content {
+    animation: pageSlideOpen 0.6s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+.modal-closing .classic-modal-content,
+.modal-closing .modern-modal-content {
+    animation: pageSlideClose 0.4s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+.modal-closing {
+    animation: cinematicFadeOut 0.4s forwards;
+}
+
+/* --- 5. PREVIEW CARD (BOTTOM SHEET) ANIMATIONS --- */
+@keyframes previewSlideIn {
+    0% {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+
+    100% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes previewSlideOut {
+    0% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+}
+
+.preview-card-opening {
+    animation: previewSlideIn 0.5s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+.preview-card-closing {
+    animation: previewSlideOut 0.4s cubic-bezier(0.32, 0.72, 0, 1) forwards;
 }
 
 .modern-modal-content {
@@ -132,25 +265,29 @@ body, html {
     border-radius: 8px;
     overflow: hidden;
     border: 2px solid #eee;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
+
 .passport-stamp img {
     display: block;
     width: 100%;
-    height: 80px; /* Small square-ish image */
+    height: 80px;
+    /* Small square-ish image */
     object-fit: cover;
 }
+
 .passport-stamp p {
     font-size: 10px;
     font-weight: bold;
     text-align: center;
-    background: rgba(255,255,255,0.9);
+    background: rgba(255, 255, 255, 0.9);
     padding: 4px;
     position: absolute;
     bottom: 0;
     width: 100%;
     color: #333;
 }
+
 .grayscale {
     filter: grayscale(100%);
     opacity: 0.6;
@@ -166,17 +303,93 @@ body, html {
     border: none;
 }
 
+body {
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Inter', sans-serif;
+    /* PWA ENHANCEMENTS */
+    user-select: none;
+    -webkit-user-select: none;
+    /* Prevent text selection */
+    overscroll-behavior: none;
+    /* Prevent pull-to-refresh / rubber band */
+    touch-action: manipulation;
+    /* Remove tap delay */
+}
+
+/* GPU Acceleration for smoother modal transitions */
+.classic-modal-content,
+#previewCard,
+#google_translate_element {
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    /* Trigger Hardware Acceleration */
+}
+
+/* Leaflet Map Fixes */
 /* Inner Pin: Holds the color and animation */
 .user-location-pin {
     background-color: #007bff;
-    width: 100%;  /* Fill the wrapper */
-    height: 100%; /* Fill the wrapper */
+    width: 100%;
+    /* Fill the wrapper */
+    height: 100%;
+    /* Fill the wrapper */
     border-radius: 50%;
     border: 3px solid #ffffff;
-    box-shadow: 0 0 10px rgba(0,0,0,0.5);
-    
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+
     /* Animation happens here, safely inside the wrapper */
     animation: pulse-animation-medium 1.5s infinite;
+}
+
+/* --- ANIMATIONS & TRANSITIONS --- */
+
+@keyframes fadeScaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateZ(0);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateZ(0);
+    }
+}
+
+.animate-fade-scale {
+    animation: fadeScaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pinDrop {
+    0% {
+        margin-top: -20px;
+        opacity: 0;
+    }
+
+    100% {
+        margin-top: 0;
+        opacity: 1;
+    }
+}
+
+.animate-pin-drop {
+    animation: pinDrop 0.4s ease-out;
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: -200% 0;
+    }
+
+    100% {
+        background-position: 200% 0;
+    }
+}
+
+.skeleton-loading {
+    background: #f3f4f6;
+    background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
 }
 
 /* MAKE SURE YOU HAVE THIS KEYFRAME DEFINED! */
@@ -186,10 +399,13 @@ body, html {
         transform: scale(1);
         box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
     }
+
     70% {
-        transform: scale(1.2); /* This scale is now safe! */
+        transform: scale(1.2);
+        /* This scale is now safe! */
         box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
     }
+
     100% {
         transform: scale(1);
         box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
@@ -198,31 +414,66 @@ body, html {
 
 /* Renamed old animation to medium */
 @keyframes pulse-animation-medium {
-    0% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.4); opacity: 0.7; }
-    100% { transform: scale(1); opacity: 1; }
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.4);
+        opacity: 0.7;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
 }
 
 /* ADDED: New animation speeds */
 @keyframes pulse-animation-slow {
-    0% { transform: scale(1); opacity: 0.8; }
-    50% { transform: scale(1.2); opacity: 0.5; }
-    100% { transform: scale(1); opacity: 0.8; }
+    0% {
+        transform: scale(1);
+        opacity: 0.8;
+    }
+
+    50% {
+        transform: scale(1.2);
+        opacity: 0.5;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 0.8;
+    }
 }
 
 @keyframes pulse-animation-fast {
-    0% { transform: scale(1.2); opacity: 1; }
-    50% { transform: scale(1.6); opacity: 1; }
-    100% { transform: scale(1.2); opacity: 1; }
+    0% {
+        transform: scale(1.2);
+        opacity: 1;
+    }
+
+    50% {
+        transform: scale(1.6);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(1.2);
+        opacity: 1;
+    }
 }
 
 /* ADDED: Classes to trigger new animations */
 .pulse-slow {
     animation: pulse-animation-slow 3s infinite !important;
 }
+
 .pulse-medium {
     animation: pulse-animation-medium 1.5s infinite !important;
 }
+
 .pulse-fast {
     animation: pulse-animation-fast 0.7s infinite !important;
 }
@@ -231,26 +482,28 @@ body, html {
 /* --- 9. NEW UI ADDITIONS --- */
 #logoOverlay {
     position: fixed;
-    top: 15px; 
+    top: 15px;
     right: 15px;
     z-index: 1000;
     pointer-events: none;
-    
+
     background-color: white;
     border-radius: 8px;
     padding: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    width: 120px; 
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    width: 120px;
 }
+
 #logoOverlay img {
-    width: 80px; 
+    width: 80px;
     height: 80px;
     display: block;
-    margin: 0 auto 8px auto; 
+    margin: 0 auto 8px auto;
 }
+
 #logoOverlay p {
     font-size: 10px;
-    font-weight: 600; 
+    font-weight: 600;
     color: #333;
     text-align: center;
     line-height: 1.2;
@@ -271,7 +524,7 @@ body, html {
 /* Visited Marker Override */
 .marker-visited .pin-head {
     /* Color for stamp/visited sites */
-    background-color: #DAA520 !important; 
+    background-color: #DAA520 !important;
     border-color: #fff !important;
 }
 
@@ -285,9 +538,12 @@ body, html {
 
 /* Apply the animation to the polyline's SVG path */
 .animated-trail {
-    stroke-dasharray: 20, 10; /* Must match the polyline setting */
-    stroke-dashoffset: 30;    /* Start offset */
-    animation: dash 5s linear infinite; /* Animation runs continuously */
+    stroke-dasharray: 20, 10;
+    /* Must match the polyline setting */
+    stroke-dashoffset: 30;
+    /* Start offset */
+    animation: dash 5s linear infinite;
+    /* Animation runs continuously */
 }
 
 /* --- 10. NEW ANIMATIONS: SKELETON & STAMP --- */
@@ -360,8 +616,9 @@ body, html {
 /* --- 5. BWM KUL CITY WALK LANDING PAGE (PROFESSIONAL LIGHT THEME) --- */
 #landing-page {
     /* Clean, soft white background with a subtle, non-distracting texture */
-    background: #fdfdff; 
-    color: #343a40; /* Charcoal text for high readability */
+    background: #fdfdff;
+    color: #343a40;
+    /* Charcoal text for high readability */
     text-align: center;
     padding: 100px 20px;
     height: 100vh;
@@ -370,23 +627,25 @@ body, html {
     justify-content: center;
     align-items: center;
     /* Clean transition for any full-page changes */
-    transition: background 0.5s ease; 
+    transition: background 0.5s ease;
 }
 
 #landing-page h1 {
     /* Strong, readable font size */
-    font-size: clamp(2.5rem, 6vw, 4rem); 
+    font-size: clamp(2.5rem, 6vw, 4rem);
     font-weight: 800;
     /* Professional primary color (Deep Navy/Charcoal Blue) */
-    color: #172a3a; 
-    letter-spacing: -0.02em; /* Tighter letter-spacing for large, professional titles */
+    color: #172a3a;
+    letter-spacing: -0.02em;
+    /* Tighter letter-spacing for large, professional titles */
     margin-bottom: 0.5rem;
     /* Very subtle, professional shadow */
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05); 
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 #landing-page p {
-    color: #6c757d !important; /* Secondary gray for body text */
+    color: #6c757d !important;
+    /* Secondary gray for body text */
     font-size: clamp(1rem, 2.5vw, 1.25rem);
     max-width: 600px;
     line-height: 1.6;
@@ -397,25 +656,28 @@ body, html {
 /* Professional Button Style (Flat/Minimalist) */
 .glass-card-btn {
     /* Use the professional primary color for the background */
-    background-color: #007bff !important; 
+    background-color: #007bff !important;
     color: white !important;
     font-size: 1.1rem;
     font-weight: 600;
     padding: 15px 40px;
-    border-radius: 8px; /* Slightly rounded corners */
+    border-radius: 8px;
+    /* Slightly rounded corners */
     border: none !important;
-    box-shadow: 0 8px 15px rgba(0, 123, 255, 0.3); /* Shadow tied to button color */
+    box-shadow: 0 8px 15px rgba(0, 123, 255, 0.3);
+    /* Shadow tied to button color */
     transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
     /* Remove any glass-morphic effects */
-    backdrop-filter: none; 
+    backdrop-filter: none;
 }
 
 .glass-card-btn:hover {
     /* Darker shade of primary color on hover */
-    background-color: #0056b3 !important; 
-    transform: translateY(-2px); /* Gentle lift on hover */
+    background-color: #0056b3 !important;
+    transform: translateY(-2px);
+    /* Gentle lift on hover */
     /* Increased shadow depth on hover */
-    box-shadow: 0 12px 20px rgba(0, 123, 255, 0.4); 
+    box-shadow: 0 12px 20px rgba(0, 123, 255, 0.4);
 }
 
 /* Secondary Button Style (Optional: Use for "Continue Saved Game") */
@@ -433,7 +695,191 @@ body, html {
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
-#logoOverlay {
-    z-index: 9000;
+
+
+/* --- 11. GOOGLE TRANSLATE CUSTOM STYLING (ROBUST) --- */
+
+/* 1. HIDE THE TOP BANNER IFRAME */
+.goog-te-banner-frame.skiptranslate,
+.goog-te-banner-frame,
+iframe[id^=":"] {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+}
+
+/* 2. PREVENT BODY SHIFT */
+body {
+    top: 0px !important;
+    position: static !important;
+    min-height: 100vh !important;
+    height: 100vh !important;
+}
+
+/* 3. HIDE "SATISFIED?" / "SUGGEST EDIT" POPUPS */
+.goog-te-balloon-frame {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+/* 4. HIDE TOOLTIPS */
+.goog-tooltip {
+    display: none !important;
+    visibility: hidden !important;
+}
+
+.goog-tooltip:hover {
+    display: none !important;
+}
+
+/* 5. REMOVE TEXT HIGHLIGHTING STYLES */
+.goog-text-highlight {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+font {
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
+
+
+/* --- COMPACT FLOATING TRANSLATE WIDGET (ICON ONLY) --- */
+#google_translate_element {
+    position: fixed !important;
+    top: calc(1.25rem + env(safe-area-inset-top)) !important;
+    left: 1rem !important;
+    z-index: 5000;
+
+    /* Icon Button Style */
+    background: rgba(255, 255, 255, 0.9) !important;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 50%;
+    /* Circular */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+    width: 3rem !important;
+    height: 3rem !important;
+    min-width: 3rem !important;
+    padding: 0 !important;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+    transition: transform 0.2s ease, width 0.2s ease, height 0.2s ease;
+    overflow: hidden;
+}
+
+#google_translate_element:hover {
+    transform: scale(1.1);
+    background: white !important;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* THE HACK: Display Globe Icon */
+#google_translate_element::before {
+    content: '\1F310';
+    /* Globe Emoji 🌐 */
+    font-size: 18px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+/* HIDE THE GOOGLE BRANDING COMPLETELY */
+.goog-te-gadget {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0.01;
+    /* Almost zero opacity to stay clickable */
     pointer-events: auto;
+    /* Ensure it catches clicks */
+    z-index: 10;
+    /* Sit above the icon */
+    background: red;
+    /* Debug color (hidden by opacity) */
+}
+
+/* Ensure the dropdown covers the whole button to capture clicks */
+.goog-te-gadget .goog-te-combo {
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    border: none !important;
+    cursor: pointer;
+    opacity: 0 !important;
+    display: block !important;
+}
+
+/* Hide branding elements */
+.goog-te-gadget>span {
+    display: none !important;
+}
+
+/* Deprecated old styles overridden above */
+.goog-te-gadget .goog-te-combo {
+    display: block;
+}
+
+/* --- 12. CHAT MARKDOWN STYLES --- */
+.chat-bubble p {
+    margin-bottom: 0.75rem;
+}
+
+.chat-bubble p:last-child {
+    margin-bottom: 0;
+}
+
+.chat-bubble ul,
+.chat-bubble ol {
+    margin-bottom: 0.75rem;
+    padding-left: 1.25rem;
+    list-style-type: disc;
+}
+
+.chat-bubble li {
+    margin-bottom: 0.25rem;
+}
+
+.chat-bubble strong {
+    font-weight: 700;
+}
+
+.chat-bubble a {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+/* --- 13. DIRECTIONS VIEWER (MODERN MODAL) --- */
+#directionsModal .modern-modal-content {
+    background: white;
+    padding: 0;
+    overflow: hidden;
+}
+
+#directionsIframe {
+    background: #f8fafc;
+    border-radius: 0;
+}
+
+@media (max-width: 640px) {
+    #directionsModal .modern-modal-content {
+        height: 90vh;
+        width: 100%;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
 }
