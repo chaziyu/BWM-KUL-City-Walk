@@ -2,29 +2,27 @@
 //The garden flower stall is also not there anymore. Only the teochew association
 
 // --- CONFIGURATION ---
-import { HISTORY_WINDOW_SIZE, MAX_MESSAGES_PER_SESSION, DEFAULT_CENTER, ZOOM, ZOOM_THRESHOLD, POLYGON_OPACITY, MAX_FONT_SIZE } from './config.js';
-import { migrateData } from './storage-migration.js';
+import { HISTORY_WINDOW_SIZE, MAX_MESSAGES_PER_SESSION, DEFAULT_CENTER, ZOOM, ZOOM_THRESHOLD, POLYGON_OPACITY, MAX_FONT_SIZE } from './src/config/app-config.js';
+import { migrateData } from './src/services/storage-migration.js';
 import { STRINGS } from './localization.js';
+import { endSession, getCurrentSession, refreshSession, startAdminSession, startDemoSession, startVisitorSession } from './src/services/session-client.js';
+import { clearScopedProgress, readScopedJSON, readScopedNumber, readScopedString, writeScopedJSON, writeScopedNumber, writeScopedString } from './src/services/storage.js';
+import { debounce } from './src/utils/debounce.js';
+import { buildGoogleMapsUrls } from './src/utils/google-maps.js';
+import { animateCloseModal, animateOpenModal, animateScreenSwitch, installModalKeyboardHandlers, openModalState } from './src/utils/modal.js';
 
 // --- UTILITIES ---
 const DEBUG = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
 const log = DEBUG ? console.log.bind(console) : () => { };
+let legacyStartPromise = null;
 
-/**
- * Debounce function to limit execution frequency
- * @param {Function} func - Function to debounce
- * @param {number} wait - Wait time in ms
- */
-function debounce(func, wait) {
-    let timeout;
-    return function executedFunction(...args) {
-        const later = () => {
-            clearTimeout(timeout);
-            func(...args);
-        };
-        clearTimeout(timeout);
-        timeout = setTimeout(later, wait);
-    };
+function onDomReady(callback) {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', callback, { once: true });
+        return;
+    }
+
+    callback();
 }
 
 
@@ -42,31 +40,7 @@ migrateData();
  * @param {string} [siteName] - Optional name of the location for richer place cards
  */
 function openGoogleMaps(lat, lon, mode, siteName = "") {
-    const destination = `${lat},${lon}`;
-    let externalUrl = '';
-    let embedUrl = '';
-
-    // Determine the query text: use siteName if possible for richer cards
-    const placeQuery = siteName ? encodeURIComponent(siteName) : destination;
-
-    if (mode === 'directions' || mode === 'transit') {
-        externalUrl = `https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=transit`;
-        // Legacy Embed: saddr=My+Location triggers route visualization on the map
-        embedUrl = `https://maps.google.com/maps?saddr=My+Location&daddr=${destination}&t=m&z=15&dirflg=r&output=embed`;
-    } else if (mode === 'walk') {
-        externalUrl = `https://www.google.com/maps/dir/?api=1&destination=${destination}&travelmode=walking`;
-        embedUrl = `https://maps.google.com/maps?saddr=My+Location&daddr=${destination}&t=m&z=15&dirflg=w&output=embed`;
-    } else if (mode === 'restaurants') {
-        // Search restaurants centered on the heritage site location, not user location
-        externalUrl = `https://www.google.com/maps/search/restaurants/@${lat},${lon},16z`;
-        // For embed: explicitly center on site coordinates and search nearby
-        embedUrl = `https://maps.google.com/maps?q=restaurants&sll=${lat},${lon}&t=m&z=16&output=embed`;
-    } else if (mode === 'hotels') {
-        // Search hotels centered on the heritage site location, not user location
-        externalUrl = `https://www.google.com/maps/search/hotels/@${lat},${lon},16z`;
-        // For embed: explicitly center on site coordinates and search nearby
-        embedUrl = `https://maps.google.com/maps?q=hotels&sll=${lat},${lon}&t=m&z=16&output=embed`;
-    }
+    const { externalUrl, embedUrl } = buildGoogleMapsUrls(lat, lon, mode);
 
     const directionsModal = document.getElementById('directionsModal');
     const directionsIframe = document.getElementById('directionsIframe');
@@ -105,121 +79,25 @@ function openGoogleMaps(lat, lon, mode, siteName = "") {
     }
 }
 
-// --- PREMIUM MODAL ANIMATION HELPERS ---
-function animateOpenModal(modal) {
-    if (!modal) return;
-    modal.classList.remove('hidden', 'modal-closing');
-    modal.classList.add('modal-opening');
-
-    // ACCESSIBILITY: Set focus to the first focusable element inside the modal
-    const focusableElements = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-    const firstFocusableElement = modal.querySelectorAll(focusableElements)[0];
-    if (firstFocusableElement) {
-        setTimeout(() => firstFocusableElement.focus(), 100); // Small delay for visibility
-    }
-}
-
-function animateCloseModal(modal) {
-    if (!modal || modal.classList.contains('hidden')) return;
-    modal.classList.remove('modal-opening');
-    modal.classList.add('modal-closing');
-    setTimeout(() => {
-        modal.classList.add('hidden');
-        modal.classList.remove('modal-closing');
-        // Return focus to the trigger button if needed (Context specific, skipping generic implementation to avoid errors)
-    }, 400); // Match CSS cinematicFadeOut duration
-}
-
-// NEW: Helper for smooth screen transitions (e.g. Landing -> Gatekeeper)
-function animateScreenSwitch(fromScreen, toScreen) {
-    if (!fromScreen || !toScreen) return;
-
-    // Use a slide-out instead of fade-out so the outgoing screen keeps opacity
-    // This prevents underlying content (map) from briefly showing through.
-    // Show target immediately so there's no perceptible delay
-    // Ensure it appears above the current screen during the transition
-    const fromZ = parseInt(window.getComputedStyle(fromScreen).zIndex) || 0;
-    toScreen.style.zIndex = (fromZ + 1).toString();
-    toScreen.classList.remove('hidden');
-    toScreen.classList.remove('animate-fade-scale');
-    void toScreen.offsetWidth; // Trigger reflow
-    toScreen.classList.add('animate-fade-scale');
-
-    // Then slide the outgoing screen slightly while keeping its opacity
-    fromScreen.classList.add('screen-slide-out');
-
-    setTimeout(() => {
-        fromScreen.classList.add('hidden');
-        fromScreen.classList.remove('screen-slide-out');
-        // cleanup temporary zIndex
-        toScreen.style.removeProperty('z-index');
-    }, 360); // match the new animation duration
-}
-
-// ACCESSIBILITY: Global Key Listener for Escape and Tab Trapping
-document.addEventListener('keydown', (e) => {
-    // 1. Close Modals on ESC
-    if (e.key === 'Escape') {
-        const sensitiveModals = ['#gatekeeper', '#landing-page']; // Don't close these on ESC
-        const openModals = document.querySelectorAll('[role="dialog"]:not(.hidden)');
-
-        openModals.forEach(modal => {
-            if (!sensitiveModals.includes('#' + modal.id)) {
-                animateCloseModal(modal);
-                // Special case handling for overlays
-                if (modal.id === 'badgeInputModal') modal.classList.add('hidden');
-            }
-        });
-    }
-
-    // 2. Trap Focus in Modals
-    if (e.key === 'Tab') {
-        const openModal = document.querySelector('[role="dialog"]:not(.hidden)');
-        if (openModal) {
-            const focusableElements = openModal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
-            if (focusableElements.length === 0) return;
-
-            const firstElement = focusableElements[0];
-            const lastElement = focusableElements[focusableElements.length - 1];
-
-            if (e.shiftKey) { /* Shift + Tab */
-                if (document.activeElement === firstElement) {
-                    lastElement.focus();
-                    e.preventDefault();
-                }
-            } else { /* Tab */
-                if (document.activeElement === lastElement) {
-                    firstElement.focus();
-                    e.preventDefault();
-                }
-            }
-        }
-    }
-});
-
-// --- HISTORY API HELPER ---
-function openModalState(modalId) {
-    window.history.pushState({ modal: modalId }, '', window.location.pathname);
-}
-
 // --- GAME STATE ---
 let map = null;
-let visitedSites = JSON.parse(localStorage.getItem('jejak_visited')) || [];
-let discoveredSites = JSON.parse(localStorage.getItem('jejak_discovered')) || [];
+let activeSession = getCurrentSession();
+let visitedSites = [];
+let discoveredSites = [];
 const TOTAL_SITES = 11;
 let allSiteData = [];
 // NEW: Cached array of main heritage sites (numerical IDs) for performance
 let mainSites = [];
-let chatHistory = JSON.parse(localStorage.getItem('jejak_chat_history')) || [];
-let userMessageCount = parseInt(localStorage.getItem('jejak_message_count')) || 0;
+let chatHistory = [];
+let userMessageCount = 0;
 let currentModalSite = null; // To track the currently open pin
 let currentModalMarker = null; // To track the currently open marker
 let userMarker = null; // Make userMarker global for proximity pulse
-let solvedRiddle = JSON.parse(localStorage.getItem('jejak_solved_riddle')) || {};
+let solvedRiddle = {};
 // Get or Create a unique Device ID for this browser
 let markersLayer = null;  // New: Layer group for markers
 let polygonsLayer = null; // New: Layer group for polygons
-// ZOOM_THRESHOLD imported from config.js
+// ZOOM_THRESHOLD imported from app config
 let allMarkers = {}; // NEW: Global object to store all Leaflet marker objects by site ID.
 let allPolygons = {}; // NEW: Global object to store all Leaflet polygon objects by site ID.
 const VISITED_POLYGON_COLOR = '#007bff'; // Blue color for visited polygons
@@ -261,12 +139,50 @@ let welcomeModal, closeWelcomeModal;
 let congratsModal, closeCongratsModal, shareWhatsAppBtn;
 let challengeModal, closeChallengeModal, btnChallenge, challengeRiddle, challengeResult;
 let chaChingSound;
+let gameUIListenersAttached = false;
 let siteModalHintBtn, siteModalHintText;
+
+function getProgressNamespace() {
+    return activeSession.progressNamespace || 'visitor';
+}
+
+function getChatLimit() {
+    return Number(activeSession.chatLimit) || Number(MAX_MESSAGES_PER_SESSION) || 15;
+}
+
+function loadScopedState() {
+    const namespace = getProgressNamespace();
+    visitedSites = readScopedJSON('visited', [], namespace);
+    discoveredSites = readScopedJSON('discovered', [], namespace);
+    chatHistory = readScopedJSON('chat_history', [], namespace);
+    userMessageCount = readScopedNumber('message_count', 0, namespace);
+    solvedRiddle = readScopedJSON('solved_riddle', {}, namespace);
+}
+
+function saveVisitedSites() {
+    writeScopedJSON('visited', visitedSites, getProgressNamespace());
+}
+
+function saveDiscoveredSites() {
+    writeScopedJSON('discovered', discoveredSites, getProgressNamespace());
+}
+
+function saveChatHistory() {
+    writeScopedJSON('chat_history', chatHistory, getProgressNamespace());
+}
+
+function saveMessageCount() {
+    writeScopedNumber('message_count', userMessageCount, getProgressNamespace());
+}
+
+function saveSolvedRiddle() {
+    writeScopedJSON('solved_riddle', solvedRiddle, getProgressNamespace());
+}
 
 // --- BADGE GENERATION LOGIC ---
 
 // 1. Setup Listeners
-document.addEventListener('DOMContentLoaded', () => {
+function setupBadgeGeneration() {
 
     // Elements
     const badgeModal = document.getElementById('badgeInputModal');
@@ -398,7 +314,7 @@ document.addEventListener('DOMContentLoaded', () => {
             btnGenerate.disabled = false;
         });
     }
-});
+}
 
 //BUG FIX
 // --- UTILITY FUNCTION FOR SAFELY MANAGING MARKER STATE ---
@@ -636,7 +552,7 @@ function initializeGameAndMap() {
         });
     });
 
-    fetch('data.json').then(res => res.json()).then(sites => {
+    fetch(new URL('./data/sites.json', import.meta.url)).then(res => res.json()).then(sites => {
         allSiteData = sites;
         // CACHE MAIN SITES (Performance Optimization)
         mainSites = allSiteData.filter(site => !isNaN(parseInt(site.id)));
@@ -701,7 +617,7 @@ function initializeGameAndMap() {
             // END FIX
             // 4. Attach Click Event
             marker.on('click', () => {
-                showPreviewCard(site);
+                openSiteDetails(site, marker);
             });
             markersLayer.addLayer(marker);
 
@@ -722,7 +638,7 @@ function initializeGameAndMap() {
                     safelyUpdatePolygonVisitedState(site.id, true);
                 }
 
-                poly.on('click', () => showPreviewCard(site));
+                poly.on('click', () => openSiteDetails(site, marker));
                 polygonsLayer.addLayer(poly);
             }
 
@@ -774,41 +690,55 @@ function initializeGameAndMap() {
     let gpsRetryCount = 0;
     let gpsFailed = false;
 
+    function showGpsWarning(message) {
+        let toast = document.getElementById('gpsStatusToast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'gpsStatusToast';
+            toast.className = 'fixed bottom-24 left-4 right-4 z-[5000] bg-amber-50 border border-amber-300 text-amber-900 text-sm font-semibold rounded-lg px-4 py-3 shadow-lg';
+            document.body.appendChild(toast);
+        }
+
+        toast.textContent = message;
+        toast.classList.remove('hidden');
+        clearTimeout(showGpsWarning.hideTimer);
+        showGpsWarning.hideTimer = setTimeout(() => toast.classList.add('hidden'), 7000);
+    }
+
     map.on('locationerror', (e) => {
         if (DEBUG) console.error("GPS Error:", e);
 
-        // Logic check for max retries on timeout
-        if (e.code === 3) { // TIMEOUT
+        if (e.code === 3) {
             gpsRetryCount++;
             if (gpsRetryCount >= 2) {
-                console.warn("GPS Timed Out twice. Stopping location services.");
+                console.warn("GPS timed out twice. Location updates stopped.");
+                showGpsWarning("GPS is having trouble finding you. Move outdoors or check location permissions, then refresh to try again.");
                 gpsFailed = true;
-                map.stopLocate(); // Stop trying
-                return; // Silent exit
+                map.stopLocate();
+                return;
             }
         }
 
         let errorMessage = "GPS Error: ";
         switch (e.code) {
-            case 1: // PERMISSION_DENIED
-                errorMessage += "Permission Denied.\n\nPLEASE FIX: Go to your Device Settings > Privacy / Location Services > Allow Location for your browser.\n\nRefresh the page after changing this setting.";
+            case 1:
+                errorMessage += "Permission Denied. Please allow location access in your browser or device settings, then refresh.";
                 break;
-            case 2: // POSITION_UNAVAILABLE
-                errorMessage += "Position Unavailable.\n\nPlease move directly under the open sky. GPS signals are weak indoors.";
+            case 2:
+                errorMessage += "Position Unavailable. Please move directly under the open sky. GPS signals are weak indoors.";
                 break;
-            case 3: // TIMEOUT
-                errorMessage += "Request Timed Out.\n\nStandard GPS failed. We will try a lower accuracy method now...";
-                // Fallback attempt with lower accuracy
-                errorMessage += "Request Timed Out.\n\nStandard GPS failed. We will try a lower accuracy method now...";
-                // Fallback attempt with lower accuracy
-                console.warn(errorMessage); // Suppressed alert as per user request
+            case 3:
+                errorMessage += "Request Timed Out. Trying a lower accuracy location method now.";
+                console.warn(errorMessage);
+                showGpsWarning("GPS timed out. Trying a lower accuracy location method now.");
                 map.locate({ watch: true, enableHighAccuracy: false, maximumAge: 10000 });
-                return; // Exit here to avoid double alert
+                return;
             default:
-                errorMessage += e.message + "\n\nEnsure Location Services are ON and you are using HTTPS.";
+                errorMessage += (e.message || "Unknown location error.") + " Ensure Location Services are ON and you are using HTTPS.";
         }
 
-        console.warn(errorMessage); // Suppressed alert as per user request
+        console.warn(errorMessage);
+        showGpsWarning(errorMessage);
     });
 
     // Modified to include timeout and maximumAge to prevent infinite hanging
@@ -1147,7 +1077,7 @@ function handleMarkerClick(site, marker) {
 
                     if (!visitedSites.includes(site.id)) {
                         visitedSites.push(site.id);
-                        localStorage.setItem('jejak_visited', JSON.stringify(visitedSites));
+                        saveVisitedSites();
 
                         const markerToUpdate = allMarkers[site.id];
                         safelyUpdateMarkerVisitedState(markerToUpdate, true);
@@ -1218,6 +1148,15 @@ function handleMarkerClick(site, marker) {
     siteModal.classList.remove('hidden');
 }
 
+function openSiteDetails(site, marker = null) {
+    if (!site) return;
+
+    closePreviewCard();
+    handleMarkerClick(site, marker);
+    animateOpenModal(siteModal);
+    openModalState('siteModal');
+}
+
 /**
  * NEW: Handles the "Check In" button click for discovery sites
  */
@@ -1227,7 +1166,7 @@ function handleCheckIn() {
     // Add to discovered list if not already there
     if (!discoveredSites.includes(currentModalSite.id)) {
         discoveredSites.push(currentModalSite.id);
-        localStorage.setItem('jejak_discovered', JSON.stringify(discoveredSites));
+        saveDiscoveredSites();
 
         // Update the marker icon to "visited" (red)
         // FIX: Look up marker from global map and use safe helper
@@ -1249,7 +1188,7 @@ function handleCheckIn() {
 
 async function handleSendMessage() {
     const userQuery = chatInput.value.trim();
-    const limit = Number(MAX_MESSAGES_PER_SESSION); // Explicit cast
+    const limit = getChatLimit();
 
     // Strict check before sending
     if (!userQuery || userMessageCount >= limit) {
@@ -1263,39 +1202,43 @@ async function handleSendMessage() {
 
     addChatMessage('user', userQuery);
     // Modified: Use skeleton loader instead of "..."
-    const thinkingEl = addChatMessage('ai', '<span class="skeleton-loading text-xs px-8 rounded">Loading...</span>');
+    const thinkingEl = addChatMessage('model', 'Loading...', { loading: true });
 
     try {
         const response = await fetch('/api/chat', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Jejak-Device': deviceId
+            },
             body: JSON.stringify({
                 userQuery: userQuery,
                 history: chatHistory.slice(-HISTORY_WINDOW_SIZE)
             })
         });
 
+        const data = await response.json().catch(() => ({}));
         if (!response.ok) {
-            throw new Error('AI server error');
+            throw new Error(data.reply || data.error || 'AI server error');
         }
-
-        const data = await response.json();
 
         chatHistory.push({ role: 'user', parts: [{ text: userQuery }] });
         chatHistory.push({ role: 'model', parts: [{ text: data.reply }] });
-        localStorage.setItem('jejak_chat_history', JSON.stringify(chatHistory));
+        saveChatHistory();
 
         userMessageCount++;
-        localStorage.setItem('jejak_message_count', userMessageCount.toString());
+        saveMessageCount();
         updateChatUIWithCount();
 
-        // Render Markdown for AI reply
-        thinkingEl.querySelector('div').innerHTML = (typeof marked !== 'undefined') ? marked.parse(data.reply) : data.reply;
+        // Render sanitized Markdown for AI reply
+        const thinkingContent = thinkingEl.querySelector('.chat-content');
+        renderSafeMarkdown(thinkingContent, data.reply);
         thinkingEl.classList.add('chat-bubble'); // Ensure styling applies
 
     } catch (error) {
         console.error("Chat error:", error);
-        thinkingEl.querySelector('div').textContent = STRINGS.chat.error;
+        thinkingEl.querySelector('.chat-content').textContent = error.message || STRINGS.chat.error;
         thinkingEl.classList.add('bg-red-100', 'text-red-900');
     }
 
@@ -1309,24 +1252,105 @@ async function handleSendMessage() {
     }
 }
 
-function addChatMessage(role, text) {
-    const messageEl = document.createElement('div');
-    const name = (role === 'user' || role === 'user') ? STRINGS.chat.userName : STRINGS.chat.aiName;
-    const align = (role === 'user' || role === 'user') ? 'self-end' : 'self-start';
-    const bg = (role === 'user' || role === 'user') ? 'bg-white' : 'bg-blue-100';
-    const textCol = (role === 'user' || role === 'user') ? 'text-gray-900' : 'text-blue-900';
+function getCurrentSessionRole() {
+    return activeSession?.role || 'guest';
+}
 
-    // Parse markdown for AI messages (model role)
-    const content = (role === 'model' && typeof marked !== 'undefined') ? marked.parse(text) : text;
+function sanitizeRenderedHtml(html) {
+    const template = document.createElement('template');
+    template.innerHTML = html;
+
+    const allowedTags = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'UL', 'OL', 'LI', 'A', 'CODE', 'PRE', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6']);
+    const allowedProtocols = new Set(['http:', 'https:', 'mailto:', 'tel:']);
+
+    function cleanNode(node) {
+        if (node.nodeType === Node.TEXT_NODE) {
+            return document.createTextNode(node.textContent || '');
+        }
+
+        if (node.nodeType !== Node.ELEMENT_NODE) {
+            return document.createDocumentFragment();
+        }
+
+        const tagName = node.tagName.toUpperCase();
+        const fragment = document.createDocumentFragment();
+
+        if (!allowedTags.has(tagName)) {
+            node.childNodes.forEach(child => fragment.appendChild(cleanNode(child)));
+            return fragment;
+        }
+
+        const cleanElement = document.createElement(tagName.toLowerCase());
+        if (tagName === 'A') {
+            const rawHref = node.getAttribute('href') || '';
+            try {
+                const url = new URL(rawHref, window.location.origin);
+                if (allowedProtocols.has(url.protocol)) {
+                    cleanElement.setAttribute('href', url.href);
+                    cleanElement.setAttribute('target', '_blank');
+                    cleanElement.setAttribute('rel', 'noopener noreferrer');
+                }
+            } catch (e) {
+                // Drop invalid links but keep the link text.
+            }
+        }
+
+        node.childNodes.forEach(child => cleanElement.appendChild(cleanNode(child)));
+        return cleanElement;
+    }
+
+    const cleanFragment = document.createDocumentFragment();
+    template.content.childNodes.forEach(node => cleanFragment.appendChild(cleanNode(node)));
+    return cleanFragment;
+}
+
+async function renderSafeMarkdown(container, text) {
+    if (!container) return;
+    container.replaceChildren();
+
+    if (typeof marked === 'undefined') {
+        container.textContent = text || '';
+        return;
+    }
+
+    const rawHtml = await marked.parse(text || '');
+    container.appendChild(sanitizeRenderedHtml(rawHtml));
+}
+
+function addChatMessage(role, text, options = {}) {
+    const messageEl = document.createElement('div');
+    const isUser = role === 'user';
+    const name = isUser ? STRINGS.chat.userName : STRINGS.chat.aiName;
+    const align = isUser ? 'self-end' : 'self-start';
+    const bg = isUser ? 'bg-white' : 'bg-blue-100';
+    const textCol = isUser ? 'text-gray-900' : 'text-blue-900';
 
     messageEl.className = `p-3 rounded-lg ${bg} ${textCol} max-w-xs shadow-sm ${align} chat-bubble`;
-    messageEl.innerHTML = `<p class="font-bold text-sm mb-1">${name}</p><div>${content}</div>`;
 
+    const nameEl = document.createElement('p');
+    nameEl.className = 'font-bold text-sm mb-1';
+    nameEl.textContent = name;
+
+    const contentEl = document.createElement('div');
+    contentEl.className = 'chat-content';
+
+    if (options.loading) {
+        const loadingEl = document.createElement('span');
+        loadingEl.className = 'skeleton-loading text-xs px-8 rounded';
+        loadingEl.textContent = text;
+        contentEl.appendChild(loadingEl);
+    } else if (role === 'model') {
+        renderSafeMarkdown(contentEl, text);
+    } else {
+        contentEl.textContent = text;
+    }
+
+    messageEl.appendChild(nameEl);
+    messageEl.appendChild(contentEl);
     chatHistoryEl.appendChild(messageEl);
     chatHistoryEl.scrollTop = chatHistoryEl.scrollHeight;
     return messageEl;
 }
-
 /**
  * NEW: Loads chat history from localStorage and populates the UI
  */
@@ -1360,7 +1384,7 @@ function updateGameProgress() {
 
 function updateChatUIWithCount() {
     if (!chatLimitText) return;
-    const remaining = MAX_MESSAGES_PER_SESSION - userMessageCount;
+    const remaining = getChatLimit() - userMessageCount;
     chatLimitText.textContent = `You have ${remaining} messages remaining.`;
 
     if (remaining <= 0) {
@@ -1375,6 +1399,8 @@ function disableChatUI(flag) {
     if (flag) {
         chatLimitText.textContent = STRINGS.chat.limitReached;
         chatInput.placeholder = STRINGS.chat.limitReached;
+    } else {
+        chatInput.placeholder = STRINGS.chat.placeholder;
     }
 }
 
@@ -1416,12 +1442,83 @@ function updatePassport() {
 
 
 // --- APP STARTUP & LANDING PAGE LOGIC ---
-document.addEventListener('DOMContentLoaded', () => {
+function setupAppStartup({ onLifecycleChange } = {}) {
+    const notifyLifecycle = (patch) => {
+        if (typeof onLifecycleChange === 'function') onLifecycleChange(patch);
+    };
 
-    // Helper to check if user is authorized
     function isAuthorized() {
-        const sessionData = JSON.parse(localStorage.getItem('jejak_session'));
-        return sessionData && sessionData.valid;
+        return Boolean(activeSession?.authenticated);
+    }
+
+    function applySessionChrome() {
+        try {
+            if (activeSession?.role === 'admin') {
+                document.documentElement.classList.remove('jejak-hide-staff');
+            } else {
+                document.documentElement.classList.add('jejak-hide-staff');
+            }
+        } catch (e) {
+            // ignore DOM errors
+        }
+    }
+
+    function resetDailyChatIfNeeded() {
+        const todayStr = new Date().toDateString();
+        const namespace = getProgressNamespace();
+        const lastActiveDay = readScopedString('last_active_day', '', namespace);
+
+        if (lastActiveDay !== todayStr) {
+            userMessageCount = 0;
+            writeScopedNumber('message_count', 0, namespace);
+            writeScopedString('last_active_day', todayStr, namespace);
+        }
+    }
+
+    function showMapExperience() {
+        notifyLifecycle({ activeView: 'map' });
+        applySessionChrome();
+        loadScopedState();
+        resetDailyChatIfNeeded();
+
+        const landingPage = document.getElementById('landing-page');
+        const gatekeeper = document.getElementById('gatekeeper');
+        const staffScreen = document.getElementById('staff-screen');
+        if (landingPage) landingPage.classList.add('hidden');
+        if (gatekeeper) gatekeeper.classList.add('hidden');
+        if (staffScreen) staffScreen.classList.add('hidden');
+
+        document.getElementById('progress-container')?.classList.remove('hidden');
+        document.getElementById('map')?.classList.remove('hidden');
+
+        if (!map) initializeGameAndMap();
+        if (!gameUIListenersAttached) {
+            setupGameUIListeners();
+            gameUIListenersAttached = true;
+        }
+
+        updateGameProgress();
+        if (chatLimitText) {
+            if (userMessageCount >= getChatLimit()) {
+                disableChatUI(true);
+            } else {
+                updateChatUIWithCount();
+                disableChatUI(false);
+            }
+        }
+    }
+
+    function showAdminExperience() {
+        notifyLifecycle({ activeView: 'admin' });
+        applySessionChrome();
+        const landingPage = document.getElementById('landing-page');
+        const gatekeeper = document.getElementById('gatekeeper');
+        const staffScreen = document.getElementById('staff-screen');
+        if (landingPage) landingPage.classList.add('hidden');
+        if (gatekeeper) gatekeeper.classList.add('hidden');
+        if (staffScreen) staffScreen.classList.remove('hidden');
+        setupAdminLoginLogic();
+        showAdminTools();
     }
 
     // --- CHECK FOR URL PASSKEY (AUTO-FILL ONLY) ---
@@ -1444,6 +1541,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (gatekeeper && landingPage) {
                 landingPage.classList.add('hidden');
                 gatekeeper.classList.remove('hidden');
+                notifyLifecycle({ activeView: 'gatekeeper' });
                 // Auto-fill the passkey input, but let user click unlock manually
                 passcodeInput.value = urlCode;
 
@@ -1579,105 +1677,57 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function initApp() {
-        // Run auto-login check
+        try {
+            activeSession = await refreshSession();
+        } catch (error) {
+            console.warn('Unable to read current session:', error);
+            activeSession = getCurrentSession();
+        }
+        notifyLifecycle({ session: activeSession });
+
         await checkForURLPasskey();
 
-        const sessionData = JSON.parse(localStorage.getItem('jejak_session'));
-
-        // Hide staff-related UI for regular users immediately
-        try {
-            if (sessionData && sessionData.valid && sessionData.role === 'user') {
-                console.log("Hiding staff UI for regular user session.");
-                const btnStaff = document.getElementById('btnStaff');
-                if (btnStaff) btnStaff.classList.add('hidden');
-
-                const btnAdminToggle = document.getElementById('btnAdminToggle');
-                if (btnAdminToggle) btnAdminToggle.classList.add('hidden');
+        if (activeSession?.authenticated) {
+            if (activeSession.role === 'admin') {
+                showAdminExperience();
+            } else {
+                showMapExperience();
             }
-        } catch (e) {
-            console.error("Error during staff UI hide:", e);
+            return;
         }
 
-        if (sessionData && sessionData.valid) {
-            const gatekeeper = document.getElementById('gatekeeper');
-            const landingPage = document.getElementById('landing-page');
-            const staffScreen = document.getElementById('staff-screen');
-
-            // --- ADMIN PERSISTENCE ---
-            if (sessionData.role === 'admin') {
-                if (landingPage) landingPage.remove();
-                if (gatekeeper) gatekeeper.remove();
-
-                // Show Staff Screen Tools directly
-                if (staffScreen) {
-                    staffScreen.classList.remove('hidden');
-                    document.getElementById('adminLoginForm').classList.add('hidden');
-                    document.getElementById('adminResult').classList.remove('hidden');
-
-                    // We need to trigger the setup logic to attach listeners to the Result UI
-                    setupAdminLoginLogic();
-                    // Note: setupAdminLoginLogic needs to be "re-entrant" or handle the result state
-                }
-                return; // Stop here, don't show map yet
-            }
-
-            // --- USER PERSISTENCE ---
-            // const sessionData = JSON.parse(localStorage.getItem('jejak_session')); // No longer needed directly here
-
-            // --- DAILY RATE LIMIT RESET ---
-            const todayStr = new Date().toDateString();
-            const lastActiveDay = localStorage.getItem('jejak_last_active_day');
-
-            if (lastActiveDay !== todayStr) {
-                console.log("New day detected. Resetting chat limit.");
-                userMessageCount = 0;
-                localStorage.setItem('jejak_message_count', '0');
-                localStorage.setItem('jejak_last_active_day', todayStr);
-            }
-            // -----------------------------
-
-            // Session is VALID: Go straight to map
-            if (landingPage) landingPage.remove();
-            if (gatekeeper) gatekeeper.remove();
-            document.getElementById('progress-container').classList.remove('hidden');
-            document.getElementById('map').classList.remove('hidden'); // Show map for user session
-
-            initializeGameAndMap();
-            setupGameUIListeners();
-
-            if (chatLimitText) {
-                if (userMessageCount >= MAX_MESSAGES_PER_SESSION) {
-                    disableChatUI(true);
-                } else {
-                    updateChatUIWithCount();
-                }
-            }
-        } else {
-            // Session is INVALID or EXPIRED: Show landing page
-            localStorage.removeItem('jejak_message_count');
-            userMessageCount = 0;
-            localStorage.removeItem('jejak_session');
-            setupLandingPage(); // <-- This is the crucial call
-        }
+        setupLandingPage();
     }
 
     // --- THIS FUNCTION ATTACHES LISTENERS TO THE LANDING PAGE ---
     function setupLandingPage() {
-        // If someone is already logged in as a regular user, hide the Staff button
-        try {
-            const sessionCheck = JSON.parse(localStorage.getItem('jejak_session'));
-            if (sessionCheck && sessionCheck.valid && sessionCheck.role === 'user') {
-                const btnStaffExisting = document.getElementById('btnStaff');
-                if (btnStaffExisting) btnStaffExisting.classList.add('hidden');
-            }
-        } catch (e) {
-            // ignore malformed session
+        notifyLifecycle({ activeView: 'landing' });
+        document.documentElement.classList.remove('jejak-hide-staff');
+
+        const exploreDemoBtn = document.getElementById('btnExploreDemo');
+        if (exploreDemoBtn) {
+            exploreDemoBtn.addEventListener('click', async () => {
+                exploreDemoBtn.disabled = true;
+                exploreDemoBtn.textContent = 'Starting demo...';
+                try {
+                    activeSession = await startDemoSession();
+                    notifyLifecycle({ session: activeSession });
+                    showMapExperience();
+                } catch (error) {
+                    console.error('Demo session error:', error);
+                    alert('Unable to start the demo session. Please try again.');
+                    exploreDemoBtn.disabled = false;
+                    exploreDemoBtn.innerHTML = '<span class="mr-2 sm:mr-3 text-lg sm:text-xl">▶</span><span>Explore Demo</span>';
+                }
+            });
         }
+
         document.getElementById('btnVisitor').addEventListener('click', () => {
             animateScreenSwitch(
                 document.getElementById('landing-page'),
                 document.getElementById('gatekeeper')
             );
+            notifyLifecycle({ activeView: 'gatekeeper' });
         });
 
         document.getElementById('btnStaff').addEventListener('click', () => {
@@ -1689,6 +1739,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const landingPage = document.getElementById('landing-page');
             gatekeeper.classList.add('hidden');
             landingPage.classList.remove('hidden');
+            notifyLifecycle({ activeView: 'landing' });
         });
 
         const closeStaffBtn = document.getElementById('closeStaffScreen');
@@ -1698,6 +1749,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const landingPage = document.getElementById('landing-page');
                 staffScreen.classList.add('hidden');
                 landingPage.classList.remove('hidden');
+                notifyLifecycle({ activeView: 'landing' });
             });
         }
 
@@ -1713,6 +1765,7 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('landing-page'),
             document.getElementById('staff-screen')
         );
+        notifyLifecycle({ activeView: 'admin' });
     }
 
 
@@ -1721,9 +1774,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const adminLoginBtn = document.getElementById('adminLoginBtn');
         if (!adminLoginBtn) return;
 
-        // NEW: If already logged in, just show tools
-        const sessionData = JSON.parse(localStorage.getItem('jejak_session'));
-        if (sessionData && sessionData.valid && sessionData.role === 'admin') {
+        if (activeSession?.authenticated && activeSession.role === 'admin') {
             showAdminTools();
         }
 
@@ -1744,40 +1795,17 @@ document.addEventListener('DOMContentLoaded', () => {
             // loginBtn is adminLoginBtn
             const loginBtn = adminLoginBtn;
 
-            const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxYifp10iZ4FtTAuAnv0R3wCo08m07c5plIcGof9WaHbeuyk_MySDig5JrmNAUBCgptw/exec";
-
             loginBtn.disabled = true;
             loginBtn.textContent = STRINGS.auth.verifying;
             errorMsg.classList.add('hidden');
 
             try {
-                const response = await fetch(GOOGLE_SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        passkey: password,
-                        deviceId: 'ADMIN_DEVICE'
-                    })
-                });
-
-                const result = await response.json();
-
-                if (result.success && result.isAdmin) {
-                    // Store admin session with password for persistent access
-                    localStorage.setItem('jejak_session', JSON.stringify({
-                        valid: true,
-                        role: 'admin',
-                        adminPassword: password  // Store password for API calls after reload
-                    }));
-                    showAdminTools();
-                } else {
-                    errorMsg.textContent = result.error || STRINGS.auth.invalidAdmin;
-                    errorMsg.classList.remove('hidden');
-                }
+                activeSession = await startAdminSession(password);
+                notifyLifecycle({ session: activeSession });
+                showAdminTools();
             } catch (error) {
                 console.error('Error in admin login:', error);
-                errorMsg.textContent = STRINGS.auth.networkError;
+                errorMsg.textContent = error.message || STRINGS.auth.invalidAdmin;
                 errorMsg.classList.remove('hidden');
             } finally {
                 loginBtn.disabled = false;
@@ -1812,38 +1840,23 @@ document.addEventListener('DOMContentLoaded', () => {
         const switchToMapBtn = document.getElementById('adminSwitchToMapBtn');
 
         let lastGeneratedCode = "";
-        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxYifp10iZ4FtTAuAnv0R3wCo08m07c5plIcGof9WaHbeuyk_MySDig5JrmNAUBCgptw/exec";
 
         generateBtn.onclick = async () => {
-            // Retrieve admin password from session (works after reload)
-            const sessionData = JSON.parse(localStorage.getItem('jejak_session'));
-            const password = sessionData?.adminPassword || document.getElementById('adminPasswordInput').value || "";
-
-            if (!password) {
-                alert('Session expired. Please log in again.');
-                return;
-            }
-
             generateBtn.disabled = true;
             generateBtn.textContent = "Generating...";
             statusMsg.classList.add('hidden');
 
             try {
-                const genResponse = await fetch(GOOGLE_SCRIPT_URL, {
+                const genResponse = await fetch('/api/admin/generate-passkey', {
                     method: 'POST',
-                    mode: 'cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({
-                        action: 'generate',
-                        passkey: password,
-                        deviceId: 'ADMIN_DEVICE'
-                    })
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' }
                 });
 
                 const genResult = await genResponse.json();
-                if (genResult.success) {
-                    lastGeneratedCode = genResult.code;
-                    resultText.textContent = genResult.code;
+                if (genResponse.ok && genResult.success) {
+                    lastGeneratedCode = genResult.passkey || genResult.code;
+                    resultText.textContent = lastGeneratedCode;
                     statusMsg.textContent = STRINGS.auth.adminGenSuccess;
                     statusMsg.classList.remove('hidden');
                     shareBtn.classList.remove('hidden');
@@ -1866,25 +1879,13 @@ document.addEventListener('DOMContentLoaded', () => {
             window.open(`mailto:?subject=${subject}&body=${body}`, '_blank');
         };
 
-        logoutBtn.onclick = () => {
-            localStorage.removeItem('jejak_session');
+        logoutBtn.onclick = async () => {
+            await endSession();
             window.location.reload();
         };
 
         switchToMapBtn.onclick = () => {
-            // FIX: Explicitly remove landing and gatekeeper once logged in as admin
-            const landing = document.getElementById('landing-page');
-            const gatekeeper = document.getElementById('gatekeeper');
-            if (landing) landing.remove();
-            if (gatekeeper) gatekeeper.remove();
-
-            document.getElementById('staff-screen').classList.add('hidden');
-            document.getElementById('progress-container').classList.remove('hidden');
-            document.getElementById('map').classList.remove('hidden'); // Show map when switching
-            if (!map) {
-                initializeGameAndMap();
-                setupGameUIListeners();
-            }
+            showMapExperience();
             const adminToggle = document.getElementById('btnAdminToggle');
             if (adminToggle) {
                 adminToggle.classList.remove('hidden');
@@ -1922,7 +1923,7 @@ document.addEventListener('DOMContentLoaded', () => {
         await verifyCode(enteredCode);
 
         // If verification failed, reset the button
-        if (!localStorage.getItem('jejak_session')) {
+        if (!activeSession?.authenticated) {
             unlockBtn.disabled = false;
             unlockBtn.textContent = STRINGS.auth.verifyUnlock;
         }
@@ -1932,57 +1933,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const errorMsg = document.getElementById('errorMsg');
         errorMsg.classList.add('hidden');
 
-        // !!! REPLACE THIS WITH YOUR DEPLOYED WEB APP URL !!!
-        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxYifp10iZ4FtTAuAnv0R3wCo08m07c5plIcGof9WaHbeuyk_MySDig5JrmNAUBCgptw/exec";
-
         try {
-            // We use text/plain to bypass CORS "preflight" checks in Google Apps Script
-            const response = await fetch(GOOGLE_SCRIPT_URL, {
-                method: 'POST',
-                mode: 'cors',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({
-                    passkey: enteredCode,
-                    deviceId: deviceId
-                })
-            });
-
-            const result = await response.json();
-
-            if (result.success) {
-                // Save session
-                localStorage.setItem('jejak_session', JSON.stringify({
-                    valid: true,
-                    // start: Date.now(), // REMOVED for permanent session
-                    role: result.isAdmin ? 'admin' : 'user'
-                }));
-
-                    // Immediately update UI to hide staff controls for regular users
-                    try {
-                        if (result.isAdmin) {
-                            document.documentElement.classList.remove('jejak-hide-staff');
-                        } else {
-                            document.documentElement.classList.add('jejak-hide-staff');
-                        }
-                    } catch (e) { /* ignore DOM errors */ }
-
-                // UI Transitions - Remove immediately to prevent flash
-                document.getElementById('gatekeeper').remove();
-                document.getElementById('landing-page').remove();
-                document.getElementById('progress-container').classList.remove('hidden');
-                document.getElementById('map').classList.remove('hidden'); // Show map after passkey entry
-
-                // Start the app
-                initializeGameAndMap();
-                setupGameUIListeners();
-
-            } else {
-                errorMsg.textContent = result.error || STRINGS.auth.invalidPasskey;
-                errorMsg.classList.remove('hidden');
-            }
+            activeSession = await startVisitorSession(enteredCode, deviceId);
+            notifyLifecycle({ session: activeSession });
+            showMapExperience();
         } catch (error) {
             console.error('Verification Error:', error);
-            errorMsg.textContent = STRINGS.auth.networkError;
+            errorMsg.textContent = error.message || STRINGS.auth.networkError;
             errorMsg.classList.remove('hidden');
         }
     }
@@ -2077,7 +2034,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('btnRecenter').addEventListener('click', () => {
             if (!map) return;
             // Revert back to focusing on map center (Dataran Merdeka)
-            import('./config.js').then(config => {
+            import('./src/config/app-config.js').then(config => {
                 map.setView(config.DEFAULT_CENTER, config.ZOOM);
             });
         });
@@ -2221,6 +2178,23 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        const resetDemoProgressBtn = document.getElementById('resetDemoProgressBtn');
+        if (resetDemoProgressBtn) {
+            if (activeSession?.role === 'demo') {
+                resetDemoProgressBtn.classList.remove('hidden');
+            } else {
+                resetDemoProgressBtn.classList.add('hidden');
+            }
+
+            resetDemoProgressBtn.addEventListener('click', () => {
+                if (activeSession?.role !== 'demo') return;
+                const confirmed = window.confirm('Reset your demo stamps, quiz progress, challenge progress, and local AI history on this device?');
+                if (!confirmed) return;
+                clearScopedProgress('demo');
+                window.location.reload();
+            });
+        }
+
         closeCongratsModal.addEventListener('click', () => {
             animateCloseModal(congratsModal);
         });
@@ -2285,7 +2259,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Mark as solved
             solvedRiddle = { day: dayOfYear, id: todayRiddle.a };
-            localStorage.setItem('jejak_solved_riddle', JSON.stringify(solvedRiddle));
+            saveSolvedRiddle();
 
             // Hide button in site modal
             siteModalSolveChallengeBtn.style.display = 'none';
@@ -2320,17 +2294,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     // --- Run the app ---
-    initApp();
-});
+    return initApp();
+}
 
 // --- ZOOM FUNCTIONALITY ---
 // Globals for Preview Card (referenced by helpers)
 let previewCard, previewImage, previewTitle, previewDist, previewOpenBtn, previewCloseBtn;
 let currentPreviewSiteId = null;
 
-document.addEventListener('DOMContentLoaded', () => {
+function setupPreviewControls() {
     const btnTextSizeReset = document.getElementById('btnTextSizeReset');
     const btnTextSizeLarge = document.getElementById('btnTextSizeLarge');
+    const btnTextSizeSmall = document.getElementById('btnTextSizeSmall');
     const contentText = document.getElementById('siteModalInfo');
     const moreContentText = document.getElementById('siteModalMoreContent');
 
@@ -2385,13 +2360,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const site = allSiteData.find(s => s.id === currentPreviewSiteId);
                 const marker = allMarkers[currentPreviewSiteId];
                 if (site && marker) {
-                    // Explicitly close preview first for smoother transition
-                    closePreviewCard();
-
-                    handleMarkerClick(site, marker);
-                    // Explicitly show modal and push state
-                    animateOpenModal(siteModal);
-                    openModalState('siteModal');
+                    openSiteDetails(site, marker);
                 }
             }
         });
@@ -2403,7 +2372,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (currentPreviewSiteId) previewOpenBtn.click();
         });
     }
-}); // END DOMContentLoaded
+} // END DOMContentLoaded
 
 // --- PREVIEW CARD HELPER FUNCTIONS ---
 function showPreviewCard(site) {
@@ -2443,29 +2412,30 @@ function closePreviewCard() {
 // Since that is deep in 'initializeGameAndMap', we might need to patch it.
 
 // --- USER GUIDE MODAL LOGIC ---
-// Setup listeners for pre-login help button
-const btnPreLoginHelp = document.getElementById('btnPreLoginHelp');
-const userGuideModal = document.getElementById('userGuideModal');
-const closeUserGuideModal = document.getElementById('closeUserGuideModal');
-const closeUserGuideModalBtn = document.getElementById('closeUserGuideModalBtn');
+function setupUserGuideAndPWA() {
+    // Setup listeners for pre-login help button
+    const btnPreLoginHelp = document.getElementById('btnPreLoginHelp');
+    const userGuideModal = document.getElementById('userGuideModal');
+    const closeUserGuideModal = document.getElementById('closeUserGuideModal');
+    const closeUserGuideModalBtn = document.getElementById('closeUserGuideModalBtn');
 
-if (btnPreLoginHelp && userGuideModal) {
-    btnPreLoginHelp.addEventListener('click', () => {
-        userGuideModal.classList.remove('hidden');
-    });
-}
+    if (btnPreLoginHelp && userGuideModal) {
+        btnPreLoginHelp.addEventListener('click', () => {
+            userGuideModal.classList.remove('hidden');
+        });
+    }
 
-if (closeUserGuideModal && userGuideModal) {
-    closeUserGuideModal.addEventListener('click', () => {
-        userGuideModal.classList.add('hidden');
-    });
-}
+    if (closeUserGuideModal && userGuideModal) {
+        closeUserGuideModal.addEventListener('click', () => {
+            userGuideModal.classList.add('hidden');
+        });
+    }
 
-if (closeUserGuideModalBtn && userGuideModal) {
-    closeUserGuideModalBtn.addEventListener('click', () => {
-        userGuideModal.classList.add('hidden');
-    });
-}
+    if (closeUserGuideModalBtn && userGuideModal) {
+        closeUserGuideModalBtn.addEventListener('click', () => {
+            userGuideModal.classList.add('hidden');
+        });
+    }
 
 // --- PWA INSTALL PROMPT LOGIC ---
 let deferredPrompt = null;
@@ -2549,8 +2519,7 @@ function setupPWAInstallPrompt() {
     }
 
     // Check if user is logged in
-    const sessionData = JSON.parse(localStorage.getItem('jejak_session'));
-    if (sessionData && sessionData.valid) {
+    if (getCurrentSession()?.authenticated) {
         console.log('User already logged in, skip PWA prompt');
         return;
     }
@@ -2562,21 +2531,21 @@ function setupPWAInstallPrompt() {
 }
 
 // Capture the beforeinstallprompt event (Android/Chrome)
-window.addEventListener('beforeinstallprompt', (e) => {
-    console.log('beforeinstallprompt event captured');
-    e.preventDefault(); // Prevent Chrome's default mini-infobar
-    deferredPrompt = e;
-});
+    window.addEventListener('beforeinstallprompt', (e) => {
+        console.log('beforeinstallprompt event captured');
+        e.preventDefault(); // Prevent Chrome's default mini-infobar
+        deferredPrompt = e;
+    });
 
 // Setup event listeners
-const pwaInstallBtn = document.getElementById('pwaInstallBtn');
-const closePWAPrompt = document.getElementById('closePWAPrompt');
-const continueBrowser = document.getElementById('continueBrowser');
-const pwaPrompt = document.getElementById('pwaInstallPrompt');
+    const pwaInstallBtn = document.getElementById('pwaInstallBtn');
+    const closePWAPrompt = document.getElementById('closePWAPrompt');
+    const continueBrowser = document.getElementById('continueBrowser');
+    const pwaPrompt = document.getElementById('pwaInstallPrompt');
 
-if (pwaInstallBtn) {
-    pwaInstallBtn.addEventListener('click', async () => {
-        if (!deferredPrompt) return;
+    if (pwaInstallBtn) {
+        pwaInstallBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
 
         // Show the install prompt
         deferredPrompt.prompt();
@@ -2590,29 +2559,52 @@ if (pwaInstallBtn) {
 
         // Hide the prompt
         if (pwaPrompt) pwaPrompt.classList.add('hidden');
+        });
+    }
+
+    if (closePWAPrompt) {
+        closePWAPrompt.addEventListener('click', () => {
+            if (pwaPrompt) pwaPrompt.classList.add('hidden');
+            // Remember dismissal for 7 days
+            const sevenDays = 7 * 24 * 60 * 60 * 1000;
+            localStorage.setItem('pwa_prompt_dismissed', (new Date().getTime() + sevenDays).toString());
+        });
+    }
+
+    if (continueBrowser) {
+        continueBrowser.addEventListener('click', () => {
+            if (pwaPrompt) pwaPrompt.classList.add('hidden');
+            // Remember dismissal for 7 days
+            const sevenDays = 7 * 24 * 60 * 60 * 1000;
+            localStorage.setItem('pwa_prompt_dismissed', (new Date().getTime() + sevenDays).toString());
+        });
+    }
+
+// Initialize PWA prompt after session startup has had time to resolve.
+    window.addEventListener('load', () => {
+        setTimeout(setupPWAInstallPrompt, 1000);
     });
 }
 
-if (closePWAPrompt) {
-    closePWAPrompt.addEventListener('click', () => {
-        if (pwaPrompt) pwaPrompt.classList.add('hidden');
-        // Remember dismissal for 7 days
-        const sevenDays = 7 * 24 * 60 * 60 * 1000;
-        localStorage.setItem('pwa_prompt_dismissed', (new Date().getTime() + sevenDays).toString());
-    });
-}
+export function startLegacyApp(options = {}) {
+    if (legacyStartPromise) return legacyStartPromise;
 
-if (continueBrowser) {
-    continueBrowser.addEventListener('click', () => {
-        if (pwaPrompt) pwaPrompt.classList.add('hidden');
-        // Remember dismissal for 7 days
-        const sevenDays = 7 * 24 * 60 * 60 * 1000;
-        localStorage.setItem('pwa_prompt_dismissed', (new Date().getTime() + sevenDays).toString());
+    legacyStartPromise = new Promise((resolve, reject) => {
+        onDomReady(() => {
+            try {
+                installModalKeyboardHandlers();
+                setupBadgeGeneration();
+                setupPreviewControls();
+                setupUserGuideAndPWA();
+                resolve(setupAppStartup(options));
+            } catch (error) {
+                reject(error);
+            }
+        });
     });
-}
 
-// Initialize PWA prompt when page loads
-setupPWAInstallPrompt();
+    return legacyStartPromise;
+}
 
 // --- OPTIMIZATION: DYNAMIC IMPORT FOR TOUR SYSTEM ---
 // Load Tour System on idle (2s delay) or user interaction

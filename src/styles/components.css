@@ -6,6 +6,10 @@ html {
     overflow: hidden;
 }
 
+.hidden {
+    display: none !important;
+}
+
 #map {
     width: 100vw;
     height: 100vh;
@@ -143,6 +147,7 @@ html {
         transform: translateY(0);
         opacity: 1;
     }
+
     100% {
         transform: translateY(10px);
         opacity: 1;
@@ -220,6 +225,11 @@ html {
     align-items: center;
     justify-content: center;
     transition: opacity 0.4s ease;
+}
+
+.classic-modal-backdrop.hidden,
+.modern-modal-backdrop.hidden {
+    display: none !important;
 }
 
 .classic-modal-backdrop.hidden-animate,
@@ -409,6 +419,7 @@ body {
         translate: 0 -16px;
         opacity: 0.35;
     }
+
     100% {
         translate: 0 0;
         opacity: 1;
@@ -418,7 +429,7 @@ body {
 .animate-pin-drop {
     /* 2. Add 'forwards' so it doesn't disappear/reset after finishing */
     animation: pinDrop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    
+
     /* 3. Prepares the browser for smooth painting */
     will-change: transform, opacity;
 }
@@ -957,4 +968,21 @@ font {
 /* Hide the floating Daily Challenge button */
 #btnChallenge {
     display: none !important;
+}
+
+.prototype-notice {
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 8px;
+    background: rgba(248, 250, 252, 0.95);
+    color: #475569;
+    font-size: 0.72rem;
+    line-height: 1.45;
+    padding: 0.75rem;
+    text-align: left;
+}
+
+.prototype-notice strong {
+    color: #0f172a;
+    display: block;
+    margin-bottom: 0.2rem;
 }

@@ -1,23 +1,23 @@
 # 🏛️ BWM KUL City Walk (Heritage Trail)
 
-> A modern, interactive, and Progressive Web App (PWA) for exploring Kuala Lumpur's heritage sites.
+> A modern, interactive, installable PWA shell for exploring Kuala Lumpur's heritage sites.
 > **Live Website:** [https://bwm-kul-city-walk.vercel.app/](https://bwm-kul-city-walk.vercel.app/)
 
 **Prepared For:** Badan Warisan Malaysia (BWM)
 
 ## 📖 Project Overview
 
-**BWM KUL City Walk** is a cutting-edge Progressive Web App designed to guide visitors through **11 core heritage sites** in Kuala Lumpur. It combines an interactive map, gamification, AI-powered assistance, and a beautiful onboarding system into a seamless, **native-app-like** mobile experience.
+**BWM KUL City Walk** is a Vanilla JavaScript portfolio prototype designed to guide visitors through **11 core heritage sites** in Kuala Lumpur. It combines an interactive map, gamification, AI-powered assistance, and access-controlled demo/visitor/admin flows.
 
-The project is built to be **zero-cost** to maintain, utilizing free tiers of modern cloud services.
+The project is designed as a low-cost portfolio prototype using Vercel serverless functions and managed third-party services where appropriate.
 
 ### Key Highlights
-*   **📱 Native App Experience:** Feels like a real app with instant touch response, smooth 60fps animations, and offline-ready capabilities
+*   **📱 Installable App Shell:** Manifest-based PWA install metadata with offline support planned for a later phase
 *   **🎓 Interactive Onboarding:** Beautiful guided tour system with spotlight effects to help new users discover features instantly
 *   **🧠 AI Tour Guide:** Context-aware chatbot powered by Google Gemini with rich knowledge of all heritage sites
 *   **🛂 Digital Passport:** Collect stamps, check-in to sites, and track your exploration progress
 *   **📍 Interactive Map:** Rich transit routes, food & hotel search, and beautiful site details
-*   **⚡ Lightning Fast:** Hardware-accelerated animations, zero tap delay, and optimized performance
+*   **⚡ Performance Aware:** Hardware-accelerated animations, local build assets, and lazy-loaded optional libraries
 *   **♿ Accessible:** Global UI zoom controls, high-contrast design, and keyboard navigation support
 
 ---
@@ -46,10 +46,11 @@ The project is built to be **zero-cost** to maintain, utilizing free tiers of mo
 - **Helpful Context:** Clear info banner explaining how to access full Google Maps details
 
 ### 🔐 **4. Security & Access Control**
-*   **Dual Landing Page:** Separate flows for **Visitors** (Passkey entry) and **Staff** (Admin panel)
-*   **Persistent Sessions:** Admin login stays active across browser sessions
-*   **Staff Tools:** Generate passkeys on-demand with Google Apps Script integration
-*   **Modern UI:** Clean, gradient-based design with smooth transitions
+*   **Explore Demo:** Recruiters, lecturers, and evaluators can enter the full heritage trail instantly without a code
+*   **Visitor Passkey Access:** Future event participants can use organiser-issued passkeys validated by server APIs
+*   **Project Admin Prototype:** Protected proof-of-concept workflow for organiser passkey management
+*   **Signed Server Sessions:** Access roles are issued through HttpOnly `bwm_session` cookies, not trusted from browser storage
+*   **Transparent Scope:** The admin workflow is a portfolio prototype and is not currently operated by Badan Warisan Malaysia
 
 ### 🎮 **5. Gamification**
 *   **Stamp Collection:** Visit sites to unlock digital stamps
@@ -60,7 +61,9 @@ The project is built to be **zero-cost** to maintain, utilizing free tiers of mo
 ### 🤖 **6. AI Tour Guide**
 *   **Context-Aware:** Knows detailed history of all 11 heritage sites
 *   **Friendly Persona:** Helpful local guide character
-*   **Smart Limits:** Message quota system to control API costs
+*   **Smart Limits:** Client-side quota plus server-side request limits to control API costs
+*   **Safe Rendering:** AI Markdown is sanitized before display to reduce XSS risk
+*   **Model Fallbacks:** Uses Gemini and Gemma fallback models for resilience and capacity
 *   **Rich Responses:** Detailed, informative answers about sites
 
 ### 🎨 **7. Premium UI/UX**
@@ -78,18 +81,18 @@ The project is built to be **zero-cost** to maintain, utilizing free tiers of mo
 *   **Core:** HTML5, Vanilla JavaScript (ES6+), Tailwind CSS
 *   **Mapping:** Leaflet.js with OpenStreetMap
 *   **Animations:** Native CSS transitions with hardware acceleration
-*   **Configuration:** Modular `config.js` for runtime settings
+*   **Configuration:** Modular `src/config/app-config.js` for runtime settings
 
 ### Backend (Serverless)
 *   **Hosting:** Vercel (Static + Serverless Functions)
 *   **Database:** Google Sheets (CSV export) for passkeys
-*   **Admin Tools:** Google Apps Script for passkey generation
-*   **AI Engine:** Google Gemini API (`gemini-2.0-flash-exp`)
+*   **Admin Tools:** Protected server API for prototype passkey generation
+*   **AI Engine:** Google GenAI SDK with Gemini/Gemma fallback models
 
 ### Performance
-*   **PWA:** Service worker ready, installable on all platforms
+*   **PWA:** Installable app shell; full offline behavior is planned for a later phase
 *   **Optimization:** Hardware acceleration, CSS containment, will-change hints
-*   **Caching:** localStorage for session data and tour progress
+*   **Caching:** Scoped localStorage for demo and visitor tour progress; authorization is stored in signed cookies
 *   **Load Time:** Optimized for fast initial paint and interaction
 
 ---
@@ -97,52 +100,93 @@ The project is built to be **zero-cost** to maintain, utilizing free tiers of mo
 ## 🚀 Quick Start
 
 ### Prerequisites
-1.  **Vercel Account** for hosting
-2.  **Google Cloud Account** for Gemini AI API
-3.  **Google Apps Script** for passkey generation (optional)
+1. **Node.js 18+**
+2. **Vercel Account** for deployment
+3. **Google Cloud Account** for Gemini AI API
+4. **Google Apps Script** for visitor passkey validation/generation (optional prototype workflow)
 
 ### Installation
 
 ```bash
-# Clone the repository
 git clone https://github.com/chaziyu/BWM-KUL-City-Walk.git
 cd BWM-KUL-City-Walk
-
-# Install dependencies
 npm install
+npm run dev
+```
 
-# Run locally (Requires Vercel CLI for API functions)
+Open the Vite URL printed by the terminal, usually `http://localhost:5173`.
+
+### Local Development
+
+Use `npm run dev` for frontend-only development. The app uses ES modules and cannot be run directly from `file://`.
+
+For full API behavior, run through Vercel’s local runtime after installing the Vercel CLI:
+
+```bash
 vercel dev
-
-### ⚠️ Local Development Note (Important)
-This project uses ES6 Modules (`import`/`export`), which **cannot** runs directly from the file system (e.g., `file:///path/to/index.html`). You must use a local HTTP server.
-
-**Option 1: Using Node.js (Recommended)**
-```bash
-# Start a local server
-npx serve .
-# Then open http://localhost:3000
 ```
 
-**Option 2: Using Python**
-```bash
-# Start a simple HTTP server
-python -m http.server 8000
-# Then open http://localhost:8000
-```
+Use `vercel dev` for passkey, admin, and chat testing because those flows depend on the `/api/*` serverless endpoints. Static file servers such as `npx serve .` can show the frontend shell, but they cannot execute those routes.
 
+### Build and Test Commands
+
+```bash
+npm run lint
+npm run test
+npm run validate:data
+npm run build
+npm run preview
+```
 
 ### Environment Variables
 
-Configure these in Vercel Dashboard or `.env.local`:
+Configure these in Vercel Dashboard for deployment. For local API testing, create a root `.env.local` file; do not use a duplicate root `.env` file for secrets.
 
 | Variable | Description | Example |
 |----------|-------------|---------|
 | `GOOGLE_API_KEY` | Google Gemini API Key | `AIzaSy...` |
-| `GOOGLE_SHEET_URL` | Published CSV URL for passkeys | `https://docs.google.com/...` |
+| `SESSION_SECRET` | 64-character random hex secret for signing `bwm_session` cookies | `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+| `GOOGLE_SCRIPT_URL` | Google Apps Script endpoint for visitor validation/passkey generation | `https://script.google.com/.../exec` |
 | `ADMIN_PASSWORD` | Secure admin password | `SecurePass123!` |
-| `HISTORY_WINDOW_SIZE` | Chat history length (default: 30) | `30` |
-| `MAX_MESSAGES_PER_SESSION` | Chat quota (default: 10) | `10` |
+| `DEMO_CHAT_LIMIT` | Demo AI messages per signed demo session | `5` |
+| `VISITOR_CHAT_LIMIT` | Visitor AI messages per day | `15` |
+| `ADMIN_CHAT_LIMIT` | Admin AI messages per hour | `30` |
+| `DEMO_SESSION_MAX_AGE` | Demo session duration in seconds | `7200` |
+| `VISITOR_SESSION_MAX_AGE` | Visitor session duration in seconds | `86400` |
+| `ADMIN_SESSION_MAX_AGE` | Admin session duration in seconds | `3600` |
+| `CHAT_MAX_QUERY_CHARS` | Server-side max characters per chat question | `1000` |
+| `CHAT_HISTORY_MESSAGES` | Server-side max history messages sent to AI | `10` |
+| `CHAT_HISTORY_TEXT_CHARS` | Server-side max characters per history message | `1500` |
+| `CHAT_RATE_LIMIT_MAX` | Server-side chat requests per device/IP window | `30` |
+| `CHAT_RATE_LIMIT_WINDOW_MS` | Server-side chat rate-limit window in milliseconds | `3600000` |
+
+### Explore Demo
+
+Use **Explore Demo** on the landing page for portfolio evaluation. It creates a short-lived `demo` session with isolated demo progress and a limited AI quota, so evaluators can test the map, quizzes, passport, daily challenge, badge flow, and sharing without needing a passkey.
+
+### Visitor Passkey Access
+
+Visitor passkeys remain available as a proposed real-event workflow. The browser sends passkeys to `/api/session/visitor`; the server validates them through Google Apps Script or the legacy sheet fallback, then issues a signed `visitor` cookie.
+
+### Project Admin Prototype
+
+The **Project Admin (Prototype)** area demonstrates a proposed organiser workflow for issuing visitor passkeys and managing event access. It is retained as a proof of concept and is not currently operated by Badan Warisan Malaysia.
+
+### Current AI Model Fallback
+
+The serverless chat endpoint tries models in this order:
+
+```js
+[
+  "gemini-3.1-flash-lite",
+  "gemma-4-31b-it",
+  "gemma-4-26b-a4b-it",
+  "gemini-2.5-flash-lite",
+  "gemini-3-flash",
+  "gemini-3.5-flash",
+  "gemini-2.5-flash"
+]
+```
 
 ---
 
@@ -150,18 +194,66 @@ Configure these in Vercel Dashboard or `.env.local`:
 
 ```
 BWM-KUL-City-Walk/
-├── index.html          # Main app entry point
-├── app.js              # Core application logic
-├── tour.js             # Interactive onboarding system
-├── style.css           # Global styles + animations
-├── config.js           # Runtime configuration
-├── data.json           # Heritage site data (SSOT)
-├── localization.js     # Multi-language support
+├── index.html              # Vite HTML entry
+├── data/
+│   ├── sites.json          # Canonical heritage site data source
+│   └── sites.schema.json   # Data validation schema
+├── public/
+│   ├── audio/              # Static sound assets
+│   └── images/
+│       ├── branding/       # Logos and UI textures
+│       ├── pwa/            # Manifest/app icons
+│       └── sites/          # Heritage site photos
+├── src/
+│   ├── main.js             # Browser dependency bootstrap
+│   ├── app/                # App bootstrap and shared app helpers
+│   ├── config/             # Runtime configuration
+│   ├── features/           # Feature modules split by domain
+│   ├── services/           # Browser service clients and storage helpers
+│   ├── styles/             # Tailwind, Leaflet, and app CSS imports
+│   └── utils/              # Extracted low-risk utility modules
+├── app.js                  # Legacy app controller, being modularized gradually
+├── scripts/validate-data.js
+├── tests/                  # Vitest unit/data tests
 ├── api/
-│   └── chat.js         # Serverless AI chat endpoint
-├── images/             # Site photos + PWA icons
-└── manifest.json       # PWA configuration
+│   ├── _shared/            # Shared serverless helpers
+│   ├── chat.js             # Serverless AI chat endpoint
+│   ├── session/            # Demo, visitor, admin, current, logout session APIs
+│   └── admin/              # Protected admin prototype APIs
+├── manifest.json           # PWA install metadata
+└── vite.config.mjs         # Vite build configuration
 ```
+
+---
+
+## Architecture
+
+The frontend remains Vanilla JavaScript. Vite builds the browser entry, bundles local dependencies, and emits hashed production assets in `dist/`. The large legacy controller is still present, but Phase 2 extraction has started with shared utility modules, browser services, app bootstrap helpers, and feature folders.
+
+`api/` remains outside `src/` because those files are Vercel serverless functions.
+
+## Access Model
+
+**Demo Mode:** `Explore Demo` creates a signed short-lived demo session and stores progress under the demo localStorage namespace.
+
+**Visitor Passkey Workflow:** Visitor codes are submitted to `/api/session/visitor`; the server validates the code and issues a signed HttpOnly cookie.
+
+**Project Admin Prototype Scope:** The admin screen demonstrates organiser passkey tooling. It remains a prototype workflow and should not be described as an operated BWM production admin system.
+
+## Data Validation
+
+Run `npm run validate:data` before deployment. The validator checks required fields, unique IDs/names, valid coordinates, image references, quiz consistency for main sites, AI context for main sites, and the expected 11 `must_visit` records.
+
+## Security Boundaries
+
+Client UI state is not trusted for authorization. Demo, visitor, admin, and chat authorization are based on the signed `bwm_session` cookie read by serverless APIs.
+
+## Known Limitations
+
+- Full offline support is planned for a later phase; third-party map tiles are online-only.
+- The admin workflow is a portfolio prototype.
+- Recommended sites do not all have quiz content yet.
+- Google Translate is a third-party widget loaded only when requested.
 
 ---
 
@@ -180,16 +272,29 @@ BWM-KUL-City-Walk/
 - ✅ Standardized all UI transitions to 200ms
 
 ### Features
-- ✅ Persistent admin sessions across browser restarts
+- ✅ Signed server-managed sessions for demo, visitor, and admin access
 - ✅ Dynamic map modal titles with contextual icons
 - ✅ Larger map viewing area (max-w-4xl)
 - ✅ Smart food/hotel search centered on heritage sites
 
 ---
 
-## 🛠️ Content Management
+## Recent Maintenance Updates
 
-### Heritage Sites (`data.json`)
+- Hardened AI chat rendering by sanitizing Markdown before inserting it into the DOM.
+- Added server-side chat input limits, history normalization, same-origin checks, signed-session authorization, and rate limiting.
+- Removed public interview codes and replaced them with direct Explore Demo access.
+- Moved admin and visitor authorization to signed HttpOnly session cookies.
+- Split demo and visitor progress into separate localStorage namespaces with Reset Demo Progress.
+- Fixed recommended map sites K, L, and M so they appear in map filters.
+- Removed empty site records from `data/sites.json` and stopped migration from deleting live site IDs `8` and `10`.
+- Improved GPS timeout messaging so users see visible feedback when location fails or falls back.
+
+---
+
+## Content Management
+
+### Heritage Sites (`data/sites.json`)
 Edit this file to add/modify heritage sites:
 
 ```json
@@ -200,7 +305,7 @@ Edit this file to add/modify heritage sites:
   "coordinates": {"marker": [3.1481, 101.6961]},
   "info": "Brief description...",
   "info_more": "Detailed history...",
-  "image": "images/sultan-abdul-samad.jpg",
+  "image": "images/sites/sultan-abdul-samad.jpg",
   "architect": "A.C. Norman",
   "year": "1897"
 }
@@ -230,7 +335,7 @@ Update UI strings for internationalization support.
 
 ### Installation
 - Prompts users to install as home screen app
-- Works offline with cached content
+- Full offline mode planned for a later phase (requires service worker and cache strategy)
 - Full-screen immersive mode on mobile
 
 ### Icons
