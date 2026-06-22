@@ -51,7 +51,7 @@ export default [
     },
   },
   {
-    files: ['api/**/*.js', 'scripts/**/*.js', 'general_knowledge.js', 'tailwind.config.js'],
+    files: ['api/**/*.js', 'scripts/**/*.js', 'general_knowledge.js'],
     languageOptions: {
       sourceType: 'commonjs',
       globals: {
@@ -67,6 +67,15 @@ export default [
         fetch: 'readonly',
         setTimeout: 'readonly',
         clearTimeout: 'readonly',
+      },
+    },
+  },
+  {
+    files: ['vite.config.mjs'],
+    languageOptions: {
+      sourceType: 'module',
+      globals: {
+        process: 'readonly',
       },
     },
   },
