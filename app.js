@@ -11,6 +11,7 @@ import { createLandingScreen } from './src/features/access/landing-screen.js';
 import { showOnly } from './src/features/access/access-ui.js';
 import { createVisitorAccess } from './src/features/access/visitor-access.js';
 import { createMapController } from './src/features/map/map-controller.js';
+import { createMapPreview } from './src/features/map/map-preview.js';
 import { bindMapUI } from './src/features/map/map-ui.js';
 import { createBadgeController } from './src/features/badge/badge-controller.js';
 import { createChallengeController } from './src/features/challenges/challenge-controller.js';
@@ -71,6 +72,8 @@ const progressService = createProgressService({
   getNamespace: () => activeSession.progressNamespace || 'visitor',
 });
 
+let mapPreview = null;
+
 const mapController = createMapController({
   L: window.L,
   loadSites: loadSiteData,
@@ -106,8 +109,15 @@ const chatController = createChatController({
   getChatLimit,
   getHistory: () => chatHistory,
   getMessageCount: () => userMessageCount,
+  getSiteName: (siteId) => allSiteData.find((site) => String(site.id) === String(siteId))?.name,
   historyWindowSize: HISTORY_WINDOW_SIZE,
   modalManager,
+  onSourceClick(siteId) {
+    const site = allSiteData.find((item) => String(item.id) === String(siteId));
+    if (!site) return;
+    modalManager.close('chatModal');
+    siteModalController.open(site);
+  },
   saveHistory: saveChatHistory,
   saveMessageCount,
   setHistory: (nextHistory) => {
@@ -143,9 +153,9 @@ const siteActions = createSiteActions({
   strings: STRINGS,
   progressController: passportController,
   onMapRefresh: (siteId) => mapController.refreshVisitedState(siteId),
-  openChat(site) {
+  openChat(siteId) {
     modalManager.close('siteModal');
-    chatController.open({ site });
+    chatController.open({ siteId });
   },
   openDirections: (site) => directionsController.openDirections(site),
   openFood: (site) => directionsController.openNearbySearch(site, 'food'),
@@ -167,6 +177,12 @@ const siteModalController = createSiteModalController({
     modalManager.close('siteModal');
     challengeController.solveCurrent();
   },
+});
+
+mapPreview = createMapPreview({
+  strings: STRINGS,
+  getSites: () => allSiteData,
+  openSiteDetails: (site) => siteModalController.open(site),
 });
 
 const demoAccess = createDemoAccess({
@@ -258,8 +274,6 @@ function setupTextSizeControls() {
   const btnTextSizeReset = document.getElementById('btnTextSizeReset');
   const btnTextSizeLarge = document.getElementById('btnTextSizeLarge');
   const btnTextSizeSmall = document.getElementById('btnTextSizeSmall');
-  const btnUIZoomIn = document.getElementById('btnUIZoomIn');
-  const btnUIZoomOut = document.getElementById('btnUIZoomOut');
   let currentTextSize = Number.parseInt(
     localStorage.getItem(UI_TEXT_SIZE_KEY) || localStorage.getItem(LEGACY_UI_TEXT_SIZE_KEY) || '100',
     10,
@@ -282,8 +296,6 @@ function setupTextSizeControls() {
 
   bindTextSizeButton(btnTextSizeSmall, -10);
   bindTextSizeButton(btnTextSizeLarge, 10);
-  bindTextSizeButton(btnUIZoomOut, -10);
-  bindTextSizeButton(btnUIZoomIn, 10);
 
   if (btnTextSizeReset && btnTextSizeReset.dataset.bound !== 'true') {
     btnTextSizeReset.dataset.bound = 'true';
@@ -415,6 +427,7 @@ function setupGameUIListeners() {
     hotel: document.getElementById('siteModalHotelBtn'),
     hintText: document.getElementById('siteModalHintText'),
   });
+  mapPreview.bind();
 
   passportController.bind({
     btnPassport: document.getElementById('btnPassport'),
@@ -476,6 +489,7 @@ function setupGameUIListeners() {
   }
 
   window.addEventListener('popstate', () => {
+    mapPreview.close();
     modalManager.closeTopmost();
   });
 
