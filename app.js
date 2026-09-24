@@ -10,8 +10,8 @@ import { createDemoAccess } from './src/features/access/demo-access.js';
 import { createLandingScreen } from './src/features/access/landing-screen.js';
 import { showOnly } from './src/features/access/access-ui.js';
 import { createVisitorAccess } from './src/features/access/visitor-access.js';
+import { createOpenFreeMapLayer } from './src/features/map/basemap.js';
 import { createMapController } from './src/features/map/map-controller.js';
-import { createMapPreview } from './src/features/map/map-preview.js';
 import { bindMapUI } from './src/features/map/map-ui.js';
 import { createBadgeController } from './src/features/badge/badge-controller.js';
 import { createChallengeController } from './src/features/challenges/challenge-controller.js';
@@ -22,6 +22,7 @@ import { createPassportController } from './src/features/passport/passport-contr
 import { createProgressService } from './src/features/passport/progress-service.js';
 import { createSiteActions } from './src/features/sites/site-actions.js';
 import { loadSiteData } from './src/features/sites/site-data.js';
+import { getMustVisitSites } from './src/features/sites/site-domain.js';
 import { createSiteModalController } from './src/features/sites/site-modal.js';
 import { createTranslationController } from './src/features/translation/translation-controller.js';
 import { STRINGS } from './localization.js';
@@ -37,13 +38,10 @@ import {
 import {
   clearScopedProgress,
   readScopedJSON,
-  readScopedNumber,
-  readScopedString,
   writeScopedJSON,
-  writeScopedNumber,
-  writeScopedString,
 } from './src/services/storage.js';
 import { createModalManager } from './src/ui/modal-manager.js';
+import { showToast } from './src/ui/toast.js';
 
 let legacyStartPromise = null;
 let activeSession = getCurrentSession();
@@ -58,7 +56,8 @@ const UI_TEXT_SIZE_KEY = 'jejak_ui_text_size';
 const LEGACY_UI_TEXT_SIZE_KEY = 'ui_text_size';
 
 if (!deviceId) {
-  deviceId = `device-${Math.random().toString(36).slice(2, 11)}`;
+  const generatedId = globalThis.crypto?.randomUUID?.() || Math.random().toString(36).slice(2, 15);
+  deviceId = `device-${generatedId}`;
   localStorage.setItem('bwm_device_id', deviceId);
 }
 
@@ -66,24 +65,29 @@ migrateData();
 
 const modalManager = createModalManager({
   appRoot: document.getElementById('app') || document,
+  onModalStateChange({ activeModal }) {
+    notifyLifecycle({ activeModal });
+  },
 });
 
 const progressService = createProgressService({
   getNamespace: () => activeSession.progressNamespace || 'visitor',
 });
 
-let mapPreview = null;
-
 const mapController = createMapController({
   L: window.L,
   loadSites: loadSiteData,
+  createBasemapLayer: createOpenFreeMapLayer,
   getIsCompleted: (siteId) => progressService.isCompleted(siteId),
   onSiteSelected: (site) => siteModalController.open(site),
   onSitesLoaded: (sites) => {
     allSiteData = sites;
-    mainSites = sites.filter((site) => /^\d+$/.test(String(site.id)));
+    mainSites = getMustVisitSites(sites);
     progressService.setMainSites(mainSites);
     passportController.refreshProgress();
+  },
+  onLocationStatus({ message, severity }) {
+    showToast(message, { severity });
   },
 });
 
@@ -119,7 +123,6 @@ const chatController = createChatController({
     siteModalController.open(site);
   },
   saveHistory: saveChatHistory,
-  saveMessageCount,
   setHistory: (nextHistory) => {
     chatHistory = nextHistory;
   },
@@ -179,12 +182,6 @@ const siteModalController = createSiteModalController({
   },
 });
 
-mapPreview = createMapPreview({
-  strings: STRINGS,
-  getSites: () => allSiteData,
-  openSiteDetails: (site) => siteModalController.open(site),
-});
-
 const demoAccess = createDemoAccess({
   startDemoSession,
   onSession(session) {
@@ -212,7 +209,7 @@ const adminAccess = createAdminAccess({
     notifyLifecycle({ session: activeSession });
   },
   onShowMap() {
-    showMapExperience();
+    void openMapSafely();
   },
 });
 
@@ -242,7 +239,12 @@ function getChatLimit() {
 function loadScopedState() {
   progressService.load();
   chatHistory = readScopedJSON('chat_history', [], getProgressNamespace());
-  userMessageCount = readScopedNumber('message_count', 0, getProgressNamespace());
+  const remainingQuota = activeSession.remainingQuota;
+  userMessageCount = remainingQuota !== null
+    && remainingQuota !== undefined
+    && Number.isFinite(Number(remainingQuota))
+    ? Math.max(0, getChatLimit() - Number(remainingQuota))
+    : 0;
   solvedRiddle = readScopedJSON('solved_riddle', {}, getProgressNamespace());
 }
 
@@ -250,24 +252,21 @@ function saveChatHistory() {
   writeScopedJSON('chat_history', chatHistory, getProgressNamespace());
 }
 
-function saveMessageCount() {
-  writeScopedNumber('message_count', userMessageCount, getProgressNamespace());
-}
-
 function applySessionChrome() {
-  document.documentElement.classList.toggle('jejak-hide-staff', activeSession?.role !== 'admin');
-}
+  const isAdmin = activeSession?.role === 'admin';
+  const allowedUI = new Set(activeSession?.allowedUI || []);
 
-function resetDailyChatIfNeeded() {
-  const todayStr = new Date().toDateString();
-  const namespace = getProgressNamespace();
-  const lastActiveDay = readScopedString('last_active_day', '', namespace);
+  document.documentElement.classList.toggle('jejak-hide-staff', !isAdmin);
 
-  if (lastActiveDay !== todayStr) {
-    userMessageCount = 0;
-    writeScopedNumber('message_count', 0, namespace);
-    writeScopedString('last_active_day', todayStr, namespace);
-  }
+  [
+    ['btnChat', 'chat'],
+    ['btnPassport', 'passport'],
+    ['btnChallenge', 'challenge'],
+  ].forEach(([id, capability]) => {
+    document.getElementById(id)?.classList.toggle('hidden', !allowedUI.has(capability));
+  });
+
+  document.getElementById('btnAdminToggle')?.classList.toggle('hidden', !isAdmin);
 }
 
 function setupTextSizeControls() {
@@ -354,7 +353,7 @@ function setupPlatformWarning() {
           button: document.getElementById('unlockBtn'),
           errorElement: document.getElementById('errorMsg'),
         });
-        if (session?.authenticated) showMapExperience();
+        if (session?.authenticated) await openMapSafely();
       });
     }
 
@@ -381,9 +380,9 @@ function setupPlatformWarning() {
     if (passkeyDisplay) passkeyDisplay.value = pendingPasskey;
 
     if (warningContent) {
-      warningContent.innerHTML = isPwaMode()
-        ? "<strong>You're using the PWA (App Mode)</strong><br><br>Once you log in here, this passkey will be locked to the <strong>PWA only</strong>."
-        : "<strong>You're using a Browser</strong><br><br>Once you log in here, this passkey will be locked to <strong>browser mode only</strong>.";
+      warningContent.textContent = isPwaMode()
+        ? 'You are using the installed app view. Your passkey will be validated with this device.'
+        : 'You are using the browser view. Your passkey will be validated with this device.';
     }
 
     modalManager.open(modal);
@@ -427,7 +426,6 @@ function setupGameUIListeners() {
     hotel: document.getElementById('siteModalHotelBtn'),
     hintText: document.getElementById('siteModalHintText'),
   });
-  mapPreview.bind();
 
   passportController.bind({
     btnPassport: document.getElementById('btnPassport'),
@@ -476,6 +474,14 @@ function setupGameUIListeners() {
     });
   }
 
+  const btnAdminToggle = document.getElementById('btnAdminToggle');
+  if (btnAdminToggle && btnAdminToggle.dataset.bound !== 'true') {
+    btnAdminToggle.dataset.bound = 'true';
+    btnAdminToggle.addEventListener('click', () => {
+      if (activeSession?.role === 'admin') showAdminExperience();
+    });
+  }
+
   const resetDemoProgressBtn = document.getElementById('resetDemoProgressBtn');
   if (resetDemoProgressBtn && resetDemoProgressBtn.dataset.bound !== 'true') {
     resetDemoProgressBtn.dataset.bound = 'true';
@@ -489,7 +495,6 @@ function setupGameUIListeners() {
   }
 
   window.addEventListener('popstate', () => {
-    mapPreview.close();
     modalManager.closeTopmost();
   });
 
@@ -543,22 +548,49 @@ async function checkForURLPasskey() {
   await showPlatformWarning();
 }
 
+function setMapChromeVisible(visible) {
+  document.querySelectorAll('[data-map-chrome]').forEach((element) => {
+    element.classList.toggle('hidden', !visible);
+    element.setAttribute('aria-hidden', String(!visible));
+  });
+  const mapElement = document.getElementById('map');
+  mapElement?.classList.toggle('hidden', !visible);
+  mapElement?.setAttribute('aria-hidden', String(!visible));
+}
+
+async function syncActiveSession() {
+  let refreshed;
+  try {
+    refreshed = await refreshSession();
+  } catch {
+    return;
+  }
+
+  if (!refreshed?.authenticated) {
+    activeSession = refreshed;
+    notifyLifecycle({ session: activeSession });
+    throw new Error('Your session has expired. Please sign in again.');
+  }
+
+  activeSession = refreshed;
+  notifyLifecycle({ session: activeSession });
+}
+
 async function showMapExperience() {
+  await syncActiveSession();
   notifyLifecycle({ activeView: 'map' });
   applySessionChrome();
   loadScopedState();
-  resetDailyChatIfNeeded();
 
   showOnly([]);
-  document.getElementById('progress-container')?.classList.remove('hidden');
-  document.getElementById('map')?.classList.remove('hidden');
+  setMapChromeVisible(true);
 
   setupGameUIListeners();
   await mapController.initMap();
   bindMapUI({ controller: mapController, defaultCenter: DEFAULT_CENTER, defaultZoom: ZOOM });
   passportController.refreshProgress();
   chatController.updateCount();
-  chatController.setDisabled(userMessageCount >= getChatLimit());
+  chatController.setDisabled(false);
 
   const resetDemoProgressBtn = document.getElementById('resetDemoProgressBtn');
   if (resetDemoProgressBtn) {
@@ -568,7 +600,33 @@ async function showMapExperience() {
   onboardingController.openWelcomeOnce();
 }
 
+async function openMapSafely() {
+  try {
+    await showMapExperience();
+    return true;
+  } catch (error) {
+    console.error('Unable to load the heritage map:', error);
+    mapController.destroyMap();
+    setMapChromeVisible(false);
+    showOnly(['map-error-screen']);
+    notifyLifecycle({ activeView: 'map-error' });
+
+    const message = document.getElementById('mapErrorMessage');
+    if (message) {
+      message.textContent = error?.message
+        ? `The heritage map could not be loaded: ${error.message}`
+        : 'The heritage map could not be loaded. Check your connection and try again.';
+    }
+    showToast('Unable to load the heritage map. You can retry without losing your session.', {
+      severity: 'error',
+    });
+    return false;
+  }
+}
+
 function showAdminExperience() {
+  mapController.destroyMap();
+  setMapChromeVisible(false);
   notifyLifecycle({ activeView: 'admin' });
   applySessionChrome();
   showOnly(['staff-screen']);
@@ -577,6 +635,8 @@ function showAdminExperience() {
 }
 
 function showLandingPage() {
+  mapController.destroyMap();
+  setMapChromeVisible(false);
   notifyLifecycle({ activeView: 'landing' });
   document.documentElement.classList.remove('jejak-hide-staff');
   showOnly(['landing-page']);
@@ -599,10 +659,12 @@ function setupAccessFlow() {
     async onExploreDemo() {
       try {
         await demoAccess.start();
-        await showMapExperience();
       } catch {
         window.alert('Unable to start the demo session. Please try again.');
+        return;
       }
+
+      await openMapSafely();
     },
     onVisitor() {},
     onStaff: showAdminCode,
@@ -612,6 +674,21 @@ function setupAccessFlow() {
 
   landingScreen.init();
   bindAdminUI();
+
+  const retryMapBtn = document.getElementById('retryMapBtn');
+  if (retryMapBtn && retryMapBtn.dataset.bound !== 'true') {
+    retryMapBtn.dataset.bound = 'true';
+    retryMapBtn.addEventListener('click', () => void openMapSafely());
+  }
+
+  const mapErrorBackBtn = document.getElementById('mapErrorBackBtn');
+  if (mapErrorBackBtn && mapErrorBackBtn.dataset.bound !== 'true') {
+    mapErrorBackBtn.dataset.bound = 'true';
+    mapErrorBackBtn.addEventListener('click', () => {
+      if (activeSession?.role === 'admin') showAdminExperience();
+      else showLandingPage();
+    });
+  }
 
   const unlockBtn = document.getElementById('unlockBtn');
   if (unlockBtn && unlockBtn.dataset.bound !== 'true') {
@@ -632,16 +709,16 @@ async function initApp() {
   }
 
   notifyLifecycle({ session: activeSession });
+  setupAccessFlow();
   await checkForURLPasskey();
 
   if (activeSession?.authenticated) {
     if (activeSession.role === 'admin') showAdminExperience();
-    else await showMapExperience();
+    else await openMapSafely();
     return;
   }
 
   showLandingPage();
-  setupAccessFlow();
 }
 
 export function startLegacyApp(options = {}) {

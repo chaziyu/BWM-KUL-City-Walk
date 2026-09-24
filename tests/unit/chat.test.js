@@ -25,13 +25,17 @@ require.cache[genaiPath] = {
 };
 
 const chatHandler = require('../../api/chat.js');
-const { createSessionPayload, setSessionCookie } = require('../../api/_shared/session.js');
+const { ROLE_LIMITS, createQuotaSubject, createSessionPayload, setSessionCookie } = require('../../api/_shared/session.js');
 const { resetMemoryBucketsForTests } = require('../../api/_shared/rate-limit.js');
 const { resetAnswerCacheForTests } = require('../../api/_shared/ai/answer-cache.js');
 
-function createCookie() {
+function createCookie(role = 'demo', options = {}) {
   const headers = {};
-  setSessionCookie({ setHeader: (key, value) => { headers[key] = value; } }, createSessionPayload('demo'), 3600);
+  setSessionCookie(
+    { setHeader: (key, value) => { headers[key] = value; } },
+    createSessionPayload(role, options),
+    3600,
+  );
   return headers['Set-Cookie'].split(';')[0];
 }
 
@@ -120,7 +124,7 @@ describe('chat API quota ordering', () => {
     const result = await postChat(cookie, { userQuery: 'Can you recommend stock investments for this week?' });
 
     expect(result.statusCode).toBe(200);
-    expect(result.body.reply).toBe('I’m here to help with the BMW KUL City Walk. You can ask about places to visit, route ideas, or the story behind a stop.');
+    expect(result.body.reply).toBe('I’m here to help with the BWM KUL City Walk. You can ask about places to visit, route ideas, or the story behind a stop.');
     expect(gemini.sendMessage).not.toHaveBeenCalled();
     expect(await exhaustDemoQuota(cookie)).toEqual([200, 200, 200, 200, 200]);
   });
@@ -131,7 +135,7 @@ describe('chat API quota ordering', () => {
     const result = await postChat(cookie, { userQuery: 'siapa awak?' });
 
     expect(result.statusCode).toBe(200);
-    expect(result.body.reply).toBe('I’m your AI Tour Guide. I can help with places to visit, route ideas, and stories from the BMW KUL City Walk.');
+    expect(result.body.reply).toBe('I’m your AI Tour Guide. I can help with places to visit, route ideas, and stories from the BWM KUL City Walk.');
     expect(gemini.sendMessage).not.toHaveBeenCalled();
   });
 
@@ -192,6 +196,26 @@ describe('chat API quota ordering', () => {
 
     gemini.sendMessage.mockResolvedValue({ text: JSON.stringify({ answer: 'Recovered', sourceSiteIds: ['1'], confidence: 'high', notFound: false }) });
     expect(await exhaustDemoQuota(cookie)).toEqual([200, 200, 200, 200, 200]);
+  });
+
+  it('keeps visitor quota across recreated sessions with the same signed subject', async () => {
+    const originalLimit = ROLE_LIMITS.visitor;
+    ROLE_LIMITS.visitor = 2;
+
+    try {
+      const quotaSubject = createQuotaSubject('visitor:AB-12345:device-1');
+      const firstSession = createCookie('visitor', { quotaSubject });
+      const secondSession = createCookie('visitor', { quotaSubject });
+
+      expect((await postChat(firstSession, { userQuery: 'Tell me about Sultan Abdul Samad Building visitor one' })).statusCode).toBe(200);
+      expect((await postChat(secondSession, { userQuery: 'Tell me about Sultan Abdul Samad Building visitor two' })).statusCode).toBe(200);
+
+      const blocked = await postChat(secondSession, { userQuery: 'Tell me about Sultan Abdul Samad Building visitor three' });
+      expect(blocked.statusCode).toBe(429);
+      expect(blocked.body.remainingQuota).toBe(0);
+    } finally {
+      ROLE_LIMITS.visitor = originalLimit;
+    }
   });
 
   it('uses cached answers without calling Gemini or consuming quota again', async () => {

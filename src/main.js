@@ -1,6 +1,10 @@
 import L from 'leaflet';
+import { setWorkerUrl } from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import './styles/main.css';
-import './app/bootstrap.js';
+import 'maplibre-gl/dist/maplibre-gl.css';
+
+setWorkerUrl(maplibreWorkerUrl);
 
 window.L = L;
 await import('leaflet-defaulticon-compatibility');
@@ -14,3 +18,5 @@ window.html2canvas = (...args) =>
 window.marked = {
   parse: (...args) => import('marked').then(({ marked }) => marked.parse(...args)),
 };
+
+await import('./app/bootstrap.js');

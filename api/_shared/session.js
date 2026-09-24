@@ -39,6 +39,10 @@ function sign(value) {
         .replace(/\//g, '_');
 }
 
+function createQuotaSubject(value) {
+    return sign(`quota:${String(value || '')}`);
+}
+
 function parseCookies(cookieHeader = '') {
     return cookieHeader.split(';').reduce((cookies, pair) => {
         const index = pair.indexOf('=');
@@ -71,7 +75,8 @@ function createSessionPayload(role, options = {}) {
         accessType,
         issuedAt: now,
         expiresAt: now + maxAge * 1000,
-        sessionId: crypto.randomBytes(16).toString('hex')
+        sessionId: crypto.randomBytes(16).toString('hex'),
+        quotaSubject: options.quotaSubject || null
     };
 }
 
@@ -125,7 +130,7 @@ function getSafeSessionDetails(session) {
         };
     }
 
-    const progressNamespace = session.role === 'demo' ? 'demo' : 'visitor';
+    const progressNamespace = session.role;
     const allowedUI = session.role === 'admin'
         ? ['admin', 'map', 'chat']
         : ['map', 'chat', 'passport', 'challenge', 'share'];
@@ -153,6 +158,7 @@ module.exports = {
     COOKIE_NAME,
     ROLE_LIMITS,
     clearSessionCookie,
+    createQuotaSubject,
     createSessionPayload,
     getSafeSessionDetails,
     getSessionFromRequest,

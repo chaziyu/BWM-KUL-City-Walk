@@ -1,4 +1,5 @@
 import { DEFAULT_CENTER, POLYGON_OPACITY, ZOOM_THRESHOLD } from '../../config/app-config.js';
+import { getMustVisitSites, isMustVisitSite } from '../sites/site-domain.js';
 import { createGeolocationController } from './geolocation.js';
 import { createMapFilter } from './map-filter.js';
 import { createMarkerRenderer } from './marker-renderer.js';
@@ -7,7 +8,7 @@ import { createPolygonRenderer } from './polygon-renderer.js';
 const VISITED_POLYGON_COLOR = '#007bff';
 
 export function getSiteColors(site) {
-  if (/^\d+$/.test(String(site.id))) {
+  if (isMustVisitSite(site)) {
     return { markerColor: '#A0522D', fillColor: '#DEB887', className: 'main-marker-pin' };
   }
 
@@ -17,9 +18,11 @@ export function getSiteColors(site) {
 export function createMapController({
   L,
   loadSites,
+  createBasemapLayer,
   getIsCompleted,
   onSiteSelected,
   onSitesLoaded,
+  onLocationStatus,
 }) {
   let map = null;
   let markersLayer = null;
@@ -67,6 +70,7 @@ export function createMapController({
     map = L.map('map', {
       zoomControl: false,
       minZoom: 14,
+      maxZoom: 20,
       maxBounds: [
         [3.13, 101.67],
         [3.17, 101.72],
@@ -74,10 +78,8 @@ export function createMapController({
       maxBoundsViscosity: 1.0,
     }).setView(DEFAULT_CENTER, 16);
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-      attribution: '© OpenStreetMap contributors © CARTO',
-      maxZoom: 20,
-    }).addTo(map);
+    const basemapLayer = createBasemapLayer();
+    basemapLayer.addTo(map);
 
     markersLayer = L.layerGroup().addTo(map);
     polygonsLayer = L.layerGroup();
@@ -121,23 +123,29 @@ export function createMapController({
     map.on('zoomend', updateVisibility);
     window.addEventListener('resize', updateVisibility);
 
-    const sites = await loadSites();
-    if (destroyed) return null;
+    try {
+      const sites = await loadSites();
+      if (destroyed) return null;
 
-    allSites = sites;
-    markerRenderer.render(sites);
-    polygonRenderer.render(sites);
-    geolocation = createGeolocationController({
-      L,
-      map,
-      getMainSites: () => allSites.filter((site) => /^\d+$/.test(String(site.id))),
-      isCompleted: getIsCompleted,
-    });
+      allSites = sites;
+      markerRenderer.render(sites);
+      polygonRenderer.render(sites);
+      geolocation = createGeolocationController({
+        L,
+        map,
+        getMainSites: () => getMustVisitSites(allSites),
+        isCompleted: getIsCompleted,
+        onStatus: onLocationStatus,
+      });
 
-    onSitesLoaded?.(sites);
-    updateVisibility();
-    setTimeout(() => map?.invalidateSize(), 100);
-    return map;
+      onSitesLoaded?.(sites);
+      updateVisibility();
+      setTimeout(() => map?.invalidateSize(), 100);
+      return map;
+    } catch (error) {
+      destroyMap();
+      throw error;
+    }
   }
 
   function refreshVisitedState(siteId) {

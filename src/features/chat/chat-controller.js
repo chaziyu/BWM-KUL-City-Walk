@@ -11,7 +11,6 @@ export function createChatController({
   modalManager,
   onSourceClick,
   saveHistory,
-  saveMessageCount,
   setHistory,
   setMessageCount,
   strings,
@@ -64,8 +63,10 @@ export function createChatController({
     loadHistory();
     if (context.siteId) {
       const input = document.getElementById('chatInput');
-      if (input) input.value = 'Tell me more about this site.';
-      void sendMessage();
+      if (input) {
+        input.value = 'Tell me more about this site.';
+        input.focus();
+      }
     } else if (typeof context === 'string') {
       activeContext = { type: 'general' };
       const input = document.getElementById('chatInput');
@@ -75,7 +76,7 @@ export function createChatController({
   }
 
   function loadHistory() {
-    ui.loadHistory(getHistory());
+    ui.loadHistory(getScopedHistory());
   }
 
   function updateCount() {
@@ -93,10 +94,7 @@ export function createChatController({
 
     const userQuery = chatInput.value.trim();
     const limit = getChatLimit();
-    if (!userQuery || getMessageCount() >= limit) {
-      if (getMessageCount() >= limit) ui.setDisabled(true);
-      return;
-    }
+    if (!userQuery) return;
 
     chatInput.value = '';
     chatInput.disabled = true;
@@ -120,14 +118,26 @@ export function createChatController({
       setHistory(nextHistory);
       saveHistory();
 
-      setMessageCount(getMessageCount() + 1);
-      saveMessageCount();
-      updateCount();
+      const hasRemainingQuota = result.remainingQuota !== null
+        && result.remainingQuota !== undefined
+        && Number.isFinite(Number(result.remainingQuota));
+      if (hasRemainingQuota) {
+        setMessageCount(Math.max(0, limit - Number(result.remainingQuota)));
+        updateCount();
+      }
 
       await ui.renderSafeMarkdown(thinkingEl?.querySelector('.chat-content'), reply);
       ui.renderSourceChips(thinkingEl, result.sourceSiteIds, result.notFound);
       thinkingEl?.classList.add('chat-bubble');
     } catch (error) {
+      const hasRemainingQuota = error?.remainingQuota !== null
+        && error?.remainingQuota !== undefined
+        && Number.isFinite(Number(error.remainingQuota));
+      if (hasRemainingQuota) {
+        setMessageCount(Math.max(0, limit - Number(error.remainingQuota)));
+        updateCount();
+      }
+
       const content = thinkingEl?.querySelector('.chat-content');
       if (content) {
         content.textContent = error.message || strings.chat.error;
@@ -135,13 +145,9 @@ export function createChatController({
       }
     }
 
-    if (getMessageCount() < limit) {
-      chatInput.disabled = false;
-      chatSendBtn.disabled = false;
-      chatInput.focus();
-    } else {
-      ui.setDisabled(true);
-    }
+    chatInput.disabled = false;
+    chatSendBtn.disabled = false;
+    chatInput.focus();
   }
 
   return { bind, loadHistory, open, sendMessage, setDisabled, updateCount };

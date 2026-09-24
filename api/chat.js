@@ -2,7 +2,8 @@
 const { GoogleGenAI } = require("@google/genai");
 
 const { ROLE_LIMITS, getSessionFromRequest } = require('./_shared/session');
-const { consumeQuota, getQuotaRemaining, isRateLimited } = require('./_shared/rate-limit');
+const { consumeQuota, getQuotaRemaining, isRateLimited, refundQuota } = require('./_shared/rate-limit');
+const { getQuotaKey } = require('./_shared/chat-quota');
 const { buildCacheKey, getCachedAnswer, getLanguage, isCacheableQuestion, setCachedAnswer } = require('./_shared/ai/answer-cache');
 const { buildPrompt } = require('./_shared/ai/build-prompt');
 const { retrieveSites } = require('./_shared/ai/retrieve-sites');
@@ -63,19 +64,6 @@ async function checkRateLimit(key) {
     return await isRateLimited(`chat:${key}`, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_MS);
 }
 
-function getQuotaWindow(session) {
-    const now = new Date();
-    if (session.role === 'admin') {
-        return `${now.getUTCFullYear()}-${now.getUTCMonth()}-${now.getUTCDate()}-${now.getUTCHours()}`;
-    }
-
-    if (session.role === 'visitor') {
-        return now.toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' });
-    }
-
-    return session.sessionId;
-}
-
 function getContextSites(context, cleanQuery) {
     if (context?.type === 'site') {
         const site = getSiteById(context.siteId);
@@ -110,14 +98,14 @@ function buildNoMatchReply(query) {
     }
 
     if (hasIdentityIntent) {
-        return 'I’m your AI Tour Guide. I can help with places to visit, route ideas, and stories from the BMW KUL City Walk.';
+        return 'I’m your AI Tour Guide. I can help with places to visit, route ideas, and stories from the BWM KUL City Walk.';
     }
 
     if (hasRouteIntent) {
         return 'A good place to start is Bangunan Sultan Abdul Samad, Masjid Jamek, or Central Market. If you want, I can also suggest a quick route.';
     }
 
-    return 'I’m here to help with the BMW KUL City Walk. You can ask about places to visit, route ideas, or the story behind a stop.';
+    return 'I’m here to help with the BWM KUL City Walk. You can ask about places to visit, route ideas, or the story behind a stop.';
 }
 
 module.exports = async (request, response) => {
@@ -142,7 +130,7 @@ module.exports = async (request, response) => {
 
     const contextSites = getContextSites(context, cleanQuery);
     const limit = ROLE_LIMITS[session.role] || 0;
-    const quotaKey = `chat-quota:${session.role}:${session.sessionId}:${getQuotaWindow(session)}`;
+    const quotaKey = getQuotaKey(session);
     const remainingQuota = await getQuotaRemaining(quotaKey, limit);
     if (!contextSites.length) {
         return response.status(200).json({ reply: buildNoMatchReply(cleanQuery), remainingQuota });
@@ -167,17 +155,31 @@ module.exports = async (request, response) => {
 
     const clientKey = getClientKey(request);
     if (await checkRateLimit(clientKey)) {
-        return response.status(429).json({ reply: 'You have reached the AI chat limit for now. Please try again later.' });
+        return response.status(429).json({
+            reply: 'You have reached the request rate limit for now. Please try again later.',
+            remainingQuota
+        });
+    }
+
+    const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY;
+    if (!GOOGLE_API_KEY) {
+        return response.status(500).json({
+            reply: 'Server configuration error: API key is missing.',
+            remainingQuota
+        });
+    }
+
+    const quota = await consumeQuota(quotaKey, limit);
+    if (quota.exceeded) {
+        return response.status(429).json({
+            reply: 'You have reached the AI chat limit for this access mode.',
+            remainingQuota: quota.remaining
+        });
     }
 
     const cleanHistory = normalizeHistory(history);
 
     try {
-        const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY;
-        if (!GOOGLE_API_KEY) {
-            return response.status(500).json({ reply: "Server configuration error: API key is missing." });
-        }
-
         const client = new GoogleGenAI({ apiKey: GOOGLE_API_KEY });
 
         const MODELS = [
@@ -222,13 +224,10 @@ module.exports = async (request, response) => {
         }
 
         if (!contract.notFound) {
-            const quota = await consumeQuota(quotaKey, limit);
-            if (quota.exceeded) {
-                return response.status(429).json({ reply: 'You have reached the AI chat limit for this access mode.', remainingQuota: quota.remaining });
-            }
             contract.remainingQuota = quota.remaining;
         } else {
-            contract.remainingQuota = remainingQuota;
+            await refundQuota(quotaKey);
+            contract.remainingQuota = await getQuotaRemaining(quotaKey, limit);
         }
 
         if (canCache) setCachedAnswer(cacheKey, contract);
@@ -243,10 +242,16 @@ module.exports = async (request, response) => {
 
     } catch (error) {
         console.error('Google GenAI SDK Error:', error);
+        await refundQuota(quotaKey);
+        const refundedRemainingQuota = await getQuotaRemaining(quotaKey, limit);
+
         if (context?.type === 'site' && contextSites[0]) {
-            return response.status(200).json(buildSiteFallback(contextSites[0], remainingQuota));
+            return response.status(200).json(buildSiteFallback(contextSites[0], refundedRemainingQuota));
         }
 
-        return response.status(500).json({ reply: "I'm having trouble connecting to the history books right now." });
+        return response.status(500).json({
+            reply: "I'm having trouble connecting to the history books right now.",
+            remainingQuota: refundedRemainingQuota
+        });
     }
 };

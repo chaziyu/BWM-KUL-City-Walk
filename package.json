@@ -7,19 +7,24 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "validate:data": "node scripts/validate-data.js",
-    "serve": "vite preview"
+    "serve": "vite preview",
+    "test:unit": "vitest run",
+    "test:browser": "playwright test",
+    "test:all": "npm run lint && npm run validate:data && npm run test:unit && npm run test:browser && npm run build"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
+    "@maplibre/maplibre-gl-leaflet": "^0.1.4",
     "@upstash/redis": "^1.38.0",
     "canvas-confetti": "^1.9.4",
     "html2canvas": "^1.4.1",
     "leaflet": "^1.9.4",
     "leaflet-defaulticon-compatibility": "^0.1.2",
+    "maplibre-gl": "^6.11.2",
     "marked": "^18.0.5"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.19.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
