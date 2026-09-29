@@ -1,3 +1,10 @@
+// @ts-check
+
+/** @typedef {import('../types/domain.js').AppSession} AppSession */
+
+import { parseApiResponse } from './api-client.js';
+
+/** @type {AppSession} */
 const DEFAULT_SESSION = {
     authenticated: false,
     role: 'guest',
@@ -9,21 +16,19 @@ const DEFAULT_SESSION = {
 
 let currentSession = { ...DEFAULT_SESSION };
 
-async function parseJson(response) {
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-        throw new Error(data.error || data.reply || 'Session request failed.');
-    }
-    return data;
-}
-
+/**
+ * @param {Partial<AppSession> | null | undefined} session
+ * @returns {AppSession}
+ */
 function normalizeSession(session) {
     if (!session || !session.authenticated) return { ...DEFAULT_SESSION };
+    const role = session.role || 'guest';
     return {
         ...DEFAULT_SESSION,
         ...session,
-        role: session.role || 'guest',
-        progressNamespace: session.progressNamespace || (['demo', 'visitor', 'admin'].includes(session.role) ? session.role : 'visitor')
+        role,
+        progressNamespace: session.progressNamespace
+            || (['demo', 'visitor', 'admin'].includes(role) ? role : 'visitor'),
     };
 }
 
@@ -31,27 +36,38 @@ export function getCurrentSession() {
     return currentSession;
 }
 
+/**
+ * @param {Partial<AppSession> | null | undefined} session
+ * @returns {AppSession}
+ */
 export function setCurrentSession(session) {
     currentSession = normalizeSession(session);
     return currentSession;
 }
 
+/** @returns {Promise<AppSession>} */
 export async function refreshSession() {
     const response = await fetch('/api/session/current', {
         method: 'GET',
         credentials: 'same-origin'
     });
-    return setCurrentSession(await parseJson(response));
+    return setCurrentSession(await parseApiResponse(response, 'Session request failed.'));
 }
 
+/** @returns {Promise<AppSession>} */
 export async function startDemoSession() {
     const response = await fetch('/api/session/demo', {
         method: 'POST',
         credentials: 'same-origin'
     });
-    return setCurrentSession(await parseJson(response));
+    return setCurrentSession(await parseApiResponse(response, 'Session request failed.'));
 }
 
+/**
+ * @param {string} passkey
+ * @param {string} deviceId
+ * @returns {Promise<AppSession>}
+ */
 export async function startVisitorSession(passkey, deviceId) {
     const response = await fetch('/api/session/visitor', {
         method: 'POST',
@@ -59,9 +75,13 @@ export async function startVisitorSession(passkey, deviceId) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ passkey, deviceId })
     });
-    return setCurrentSession(await parseJson(response));
+    return setCurrentSession(await parseApiResponse(response, 'Session request failed.'));
 }
 
+/**
+ * @param {string} password
+ * @returns {Promise<AppSession>}
+ */
 export async function startAdminSession(password) {
     const response = await fetch('/api/session/admin', {
         method: 'POST',
@@ -69,9 +89,10 @@ export async function startAdminSession(password) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password })
     });
-    return setCurrentSession(await parseJson(response));
+    return setCurrentSession(await parseApiResponse(response, 'Session request failed.'));
 }
 
+/** @returns {Promise<AppSession>} */
 export async function endSession() {
     await fetch('/api/session/logout', {
         method: 'POST',
