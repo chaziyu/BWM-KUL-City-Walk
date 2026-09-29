@@ -9,7 +9,7 @@ import { createAdminAccess } from '../features/access/admin-access.js';
 import { createDemoAccess } from '../features/access/demo-access.js';
 import { createPlatformWarningController } from '../features/access/platform-warning-controller.js';
 import { createVisitorAccess } from '../features/access/visitor-access.js';
-import { createOpenFreeMapLayer } from '../features/map/basemap.js';
+import { createCartoPositronLayer } from '../features/map/basemap.js';
 import { createMapController } from '../features/map/map-controller.js';
 import { bindMapUI } from '../features/map/map-ui.js';
 import { createBadgeController } from '../features/badge/badge-controller.js';
@@ -24,6 +24,8 @@ import { loadSiteData } from '../features/sites/site-data.js';
 import { getMustVisitSites } from '../features/sites/site-domain.js';
 import { createSiteModalController } from '../features/sites/site-modal.js';
 import { createTranslationController } from '../features/translation/translation-controller.js';
+import { createTrailController } from '../features/trails/trail-controller.js';
+import { loadTrailData } from '../features/trails/trail-data.js';
 import { STRINGS } from '../config/localization.js';
 import { fireConfetti, renderMarkdown } from '../services/runtime-libs.js';
 import { migrateData } from '../services/storage-migration.js';
@@ -43,6 +45,7 @@ import {
 import { createModalManager } from '../ui/modal-manager.js';
 import { showToast } from '../ui/toast.js';
 import { createTextSizeController } from '../ui/text-size-controller.js';
+import { createUiScaleController } from '../ui/ui-scale-controller.js';
 import { createAccessFlow } from './access-flow.js';
 import { createGameUiBindings } from './game-ui-bindings.js';
 import { createViewController } from './view-controller.js';
@@ -83,7 +86,7 @@ const progressService = createProgressService({
 const mapController = createMapController({
   L: window.L,
   loadSites: loadSiteData,
-  createBasemapLayer: createOpenFreeMapLayer,
+  createBasemapLayer: () => createCartoPositronLayer(window.L),
   getIsCompleted: (siteId) => progressService.isCompleted(siteId),
   onSiteSelected: (site) => siteModalController.open(site),
   onSitesLoaded: (sites) => {
@@ -142,6 +145,15 @@ const directionsController = createDirectionsController({
   modalManager,
   onError(message) {
     showToast(message, { severity: 'error' });
+  },
+});
+
+const trailController = createTrailController({
+  getSites: () => allSiteData,
+  loadTrails: loadTrailData,
+  modalManager,
+  onSiteSelected(site) {
+    siteModalController.open(site);
   },
 });
 const badgeController = createBadgeController({ modalManager, progressService, strings: STRINGS });
@@ -212,6 +224,9 @@ const textSizeController = createTextSizeController({
   maxFontSize: MAX_FONT_SIZE,
 });
 
+const uiScaleController = createUiScaleController();
+uiScaleController.bind();
+
 const platformWarningController = createPlatformWarningController({
   modalManager,
   visitorAccess,
@@ -247,6 +262,7 @@ const gameUiBindings = createGameUiBindings({
   },
   siteModalController,
   textSizeController,
+  trailController,
 });
 
 let lifecycleHandler = null;
@@ -358,7 +374,12 @@ async function showMapExperience() {
 
   gameUiBindings.bind();
   await mapController.initMap();
-  bindMapUI({ controller: mapController, defaultCenter: DEFAULT_CENTER, defaultZoom: ZOOM });
+  bindMapUI({
+    controller: mapController,
+    defaultCenter: DEFAULT_CENTER,
+    defaultZoom: ZOOM,
+    uiScaleController,
+  });
   passportController.refreshProgress();
   chatController.updateCount();
   chatController.setDisabled(false);
