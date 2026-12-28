@@ -27,9 +27,7 @@ function appendSchemaErrors(validate, errors) {
 
 function validateQuiz(site, errors) {
   if (!site.quiz) {
-    if (site.category === 'must_visit') {
-      errors.push(`${site.id}: must_visit sites require a quiz`);
-    }
+    errors.push(`${site.id}: site requires a quiz`);
     return;
   }
 
@@ -38,13 +36,15 @@ function validateQuiz(site, errors) {
   const { options } = site.quiz;
   if (!hasText(question)) errors.push(`${site.id}: quiz.question is required`);
   if (!hasText(answer)) errors.push(`${site.id}: quiz.answer is required`);
-  if (!Array.isArray(options) || options.length < 2) {
-    errors.push(`${site.id}: quiz.options must contain at least two options`);
+  if (!hasText(site.quiz.explanation)) errors.push(`${site.id}: quiz.explanation is required`);
+  if (!Array.isArray(options) || options.length !== 3) {
+    errors.push(`${site.id}: quiz.options must contain exactly three options`);
     return;
   }
 
   const normalisedOptions = options.map(option => String(option).trim().toLowerCase());
   const normalisedAnswer = String(answer).trim().toLowerCase();
+  if (new Set(normalisedOptions).size !== 3) errors.push(`${site.id}: quiz options must be distinct`);
   if (!normalisedOptions.includes(normalisedAnswer)) {
     errors.push(`${site.id}: quiz.answer must match one of quiz.options`);
   }

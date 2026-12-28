@@ -3,6 +3,7 @@ import { Dialog } from '../../components/ui/Dialog';
 import { Icon } from '../../components/ui/Icon';
 import { buildWalkingDirectionsUrl } from '../../utils/google-maps.js';
 import { readingParagraphs } from './reading';
+import { SiteQuiz } from './SiteQuiz';
 
 export function SiteDetails({ site, visited, onToggle, onClose }: { site: HeritageSite; visited: boolean; onToggle: () => void; onClose: () => void }) {
   const guide = site.visitor;
@@ -21,6 +22,7 @@ export function SiteDetails({ site, visited, onToggle, onClose }: { site: Herita
       {knownDate && <p className="site-date"><strong>Date:</strong> {site.built}</p>}
     </section>
     {guide && <section className="reading-section visitor-highlight"><h3>Look for</h3><p>{guide.lookFor}</p></section>}
+    {site.quiz && <SiteQuiz key={site.id} quiz={site.quiz} />}
     {(site.faq || guide?.tip || site.accessibilityNotes) && <section className="reading-section">
       <h3>Before you visit</h3>
       {site.faq && <dl className="visit-facts">{site.faq.opening_hours && <><dt>Access</dt><dd>{site.faq.opening_hours}</dd></>}{site.faq.ticket_fee && <><dt>Admission</dt><dd>{site.faq.ticket_fee}</dd></>}</dl>}
@@ -33,7 +35,6 @@ export function SiteDetails({ site, visited, onToggle, onClose }: { site: Herita
       {site.flyer_image && <img src={site.flyer_image} alt="Historical view" loading="lazy" />}
       {history.flatMap((text, index) => readingParagraphs(text).map((paragraph, i) => <p key={`${index}-${i}`}>{paragraph}</p>))}
     </div></details>}
-    {site.quiz && <details id="siteModalQuizArea" className="reading-section"><summary>Did you know?</summary><div className="reading-content"><p>{site.quiz.q || site.quiz.question}</p><p><strong>Answer:</strong> {site.quiz.a || site.quiz.answer}</p></div></details>}
     {site.source && <p className="site-source">Source: {site.source}</p>}
   </Dialog>;
 }
