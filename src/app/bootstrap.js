@@ -1,8 +1,5 @@
-import { initializeApp } from './app-controller.js';
 import { renderAppShell } from '../ui/app-shell.js';
+import { createApp } from './create-app.js';
 
 renderAppShell();
-
-void initializeApp().catch((error) => {
-  console.error('Unable to bootstrap BWM KUL City Walk:', error);
-});
+void createApp().catch(error => console.error('Unable to initialize the heritage walk:', error));
