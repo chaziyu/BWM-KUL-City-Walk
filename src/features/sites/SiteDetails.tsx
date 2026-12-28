@@ -18,10 +18,10 @@ export function SiteDetails({ site, visited, onToggle, onClose }: { site: Herita
       <button id="siteModalCheckInBtn" className="ui-button ui-button--secondary" type="button" aria-pressed={visited} onClick={onToggle}><Icon name="check" /> {visited ? 'Visited' : 'Mark visited'}</button>
     </div>
     <section className="site-overview">
-      <p id="siteModalInfo">{guide?.summary || site.info}</p>
+      <p id="siteModalInfo" className="site-lead">{guide?.summary || site.info}</p>
       {knownDate && <p className="site-date"><strong>Date:</strong> {site.built}</p>}
     </section>
-    {guide && <section className="reading-section visitor-highlight"><h3>Look for</h3><p>{guide.lookFor}</p></section>}
+    {guide && <section className="reading-section visitor-highlight"><h3>Look closely</h3><p>{guide.lookFor}</p></section>}
     {site.quiz && <SiteQuiz key={site.id} quiz={site.quiz} />}
     {(site.faq || guide?.tip || site.accessibilityNotes) && <section className="reading-section">
       <h3>Before you visit</h3>

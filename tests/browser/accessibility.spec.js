@@ -28,7 +28,8 @@ test('map, navigation and dialog do not overlap at mobile or desktop widths', as
     await page.setViewportSize(size);
     const map = await page.locator('#map').boundingBox();
     const dock = await page.locator('.map-action-dock').boundingBox();
-    expect(map.y + map.height).toBeLessThanOrEqual(dock.y + 1);
+    if (size.width >= 900) expect(dock.x + dock.width).toBeLessThanOrEqual(map.x + 1);
+    else expect(map.y + map.height).toBeLessThanOrEqual(dock.y + 1);
     expect(dock.y + dock.height).toBeLessThanOrEqual(size.height + 1);
     await page.locator('#btnSearch').click();
     await expect(page.locator('#siteSearchResults button').first()).toBeVisible();
@@ -63,4 +64,27 @@ test('heritage filters sit inside header and remain usable at compact widths', a
     await filters.getByRole('button', { name: 'Must visit' }).click();
     await expect(page.locator('.main-marker-pin')).toHaveCount(11);
   }
+});
+
+test('desktop sidebar collapses and reopens without replacing the map', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await expect(page.locator('#searchModal')).toBeVisible();
+  const before = await page.locator('#map').boundingBox();
+  await page.getByRole('button', { name: 'Collapse exploration sidebar' }).click();
+  await expect(page.locator('#searchModal')).toBeHidden();
+  const after = await page.locator('#map').boundingBox();
+  expect(after.width).toBeGreaterThan(before.width);
+  await page.getByRole('button', { name: 'Expand exploration sidebar' }).click();
+  await expect(page.locator('#searchModal')).toBeVisible();
+});
+test('story walks can be previewed and cleared on the map', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#btnTrails').click();
+  await expect(page.locator('#trailStops li').first()).toBeVisible();
+  await page.locator('#showWalkOnMap').click();
+  await expect(page.getByText('Suggested stop sequence, not a walking path.')).toBeVisible();
+  await expect(page.locator('.marker-numbered').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Clear walk from map' }).click();
+  await expect(page.locator('.marker-numbered')).toHaveCount(0);
 });
