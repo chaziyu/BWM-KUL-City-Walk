@@ -1,32 +1,46 @@
 import { Fragment, useState } from 'react';
 import { divIcon, type PathOptions } from 'leaflet';
-import { Circle, Marker, Polygon, Popup, Tooltip, useMapEvents } from 'react-leaflet';
-import { POLYGON_OPACITY, ZOOM_THRESHOLD, ZOOM } from '../../config/app-config';
+import { Circle, Marker, Polygon, Tooltip, useMap, useMapEvents } from 'react-leaflet';
+import { POLYGON_OPACITY, ZOOM_THRESHOLD } from '../../config/app-config';
 import type { Coordinates, HeritageSite, SiteCategory } from '../../types/domain';
-import { renderAsPolygon, siteColors, visibleSites } from './map-domain';
+import { groupNearbySites, markerDiameter, renderAsPolygon, siteColors, visibleSites } from './map-domain';
 
-function SitePopup({ site, onSelect }: { site: HeritageSite; onSelect: (site: HeritageSite) => void }) {
-  return <Popup maxWidth={240} minWidth={160} maxHeight={180}><div className="heritage-popup"><strong className="heritage-popup__title">{site.name}</strong><button type="button" className="heritage-popup__button" onClick={() => onSelect(site)}>View site details</button></div></Popup>;
+const icons = new Map<string, ReturnType<typeof divIcon>>();
+function markerIcon(category: SiteCategory, visited: boolean, zoom: number) {
+  const size = markerDiameter(zoom);
+  const key = `${category}-${visited}-${size}`;
+  const existing = icons.get(key);
+  if (existing) return existing;
+  const icon = divIcon({ className: `heritage-marker-wrapper ${category === 'must_visit' ? 'main-marker-pin' : 'bonus-marker-pin'}${visited ? ' marker-visited' : ''}${size < 16 ? ' marker-compact' : ''}`,
+    html: '<span class="heritage-marker"></span>', iconSize: [size, size], iconAnchor: [size / 2, size / 2], tooltipAnchor: [0, -size / 2] });
+  icons.set(key, icon);
+  return icon;
 }
-function markerIcon(category: SiteCategory, visited: boolean, compact: boolean) {
-  const size = compact ? 14 : 22;
-  return divIcon({ className: `heritage-marker-wrapper ${category === 'must_visit' ? 'main-marker-pin' : 'bonus-marker-pin'}${visited ? ' marker-visited' : ''}${compact ? ' marker-compact' : ''}`,
-    html: '<span class="heritage-marker"></span>', iconSize: [size, size], iconAnchor: [size / 2, size / 2], popupAnchor: [0, -size / 2], tooltipAnchor: [0, -size / 2] });
+function clusterIcon(count: number) {
+  return divIcon({ className: 'heritage-cluster', html: `<span>${count}</span>`, iconSize: [28,28], iconAnchor: [14,14], tooltipAnchor: [0,-14] });
 }
-const icons = Object.fromEntries((['must_visit', 'recommended'] as const).map(category => [category, [false,true].map(visited => [markerIcon(category,visited,false), markerIcon(category,visited,true)])]));
 const locationIcon = divIcon({ className: 'user-pin-wrapper', html: '<div class="user-location-pin"></div>', iconSize: [18, 18], iconAnchor: [9, 9] });
 
 export function MapLayers({ sites, filter, visited, onSelect, position }: { sites: HeritageSite[]; filter: SiteCategory; visited: string[]; onSelect: (site: HeritageSite) => void; position: { center: Coordinates; accuracy: number } | null }) {
-  const [zoom, setZoom] = useState(ZOOM);
-  const map = useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
+  const map = useMap();
+  const [zoom, setZoom] = useState(() => map.getZoom());
+  useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
+  const visible = visibleSites(sites, filter);
+  const groups = zoom <= 15 ? groupNearbySites(visible, site => map.project(site.coordinates.marker, zoom), 25) : visible.map(site => [site]);
   return <>
-    {visibleSites(sites, filter).map(site => {
+    {groups.map(group => {
+      const site = group[0];
+      if (group.length > 1) {
+        const center: Coordinates = [group.reduce((sum, item) => sum + item.coordinates.marker[0], 0) / group.length, group.reduce((sum, item) => sum + item.coordinates.marker[1], 0) / group.length];
+        const label = `${group.length} heritage sites — zoom in`;
+        return <Marker key={`cluster-${group.map(item => item.id).join('-')}`} position={center} icon={clusterIcon(group.length)} title={label} alt={label} eventHandlers={{ click: () => map.setView(center, Math.min(16, zoom + 1)) }}><Tooltip>{label}</Tooltip></Marker>;
+      }
       const isVisited = visited.includes(site.id);
       const colors = siteColors(site.category, isVisited);
       const style: PathOptions = { color: colors.markerColor, fillColor: colors.fillColor, fillOpacity: isVisited ? Math.min(.3, POLYGON_OPACITY + .08) : POLYGON_OPACITY, weight: 2, className: 'heritage-polygon' };
       return <Fragment key={site.id}>
-        {renderAsPolygon(site, zoom, ZOOM_THRESHOLD) && site.coordinates.polygon && <Polygon positions={site.coordinates.polygon} pathOptions={style} eventHandlers={{ click: () => onSelect(site) }} />}
-        <Marker position={site.coordinates.marker} icon={icons[site.category][isVisited ? 1 : 0][zoom < 16 ? 1 : 0]} title={site.name} alt={site.name}><Tooltip>{site.name}</Tooltip><SitePopup site={site} onSelect={onSelect} /></Marker>
+        {renderAsPolygon(site, zoom, Math.max(18, ZOOM_THRESHOLD)) && site.coordinates.polygon && <Polygon positions={site.coordinates.polygon} pathOptions={style} eventHandlers={{ click: () => onSelect(site) }} />}
+        <Marker position={site.coordinates.marker} icon={markerIcon(site.category, isVisited, zoom)} title={site.name} alt={site.name} eventHandlers={{ click: () => onSelect(site) }}><Tooltip>{site.name}</Tooltip></Marker>
       </Fragment>;
     })}
     {position && <><Circle center={position.center} radius={position.accuracy} pathOptions={{ color: '#246B81', opacity: .38, fillOpacity: .06, weight: 1 }} /><Marker position={position.center} icon={locationIcon} title="Your location" /></>}
