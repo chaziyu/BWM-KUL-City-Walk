@@ -1,10 +1,8 @@
 export type SiteCategory = 'must_visit' | 'recommended';
 export type Coordinates = [number, number];
 export interface SiteQuiz {
-  q?: string;
-  a?: string;
-  question?: string;
-  answer?: string;
+  question: string;
+  answer: string;
   options: string[];
   explanation: string;
 }
@@ -26,7 +24,7 @@ export interface HeritageSite {
   aliases?: string[];
   search_terms?: string[];
   accessibilityNotes?: string;
-  quiz?: SiteQuiz;
+  quiz: SiteQuiz;
   faq?: { opening_hours?: string; ticket_fee?: string; tips?: string };
 }
 export interface TrailStop {

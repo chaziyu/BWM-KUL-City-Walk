@@ -22,7 +22,7 @@ export function SiteDetails({ site, visited, onToggle, onClose }: { site: Herita
       {knownDate && <p className="site-date"><strong>Date:</strong> {site.built}</p>}
     </section>
     {guide && <section className="reading-section visitor-highlight"><h3>Look closely</h3><p>{guide.lookFor}</p></section>}
-    {site.quiz && <SiteQuiz key={site.id} quiz={site.quiz} />}
+    <SiteQuiz key={site.id} quiz={site.quiz} />
     {(site.faq || guide?.tip || site.accessibilityNotes) && <section className="reading-section">
       <h3>Before you visit</h3>
       {site.faq && <dl className="visit-facts">{site.faq.opening_hours && <><dt>Access</dt><dd>{site.faq.opening_hours}</dd></>}{site.faq.ticket_fee && <><dt>Admission</dt><dd>{site.faq.ticket_fee}</dd></>}</dl>}

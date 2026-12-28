@@ -1,6 +1,6 @@
 import type { Coordinates } from '../types/domain';
 const env = import.meta.env;
-export function numberSetting(name: string, fallback: number) {
+function numberSetting(name: string, fallback: number) {
   const raw: unknown = env[name];
   if (raw === undefined || raw === null || String(raw).trim() === '') return fallback;
   const value = Number(raw);
