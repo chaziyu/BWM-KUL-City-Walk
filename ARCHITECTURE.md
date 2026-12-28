@@ -3,9 +3,9 @@
 Stage 2A migrates the user-facing application to React and strict TypeScript with declarative React Leaflet rendering.
 
 - React owns navigation, catalogue/search, dialogs, walk progress, Story Walks and preferences. No global app controller or DOM template binding remains.
-- Native accessible HTML dialogs provide modal focus and keyboard handling without a UI framework dependency.
-- React Leaflet owns map, markers, polygons, popups and tiles. GPS is an opt-in React hook with cleanup; no global window.L or map controller remains. React Leaflet 5 uses the Hippocratic-2.1 license; review its terms before redistribution.
-- Canonical heritage JSON and AJV validation remain unchanged. Typed domain contracts and a TypeScript trail engine are shared by UI features.
+- Shared panels use native accessible HTML dialogs on mobile and inline sections on desktop without a UI framework dependency.
+- React Leaflet owns map, markers, polygons, tooltips and tiles. GPS is an opt-in React hook with cleanup; no global window.L or map controller remains. React Leaflet 5 uses the Hippocratic-2.1 license; review its terms before redistribution.
+- Canonical heritage JSON and AJV validation remain authoritative. Obsolete AI-only prompts have been removed; original visitor and historical content is retained. Typed domain contracts and a TypeScript trail engine are shared by UI features.
 - Local persistence uses the same visited-ID key and rollback-compatible migration.
 - Vite, Tailwind, static Vercel and dependency-free Node local hosting remain.
 - No server API, authentication or paid AI.

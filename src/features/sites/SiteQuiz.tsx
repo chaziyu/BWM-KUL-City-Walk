@@ -4,10 +4,8 @@ import { Icon } from '../../components/ui/Icon';
 
 export function SiteQuiz({ quiz }: { quiz: QuizData }) {
   const [selected, setSelected] = useState<string | null>(null);
-  const question = quiz.question || quiz.q;
-  const answer = quiz.answer || quiz.a;
-  const correct = selected !== null && selected.trim().toLowerCase() === answer?.trim().toLowerCase();
-  if (!question || !answer || quiz.options.length < 2) return null;
+  const { question, answer } = quiz;
+  const correct = selected !== null && selected.trim().toLowerCase() === answer.trim().toLowerCase();
   return <details id="siteModalQuizArea" className="reading-section site-quiz">
     <summary>Discover &amp; Learn <small>Optional · 1 question</small></summary>
     <fieldset className="quiz-fieldset">

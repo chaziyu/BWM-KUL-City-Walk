@@ -17,7 +17,8 @@ export default defineConfig({
         'src/services/storage.js',
         'src/services/storage-migration.js',
         'src/features/progress/progress.ts',
-        'src/features/sites/site-domain.js',
+        'src/features/map/map-domain.ts',
+        'src/features/sites/search.ts',
         'src/features/trails/trail-engine.ts',
       ],
       thresholds: {

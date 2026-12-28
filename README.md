@@ -13,7 +13,7 @@ A free, public, mobile-first React and TypeScript heritage walking PWA for Kuala
 - External walking directions and optional installation.
 - Cached same-origin content after first use; external map tiles and directions need internet.
 
-No login, accounts, event passkeys, device registration, admin dashboard, or paid AI requests. Existing quiz and check-in progress is migrated into a single local record. The previous grounded Gemini implementation is available in Git history; public AI may return after safe budget and abuse controls are implemented.
+No login, accounts, event passkeys, device registration, admin dashboard, or paid AI requests. Existing quiz and check-in progress is migrated into a single local record. The previous grounded Gemini implementation and retired AI-only catalogue prompts are available in Git history; public AI may return after safe budget and abuse controls are implemented.
 
 ## Development
 Use Node matching .node-version and npm.
