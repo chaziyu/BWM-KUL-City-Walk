@@ -38,7 +38,6 @@ export default [
         NodeList: 'readonly',
         FileReader: 'readonly',
         alert: 'readonly',
-        L: 'readonly',
       },
     },
     rules: {
@@ -48,7 +47,7 @@ export default [
     },
   },
   {
-    files: ['api/**/*.js', 'scripts/**/*.js'],
+    files: ['scripts/**/*.js'],
     languageOptions: {
       sourceType: 'commonjs',
       globals: {
@@ -68,7 +67,7 @@ export default [
     },
   },
   {
-    files: ['src/**/*.js', 'api/**/*.js'],
+    files: ['src/**/*.js'],
     rules: {
       'no-unused-vars': ['error', {
         argsIgnorePattern: '^_',

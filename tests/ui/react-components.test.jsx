@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SiteSearch } from '../../src/features/sites/SiteSearch';
 import { SiteDetails } from '../../src/features/sites/SiteDetails';
-const site = { id: '1', category: 'must_visit', name: 'Heritage site', aliases: ['Historic building'], info: 'Original historical account.', visitor: { summary: 'A short visitor summary.', lookFor: 'An arch.', tip: 'Look up.' }, image: '', coordinates: { marker: [3.1,101.7] }, quiz: { q: 'Question', a: 'Answer', options: ['Wrong', 'Answer', 'Another'], explanation: 'The original explanation.' } };
+const site = { id: '1', category: 'must_visit', name: 'Heritage site', aliases: ['Historic building'], info: 'Original historical account.', visitor: { summary: 'A short visitor summary.', lookFor: 'An arch.', tip: 'Look up.' }, image: '', coordinates: { marker: [3.1,101.7] }, quiz: { question: 'Question', answer: 'Answer', options: ['Wrong', 'Answer', 'Another'], explanation: 'The original explanation.' } };
 let root;
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;

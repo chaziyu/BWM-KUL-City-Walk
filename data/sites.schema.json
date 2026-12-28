@@ -11,7 +11,6 @@
       "coordinates",
       "image",
       "info",
-      "ai_context",
       "visitor",
       "quiz"
     ],
@@ -114,22 +113,10 @@
       "quiz": {
         "type": "object",
         "required": [
+          "question",
+          "answer",
           "options",
           "explanation"
-        ],
-        "anyOf": [
-          {
-            "required": [
-              "question",
-              "answer"
-            ]
-          },
-          {
-            "required": [
-              "q",
-              "a"
-            ]
-          }
         ],
         "properties": {
           "question": {
@@ -138,15 +125,6 @@
             "maxLength": 160
           },
           "answer": {
-            "type": "string",
-            "minLength": 1
-          },
-          "q": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 160
-          },
-          "a": {
             "type": "string",
             "minLength": 1
           },
@@ -166,11 +144,8 @@
             "minLength": 1,
             "maxLength": 220
           }
-        }
-      },
-      "ai_context": {
-        "type": "string",
-        "minLength": 1
+        },
+        "additionalProperties": false
       },
       "source": {
         "type": "string"

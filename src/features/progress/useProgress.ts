@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { readVisited, writeVisited } from '../../services/storage.js';
-import { migrateData } from '../../services/storage-migration.js';
+import { readVisited, writeVisited } from '../../services/storage';
+import { migrateData } from '../../services/storage-migration';
 import { toggleVisited } from './progress';
 
 export function useProgress() {

@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "./reset.css";
 @import "leaflet/dist/leaflet.css";
 @import "./base.css";
 @import "./map.css";

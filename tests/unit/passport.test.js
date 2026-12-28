@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 import { describe, expect, it } from 'vitest';
-import { readVisited, writeVisited } from '../../src/services/storage.js';
+import { readVisited, writeVisited } from '../../src/services/storage';
 describe('local walk storage', () => {
   it('handles corrupt or unavailable storage', () => {
     expect(readVisited({ getItem: () => '{}' })).toEqual([]);
