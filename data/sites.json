@@ -272,14 +272,14 @@
     "info": "This iconic landmark was the grand administrative center for the British. Built with over 4 million bricks, its 41-meter clock tower houses a one-ton bell that first chimed for Queen Victoria's birthday in 1897. Look for the granite bollards by the porch—they were for tethering horses!",
     "category": "must_visit",
     "quiz": {
-      "q": "What was the cost of the building in Straits Dollars?",
-      "a": "198,000",
+      "q": "What were the granite bollards near the porch originally used for?",
+      "a": "Tethering horses",
       "options": [
-        "198,000",
-        "150,000",
-        "250,000"
+        "Supporting street lamps",
+        "Tethering horses",
+        "Marking parking bays"
       ],
-      "hint": "It's slightly less than 200,000."
+      "explanation": "The bollards were used to tether horses. Look for them near the porch."
     },
     "flyer_text": "Constructed 1894-1897; Architects AC Norman, RAJ Bidwell, CE Spooner and AB Hubback (for the interior); Cost $198,000 (Straits Dollars). This was the Government Offices of the British Colonial administration. The original building, built in the shape of the letter E has a front façade facing the padang (this was the Parade Ground which is now called Dataran Merdeka). At 480ft in length, the two storey building has a wide arched colonnade running around both floors with seven staircases and a massive porch and entrance hall with its marble staircase in the centre. It was the largest building of its day, constructed entirely of brick and plaster. The imposing clock tower rises to over 140ft high with a copper dome and presents a dramatic setting for this historic civic quarter. The one-ton-bell clock was set to strike the hour and half hour and had a four-sided opal glass dial 8 feet in diameter. This clock was first heard during Queen Victoria's birthday parade in 1897. It was reported that over 4,000,000 bricks, 2,500 barrels of cement, 18,000 pikuls of lime, 4,000 cubic yards of sand, 5,000 lbs of copper, 50,000 tons of steel and iron, and about 30,000 cubic feet of timber were used in its construction.",
     "flyer_image": "images/sites/goverment_office.png",
@@ -381,14 +381,14 @@
     "info": "Built for $100,000 Straits Dollars, this Moghul-style building served as KL's General Post Office until 1984. It was designed by A.B. Hubback to perfectly match its famous neighbor, the Sultan Abdul Samad Building, and features wide verandahs and elegant horse-shoe arches.",
     "category": "must_visit",
     "quiz": {
-      "q": "Who was the architect?",
-      "a": "A.B. Hubback",
+      "q": "Which architectural feature can you spot on the former post office?",
+      "a": "Horseshoe arches",
       "options": [
-        "A.B. Hubback",
-        "A.C. Norman",
-        "A.O. Coltman"
+        "Horseshoe arches",
+        "Glass curtain walls",
+        "Thatched roofs"
       ],
-      "hint": "His initials are A.B. He also designed Jamek Mosque."
+      "explanation": "Horseshoe arches and wide verandahs help it match the neighbouring Sultan Abdul Samad Building."
     },
     "flyer_text": "Now used for the offices of Kementerian Pelancongan dan Kebudayaan (Ministry of Tourism and Culture). was built between 1904 and 1907. Designed by Architect AB Hubback and built at a cost of $100,000 (Straits Dollars), it remained the General Post Office until 1984 when the post office was relocated to the Dayabumi Complex. In 1991. the building was renovated and used as the Court of Appeal. The style of this building is similar to that of the Sultan Abdul Samad building, with wide arcaded verandahs of pointed horse-shoe arches. Pinnacles frame the central leaf design pediment which is best viewed from the Padang looking towards the building and the many sided stair towers flank both ends of this façade.",
     "ai_context": "Here is the younger sibling of the Sultan Abdul Samad Building! Designed by the same genius, A.B. Hubback, it was built to match its neighbor perfectly. It served as KL's General Post Office all the way until 1984.\n\n**Look For:** The 'Horse-Shoe Arches'. Hubback loved this shape! It gave the British building an exotic, local feel.\n\n**History Nugget:** Why put a post office here? In the early 1900s, this spot was strategic. Mail would arrive by train (the old station was nearby) and could be sorted immediately. It was the communication heartbeat of the colony!",
@@ -460,14 +460,14 @@
     "info": "This cluster of buildings tells the story of KL's commercial boom. The Loke Yew Building (1930s) is a famous Art Deco structure. Next door, the Chow Kit & Co. building (1905) shows off a Neo-Renaissance style with Flemish pediments. These represent the empires of tin tycoons like Loke Yew.",
     "category": "must_visit",
     "quiz": {
-      "q": "The Loke Yew Building is a 6-storey ___ style structure.",
+      "q": "Which architectural style is associated with the curved Loke Yew Building?",
       "a": "Art Deco",
       "options": [
-        "Art Deco",
-        "Neo-Classical",
-        "Gothic"
+        "Gothic",
+        "Brutalism",
+        "Art Deco"
       ],
-      "hint": "A decorative style from the 1920s and 30s. Starts with 'A'."
+      "explanation": "The Loke Yew Building is an Art Deco landmark. Look for its curved facade."
     },
     "flyer_text": "The vehicular entrance to Wisma Straits Trading is from Jalan Mahkamah Tinggi, although its front faces Lebuh Pasar Besar. A pre-WW2 building, it went through a major refurbishment in the early 2000s and is now a seven storey modern building which houses many legal firms with retail on the ground floor. The Straits Trading Company was originally established by James Sword and Herman Mihlinghaus in 1887 the main point for delivery and sale of tin ore for export. It eventually became one of the largest tin smelters in the world. Towkay Loke Yew (b. 1846, d. 1917) was one of the first to send his ore to the Straits Trading Company and by 1901 he had built up a substantial holding and in 1906 he became a director of the company. Beside Wisma Straits Trading is the Loke Yew Building. The original three-storey building from the early 1900s at one time had housed John Little & Co, one of the earliest trading houses in the Straits Settlements. This iconic six-storey Art Deco style structure was designed by B.M. Iversen, who also was responsible for many other landmark buildings such as the Chinese Assembly Hall and the Federal House in Kuala Lumpur. Located at the intersection of Lebuh Pasar Besar and Jalan Makhamah Persekutuan, just before the bridge across the Klang River, have ensured that the two distinctive façades of the Loke Yew Building along remain very much part of the visual landscape of this part of the city. Immediately next door along the side of the Klang River is the Chow Kit & Co. Building. Built between 1904-1906 in Neo-Renaissance style it is believed to have been designed by AK Moosden who was also responsible for the elaborate designs of the block of shophouses on Market Square for Towkay Loke Yew. The Flemish type pediments and two arched-window bay windows of the Chow Kit & Co. Building show influences from the Low Countries in Europe.",
     "ai_context": "This spot tells the story of the Tin Tycoons! \n\n**The Loke Yew Building:** The 6-storey building with the curves? That's Art Deco (1930s style). It's named after Loke Yew, who started as a poor immigrant and became one of the richest men in British Malaya.\n\n**The Chow Kit Building:** Right next door is the Chow Kit & Co. Building (1905). It's much fussier in design—Neo-Renaissance style.\n\n**Tok's Observation:** Compare the two! You have the clean, modern lines of the 1930s (Loke Yew) sitting right next to the fancy, decorative style of 1905 (Chow Kit). It shows how fast KL changed in just 30 years!",
@@ -528,14 +528,14 @@
     "info": "Officially Masjid Jamek Sultan Abdul Samad, this is one of KL's oldest mosques. It's built at the historic confluence of the Klang and Gombak rivers—the very birthplace of Kuala Lumpur! It sits on the site of an old Malay cemetery and features distinctive red and white brick bands.",
     "category": "must_visit",
     "quiz": {
-      "q": "Masjid Jamek is located on the site of a Malay...",
-      "a": "cemetery",
+      "q": "Which two rivers meet beside Masjid Jamek?",
+      "a": "Klang and Gombak",
       "options": [
-        "cemetery",
-        "palace",
-        "market"
+        "Klang and Gombak",
+        "Klang and Selangor",
+        "Gombak and Muar"
       ],
-      "hint": "A place where the dead are buried."
+      "explanation": "The Klang and Gombak rivers meet here, at the historic heart of Kuala Lumpur."
     },
     "flyer_text": "Standing on the bridge at Lebuh Pasar Besar (originally called Market Street) looking towards the confluence of the Klang and Gombak rivers, is the iconic view of Masjid Jamek. This was the first permanent bridge linking the British administrative buildings to the commercial district and was built across the river in 1883, replacing a felled tree trunk. It was later replaced by a lattice girder metal bridge which served the city until the 1990s when the modern concrete structure was constructed. Masjid Jamek was designed by AB Hubback and built between 1908-1909 at a cost of $33,500 (Straits Dollars). It is located on the site of a Malay cemetery and replaced the timber mosque which was originally located a little further down on Java Street (Jalan Tun Perak). Masjid Jamek was 40 ft deep and 100 ft wide and had a courtyard in front 56 ft deep and 101 ft wide. It has two identical minarets 88 ft high and an inner open courtyard. The roof of the building opens into three domes, the centre one being 70 ft in height. The design is said to be inspired by North Indian Moghul mosques with their onion domes and minarets. The distinctive red and white masonry bands of the walls mirrored that used by AC Norman in the Bangunan Sultan Abdul Samad nearby. The main prayer hall was originally surrounded by an open, walled courtyard which has since been covered. Two identical minarets stand at 88 ft (26.8m) with chatris (umbrella-shaped open sided domed cupolas). The original flooring is paved with Doulton tiles designed after the pattern of a prayer mat. The curved steps which lead to the water's edge at the confluence of the river. This served as the main mosque in Kuala Lumpur city centre for Friday prayers until the opening of the Masjid Negara in 1965.",
     "flyer_image": "images/sites/the_mosque_KL.png",
@@ -598,14 +598,14 @@
     "info": "This was the original town center established by Kapitan Yap Ah Loy, which once housed his market and gambling sheds. The square is lined with ornate 1907 Neo-classical shophouses. Its centerpiece is the Art Deco Clock Tower, built in 1937 to commemorate the coronation of King George VI.",
     "category": "must_visit",
     "quiz": {
-      "q": "The 1937 Clock Tower commemorates the coronation of King ___ ___.",
-      "a": "George VI",
+      "q": "Which landmark stands in the centre of Medan Pasar?",
+      "a": "An Art Deco clock tower",
       "options": [
-        "George VI",
-        "Edward VII",
-        "George V"
+        "A railway station",
+        "An Art Deco clock tower",
+        "A lighthouse"
       ],
-      "hint": "A British King named George. The number is 6."
+      "explanation": "The 1937 Art Deco clock tower commemorates the coronation of King George VI."
     },
     "flyer_text": "The original township centred around Kapitan Yap Ah Loy's large market and gambling sheds which was located here. His house, a large wooden structure was located at the end of this square. This was subsequently rebuilt as the first shophouses to be constructed from brick and is believed to have been located where the Sri Pacific Hotel is located today. After his death in 1885, the market was moved to its current site, and his house was also rebuilt with brick and a tiled roof. In 1907, following new Sanitary Board design guidelines, the shophouses in this square were erected and the ornate three-storey Neo-classical designs with decorative plaster garlands, roof-top gables and balustrades come from that period. Later, two Art Deco structures, the Mayban Finance Berhad building and the Clock Tower which was erected in 1937 to commemorate the coronation of King George VI, were built. The sunburst motif, a common Art Deco design, is featured at the base of the clocktower. The brass plaques which declared the coronation have since disappeared. A couple of years ago Medan Pasar was turned into a pedestrian-only plaza.",
     "ai_context": "Close your eyes and imagine: 150 years ago, this wasn't a quiet plaza. It was a 'Wild West' gambling den! This was the heart of Yap Ah Loy's territory, filled with market stalls, opium dens, and noise.\n\n**The Clock Tower:** The Art Deco tower in the center was added much later (1937) to celebrate the coronation of King George VI. Look for the 'sunburst' rays at the base—classic Art Deco style.\n\n**The Shophouses:** The colourful 3-storey buildings around you are from 1907. Notice the decorative plaster garlands? That's Neo-classical style, showing how the town became wealthier and more civilized.",
@@ -682,14 +682,14 @@
     "info": "As Kuala Lumpur's oldest traditional Chinese temple, its construction was funded by Kapitan Yap Ah Loy. It is uniquely angled away from the road to align with Feng Shui principles. It's dedicated to the deities Sin Sze Ya and Si Sze Ya, who are said to have guided the Kapitan to victory during the Selangor Civil War.",
     "category": "must_visit",
     "quiz": {
-      "q": "Who was the founder of the temple in 1864?",
-      "a": "Kapitan Yap Ah Loy",
+      "q": "Why is Sze Ya Temple angled away from the road?",
+      "a": "To follow feng shui principles",
       "options": [
-        "Kapitan Yap Ah Loy",
-        "Kapitan Shin Kap",
-        "Kapitan Ah Sze"
+        "To face the railway",
+        "To create a car park",
+        "To follow feng shui principles"
       ],
-      "hint": "The famous third Kapitan China of Kuala Lumpur."
+      "explanation": "Its unusual alignment follows feng shui principles. Notice the angle from the street."
     },
     "flyer_text": "This is the oldest traditional Chinese temple in the city. It remains very well revered today. Originally housed in a small attap hut, the Temple was rebuilt in 1882 in brick and tiles. It comprises a main hall and two side halls. Following Feng shui principles, it is set at an angle to Jalan Tun HS Lee and Lebuh Pudu. As a result, the temple itself is tucked behind the shophouses and is visually obscured. The orientation also creates the unusual angle of the walls, arches and stairways of these buildings. From Lebuh Pudu, a narrow steep staircase leads up to the upper storey where halfway up you could get a good view of the temple roof and admire the ceramic carp along its ridge. These stairs used to lead to the office of Loh Kim Put, an almanac man who could be consulted for an auspicious day for any major event or decision. Today it leads up to the hotel which now occupies these shophouses. There are two gateways to enter the temple; from Jalan Tun HS Lee or from the lane off Lebuh Pudu. The board at the entrance attributes Kapitan Yap Ah Loy as the founder of the temple in 1864. It is dedicated to the patron deities of Sin Sze Ya and Si Sze Ya, who are said to have guided Yap Ah Loy to victory during the Selangor Civil War. On the central altar of the main hall are the statues of Sin Sze Ya and Si Sze Ya while an altar to Yap Ah Loy with his photograph is to the left. A Temple Trust comprising 12 trustees representing different Chinese clans now manage the Temple.",
     "ai_context": "Shhh, step into the quiet. This is the oldest Taoist temple in KL, founded by Kapitan Yap Ah Loy himself in 1864. \n\n**The Mystery Angle:** Notice how the temple sits crookedly? It's not a mistake! It was rotated to align with Feng Shui principles for maximum prosperity. It's so important that the shophouses outside were built to accommodate this strange angle.\n\n**Don't Miss:** The deities Sin Sze Ya and Si Sze Ya. They weren't just gods; they were real men! They were Yap Ah Loy's military strategists who helped him win the Civil War. \n\n**Tok's Tip:** Look for the altar on the left. You'll see a photo of Yap Ah Loy with a long mustache—he is worshipped here as a deity too!",
@@ -767,14 +767,14 @@
     "info": "This building is highly unusual because it spans an entire triangular block and has no 'five-foot way' (the covered walkway found on most shophouses). It was once occupied by the founders of Cycle & Carriage, who imported the first cars into Malaya.",
     "category": "must_visit",
     "quiz": {
-      "q": "The unique Old Federal Stores building has no '___-foot way'.",
-      "a": "five",
+      "q": "What makes the shape of the Old Federal Stores unusual?",
+      "a": "It occupies a triangular block",
       "options": [
-        "five",
-        "six",
-        "ten"
+        "It occupies a triangular block",
+        "It has a circular courtyard",
+        "It is built on a bridge"
       ],
-      "hint": "A number between 4 and 6."
+      "explanation": "The building spans a triangular block and lacks the usual covered five-foot walkway."
     },
     "flyer_text": "Jalan Tun HS Lee (originally High Street) and Jalan Petaling meet at Lebuh Pasar Besar. The conjunction of roads forms a triangle which is popularly known as the Bangkok Bank Triangle. Recently, as part of the River of Life project, this triangle has been refurbished and this section of Jalan Tun HS Lee pedestrianised. Several distinctive shophouses such as Syarikat MS Ally Sdn Bhd and the former Commercial Press Building are located here. Opposite MS Ally along Lebuh Pasar Besar is the unique Old Federal Stores Building which spans the entire block with its fanciful façade which has garlic shaped finials and an absence of a five-foot way. Federal Stores was occupied in 1905 by Chua Cheng Tuan and Chua Cheng Bok who were the founders of the Cycle and Carriage Company in 1899 and who were responsible for importing many of the first cars into Malaya.",
     "flyer_image": "images/sites/petaling_street_high_street.png",
@@ -843,14 +843,14 @@
     "info": "An Art Deco masterpiece. When it was completed in 1932, this 5-storey, 85-foot structure was the tallest building in Kuala Lumpur! Designed by A.O. Coltman on a triangular plot, it has a beautiful curved facade and originally housed Radio Malaya.",
     "category": "must_visit",
     "quiz": {
-      "q": "In 1932, this was the tallest building in KL, at ___ feet high.",
-      "a": "85",
+      "q": "How does the Oriental Building fit its triangular plot?",
+      "a": "With a curved facade",
       "options": [
-        "85",
-        "100",
-        "60"
+        "With a circular tower",
+        "With a curved facade",
+        "With a covered bridge"
       ],
-      "hint": "It is in the mid-80s."
+      "explanation": "Its curved facade follows the shape of the triangular site."
     },
     "flyer_text": "The Oriental Building remains one of Kuala Lumpur's distinctive heritage buildings. Located at the intersection of Jalan Tun Perak and Jalan Melaka, it was built in 1932 originally to house the Oriental Life Assurance Ltd., on a triangular site of approximately 5,000 sq ft. just beside the Gombak River. Designed by A.O. Coltman for Booty and Edwards, one of the leading contemporary architectural practices in Malaya and Singapore, the five storey building with a basement rose 85 feet high and was the tallest in Kuala Lumpur at that time with its curved façade addressing the corner of the two streets. Originally housing Radio Malaya, it is now leased by CIMB Bank.",
     "ai_context": "Behold the 'Skyscraper' of 1932! At a dizzying 85 feet tall (5 storeys), this was once the tallest building in Kuala Lumpur.\n\n**Architectural Style:** This is pure Art Deco. See how the front facade curves beautifully to hug the street corner? That was designed by A.O. Coltman.\n\n**Tok's Fun Fact:** It originally housed 'Radio Malaya'. Imagine the news of the world being broadcast from right here! It was also one of the first buildings to have a basement... for storing bicycles.",
@@ -933,14 +933,14 @@
     "info": "This area's first mosque was a simple timber hut from 1893. The current Southern Indian-style structure opened in 1966. A unique feature is that prayer services here are conducted in both Arabic and Tamil. The surrounding arcade is famous for its textiles and spices.",
     "category": "must_visit",
     "quiz": {
-      "q": "Prayer service is conducted in Arabic and ___.",
+      "q": "Which language is used alongside Arabic in prayer services at Masjid India, according to the heritage guide?",
       "a": "Tamil",
       "options": [
-        "Tamil",
-        "Malay",
-        "Hindi"
+        "Japanese",
+        "Portuguese",
+        "Tamil"
       ],
-      "hint": "The language spoken in Tamil Nadu, India."
+      "explanation": "The guide describes prayer services in Arabic and Tamil, reflecting the mosque’s community history."
     },
     "flyer_text": "Masjid India began in 1893 as a timber building with an atap roof. It was located close to the Klang River which provided its congregation with easy access to water for ablutions before prayers. The 1889 map of Kuala Lumpur shows Masjid Kampung Melaka on the site where Masjid India is located. It is believed that as more Indian Muslims patronised the mosque, it was also known as Masjid Keling and Masjid Chulia. In 1945, it was rebuilt to provide facilities for a congregation of 1,000. In 1964. it was gazetted as a reserve for a mosque and in 1966, a new mosque which could accommodate a congregation of 3,500 was opened by the Sultan of Selangor. The masjid is a three-storey structure built in the southern Indian style with chatris (onion-shaped open sided domed cupolas) and arch windows. The single vertically-striped minaret topped by a chatri is intersected by three balconies. Today, prayer service continues to be conducted in both Arabic and Tamil languages, unlike that of the nearby Masjid Jamek where prayer service use Arabic and Malay. Jalan Masjid India gets its name from the mosque which is located along it. A covered arcade houses a large variety of stalls and shops selling a range of products from religious items, clothing, fabrics, traditional medicines, spices, home accessories and of course, local food and snacks.",
     "ai_context": "Can you smell the spices? You are in the heart of the Indian Muslim community. The Masjid India (India Mosque) is the anchor of this neighborhood.\n\n**A Tale of Two Languages:** Unlike Masjid Jamek nearby which uses Malay, sermons here are often conducted in Tamil, reflecting the heritage of the Chulia (Indian Muslim) traders who settled here.\n\n**Tok's Tip:** The street outside is a paradise for shopping! It's one of the best places to buy colorful fabrics, sarees, and cheap 'tudung' (headscarves).",
@@ -1001,14 +1001,14 @@
     "info": "This is Malaysia's oldest existing jewellers. It was founded by P.H. Hendry from Sri Lanka, who was shipwrecked en route to Australia! The family's craftsmanship was so renowned they were appointed Royal Jewellers to 3 different Sultans in the 1920s.",
     "category": "must_visit",
     "quiz": {
-      "q": "P.H. Hendry was appointed royal jewellers to how many Sultans?",
-      "a": "3",
+      "q": "What detail reflects P.H. Hendry’s history as royal jewellers?",
+      "a": "Royal crests",
       "options": [
-        "3",
-        "1",
-        "5"
+        "Royal crests",
+        "Railway symbols",
+        "A ship’s anchor"
       ],
-      "hint": "One more than two."
+      "explanation": "Royal crests on signage or business cards recall the jeweller’s appointments by three Sultans."
     },
     "flyer_text": "This is the oldest existing jewellers in Malaysia. Founded by PH.Dineshamy who later changed the family name to Hendry. Dineshamy originally worked as a harbour pilot in Galle, Sri Lanka where he also sourced and sold jewellery and Ceylonese gemstones to passengers on visiting cruise ships. He left Galle for Australia in the late 19th century, but en route was the victim of a shipwreck; he was rescued and landed in Singapore where he made contact with BP De Silva, a successful Sri Lankan jeweller there. He returned to Sri Lanka briefly but eventually travelled to Kuala Lumpur where he established the Ceylon Bakery (1894) on Jalan Melayu, which offered bread, cake and pastry. Dineshamy's son, PH., established P.H. Hendry Jewellers in 1902 having received the permission and support of B.P. de Silva. Starting with a single showcase in the Ceylon Bakery, business expanded and moved to larger premises, first to 28, Jalan Melayu, and in the 1920s to 2 & 4 Batu Road where it remained until it moved to its present location in the early 2000s. Suren Hendry, present General Manager, is the great-grandson of Dineshamy. The three coats of arms on the company's business card attest to the fact that P.H. Hendry were appointed royal jewellers to the Sultans of Selangor, Kelantan and Negeri Sembilan in the 1920s. Their main business remains gemstones and dealing in gold, silver and platinum. The Hendry family are also well known as philanthropists and supporters of the Sinhalese community and are closely linked with the Buddhist Maha Vihara in Brickfields where the P.H. Hendry Memorial Hall is found.",
     "ai_context": "This shop has a movie-worthy origin story! The founder, P.H. Hendry (originally Dineshamy), left Sri Lanka for Australia but was **shipwrecked**! He survived, landed in Malaya, started with a bakery, and eventually built this jewelry empire.\n\n**The Royal Seal:** Look at their business card or signage. You'll see THREE royal coats of arms. In the 1920s, their craftsmanship was so good that the Sultans of Selangor, Kelantan, and Negeri Sembilan all appointed them as Royal Jewellers.\n\n**What they sell:** They are famous for Ceylonese gemstones and intricate gold work.",
@@ -1092,14 +1092,14 @@
     "info": "Built for $107,000 Straits Dollars, this Moghul-style beauty by A.B. Hubback housed the Municipal Offices and KL's only theatre. After being heavily damaged by a major fire in the mid-1980s, it was beautifully restored. It is now the venue for the musical *MUD: Our Story of Kuala Lumpur*.",
     "category": "must_visit",
     "quiz": {
-      "q": "The building was razed by ___ in the mid-1980s.",
-      "a": "fire",
+      "q": "What public venue was housed in the former town hall alongside municipal offices?",
+      "a": "A theatre",
       "options": [
-        "fire",
-        "flood",
-        "earthquake"
+        "A swimming pool",
+        "A theatre",
+        "A railway platform"
       ],
-      "hint": "It's hot and burns. The opposite of water."
+      "explanation": "The former town hall included an auditorium and theatre as well as municipal offices."
     },
     "flyer_text": "Built in 1904, this originally housed the Kuala Lumpur Town Hall with its Municipal Offices and an Auditorium, both with separate entrances. Designed by AB Hubback it cost $107,000 (Straits Dollars) to build. Architecturally it carries through the intricate design of the Moghul style and five-foot ways of Bangunan Sultan Abdul Samad. It has a different roofline formed by pinnacles and a domed porch with many versions of arches and chatris. An elegant bay window can be seen on the façade. In the 1980s the building was turned into various courts of the judicial system. The Auditorium, which is accessed from the side of the building beside Sungai Gombak, was for many years the only theatre in Kuala Lumpur. After much of the building was razed by fire in the mid 1980s, it underwent major renovations. It is now the venue for the popular musical MUD: Our story of Kuala Lumpur.",
     "ai_context": "This is Panggong Bandaraya, the Old City Hall. Designed by our friend A.B. Hubback in 1904, it was the social hub of colonial KL because it housed the city's *only* theatre!\n\n**Look For:** The beautiful bay window on the facade and the intricate Moghul arches.\n\n**A Phoenix Rising:** In the 1980s, a terrible fire destroyed much of the interior. But like a phoenix, it was restored! It is still used as a theatre today, often showing 'MUD: Our Story of Kuala Lumpur'.",
@@ -1195,6 +1195,16 @@
       "summary": "Formerly the Padang, this open field is closely associated with Malaysia’s independence in 1957.",
       "lookFor": "The tall flagpole, Victorian fountain and surrounding historic buildings.",
       "tip": "Visit around sunset; bring water in the daytime."
+    },
+    "quiz": {
+      "q": "What was Dataran Merdeka formerly known as?",
+      "a": "The Padang",
+      "options": [
+        "The Triangle",
+        "Market Street",
+        "The Padang"
+      ],
+      "explanation": "The Padang was a colonial parade ground and is closely associated with independence in 1957."
     }
   },
   {
@@ -1370,6 +1380,16 @@
       "summary": "Originally the railway offices, this heritage building now houses a collection of Malaysian textiles.",
       "lookFor": "Alternating red brick and white plaster on the facade.",
       "tip": "An indoor stop to cool down during the walk; check admission before visiting."
+    },
+    "quiz": {
+      "q": "Which distinctive pattern appears on the Textile Museum’s facade?",
+      "a": "Red brick and white plaster",
+      "options": [
+        "Red brick and white plaster",
+        "Blue glass panels",
+        "Plain timber boards"
+      ],
+      "explanation": "The alternating red brick and white plaster is often called blood-and-bandage brickwork."
     }
   },
   {
@@ -1435,6 +1455,16 @@
       "summary": "This 1936 Art Deco bank building was unusually modern for its time, with a basement bicycle garage.",
       "lookFor": "The Chinese junk ship mosaic and former bicycle garage entrance.",
       "tip": "Look up at the facade from the street."
+    },
+    "quiz": {
+      "q": "What image appears on the OCBC Building’s facade mosaic?",
+      "a": "A Chinese junk ship",
+      "options": [
+        "A tiger",
+        "A Chinese junk ship",
+        "A clock"
+      ],
+      "explanation": "The mosaic depicts a Chinese junk ship, the bank’s original logo."
     }
   },
   {
@@ -1501,6 +1531,16 @@
       "summary": "Originally KL’s wholesale wet market, this 1936 building was saved from demolition in 1986 and became an arts and crafts market.",
       "lookFor": "The historic Art Deco market building and traditional craft stalls.",
       "tip": "Explore batik activities and the upstairs food court."
+    },
+    "quiz": {
+      "q": "What was Central Market originally used for?",
+      "a": "A wholesale wet market",
+      "options": [
+        "A railway workshop",
+        "A public library",
+        "A wholesale wet market"
+      ],
+      "explanation": "The 1936 building was a wholesale wet market before becoming an arts and crafts market."
     }
   },
   {
@@ -1563,6 +1603,16 @@
       "summary": "This short street once led to Kapitan Yap Ah Loy’s home and connects to one of early KL’s paved streets.",
       "lookFor": "The connection to Jalan Hang Lekiu, formerly Klyne Street.",
       "tip": "Use this street to link Central Market and the banking district."
+    },
+    "quiz": {
+      "q": "Whose home did Jalan Yap Ah Loy originally lead to?",
+      "a": "Kapitan Yap Ah Loy’s",
+      "options": [
+        "Kapitan Yap Ah Loy’s",
+        "A railway stationmaster’s",
+        "A British governor’s"
+      ],
+      "explanation": "The short street once led to Kapitan Yap Ah Loy’s home on Lebuh Pasar Besar."
     }
   },
   {
@@ -1617,6 +1667,16 @@
       "summary": "Lebuh Ampang was historically home to the Chettiars, South Indian moneylenders.",
       "lookFor": "The ceramic peacock tiles at No. 85.",
       "tip": "Explore the South Indian food shops along the street."
+    },
+    "quiz": {
+      "q": "Which animal appears on the ceramic tiles at No. 85 Lebuh Ampang?",
+      "a": "A peacock",
+      "options": [
+        "An elephant",
+        "A peacock",
+        "A tiger"
+      ],
+      "explanation": "The peacock tiles are associated with Lord Muruga and the street’s Chettiar heritage."
     }
   },
   {
@@ -1683,6 +1743,16 @@
       "summary": "This street mixes old and modern architecture, including a banking hall inspired by a traditional Malay house.",
       "lookFor": "The traditional Malay-house design of the Bank Muamalat building.",
       "tip": "Compare the modern banking hall with its traditional architectural inspiration."
+    },
+    "quiz": {
+      "q": "What inspired the design of the Bank Muamalat banking hall?",
+      "a": "A traditional Malay house",
+      "options": [
+        "A Gothic cathedral",
+        "A railway carriage",
+        "A traditional Malay house"
+      ],
+      "explanation": "The modern banking hall draws on traditional Malay-house architecture."
     }
   },
   {
@@ -1739,6 +1809,16 @@
       "summary": "Completed in 1964, these two eight-storey residential blocks housed 160 families and reflect KL’s post-independence housing development.",
       "lookFor": "The pair of residential blocks and ground-floor shops.",
       "tip": "Observe the buildings from public areas and respect residents’ privacy."
+    },
+    "quiz": {
+      "q": "What were Selangor Mansion and Malayan Mansion mainly built to provide?",
+      "a": "Housing",
+      "options": [
+        "Housing",
+        "Theatre seating",
+        "Railway storage"
+      ],
+      "explanation": "The two eight-storey blocks provided homes for 160 families."
     }
   },
   {
@@ -1797,6 +1877,16 @@
       "summary": "Built in the 1970s by Malay entrepreneurs, Wisma Yakin became a centre for traditional Malay clothing.",
       "lookFor": "Shops selling Baju Melayu and songkok.",
       "tip": "Browse traditional attire if the shops are open."
+    },
+    "quiz": {
+      "q": "Which traditional clothing is associated with Wisma Yakin?",
+      "a": "Baju Melayu and songkok",
+      "options": [
+        "Raincoats",
+        "Baju Melayu and songkok",
+        "Ski jackets"
+      ],
+      "explanation": "The building is known for shops selling traditional Malay attire, including Baju Melayu and songkok."
     }
   },
   {
@@ -1851,6 +1941,16 @@
       "summary": "Jalan Melayu was once home to spice factories and bakeries, and has a long history of textile trading.",
       "lookFor": "The historic sarong shops around No. 3–5.",
       "tip": "Look for traditional kain pelekat textiles."
+    },
+    "quiz": {
+      "q": "Which traditional textile is associated with the historic shops on Jalan Melayu?",
+      "a": "Kain pelekat",
+      "options": [
+        "Denim",
+        "Velvet curtains",
+        "Kain pelekat"
+      ],
+      "explanation": "The heritage guide highlights the street’s long-established kain pelekat (sarong) trade."
     }
   },
   {
@@ -1910,6 +2010,16 @@
       "summary": "Once a track to the Batu Caves tin mines, Jalan TAR became a major shopping street with ornate historic shophouses.",
       "lookFor": "Tall pilasters and decorative plaster garlands on the shophouses.",
       "tip": "The guide recommends the Saturday evening night market; check current arrangements."
+    },
+    "quiz": {
+      "q": "Where did the original track that became Jalan TAR lead?",
+      "a": "The tin mines at Batu Caves",
+      "options": [
+        "The tin mines at Batu Caves",
+        "The airport",
+        "A seaport"
+      ],
+      "explanation": "The road began as a track leading towards the tin mines at Batu Caves."
     }
   },
   {
@@ -2040,6 +2150,16 @@
       "summary": "The former Survey Department helped map Malaya. Its long arcade is a distinctive feature of A.B. Hubback’s design.",
       "lookFor": "The 400-foot arcade and twin domed roof pavilions.",
       "tip": "Look up from Jalan Tun Perak to spot the domes."
+    },
+    "quiz": {
+      "q": "What distinctive features can you look for on the Old Survey Office roof?",
+      "a": "Twin domed pavilions",
+      "options": [
+        "Wind turbines",
+        "Twin domed pavilions",
+        "Glass pyramids"
+      ],
+      "explanation": "The twin domed pavilions, or chatris, are a distinctive feature of the building."
     }
   },
   {
@@ -2105,6 +2225,16 @@
       "summary": "The former High Court replaced the courts on Court Hill. Designed by A.B. Hubback, it features a grand courtyard.",
       "lookFor": "The river-facing entrance and historic court architecture.",
       "tip": "Walk towards the river side to view the entrance from public areas."
+    },
+    "quiz": {
+      "q": "Which direction does the Old High Court’s historic public entrance face?",
+      "a": "The river",
+      "options": [
+        "A railway platform",
+        "A hilltop",
+        "The river"
+      ],
+      "explanation": "The public entrance faces the river. View it from public areas."
     }
   }
 ]
