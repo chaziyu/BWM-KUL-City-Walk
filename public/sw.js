@@ -1,5 +1,5 @@
 /* global self, caches */
-const CACHE_VERSION = 'bwm-kul-shell-v1';
+const CACHE_VERSION = 'bwm-kul-shell-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -36,7 +36,7 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((key) => key !== CACHE_VERSION).map((key) => caches.delete(key)),
+        keys.filter((key) => key.startsWith('bwm-kul-shell-') && key !== CACHE_VERSION).map((key) => caches.delete(key)),
       ))
       .then(() => self.clients.claim()),
   );
@@ -54,10 +54,10 @@ self.addEventListener('fetch', (event) => {
       fetch(request)
         .then((response) => {
           const copy = response.clone();
-          void caches.open(CACHE_VERSION).then((cache) => cache.put('/index.html', copy));
+          if (response.ok) event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.put('/index.html', copy)));
           return response;
         })
-        .catch(() => caches.match('/index.html')),
+        .catch(async () => (await caches.match('/index.html')) || Response.error()),
     );
     return;
   }
@@ -69,7 +69,7 @@ self.addEventListener('fetch', (event) => {
       return fetch(request).then((response) => {
         if (response.ok && response.type === 'basic') {
           const copy = response.clone();
-          void caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
+          event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy)));
         }
         return response;
       });

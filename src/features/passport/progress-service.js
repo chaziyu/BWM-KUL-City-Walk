@@ -1,146 +1,31 @@
 // @ts-check
+import { readVisited, writeVisited } from '../../services/storage.js';
+import { isMustVisitSite } from '../sites/site-domain.js';
 
 /** @typedef {import('../../types/domain.js').HeritageSite} HeritageSite */
-/** @typedef {import('../../types/domain.js').ProgressState} ProgressState */
-
-import { isMustVisitSite } from '../sites/site-domain.js';
-import {
-  readScopedJSON,
-  writeScopedJSON,
-} from '../../services/storage.js';
-
-/**
- * @param {string | number} id
- * @returns {string}
- */
-function normalizeId(id) {
-  return String(id);
-}
-
-/**
- * @param {(string | number)[]} ids
- * @returns {string[]}
- */
-function uniqueIds(ids) {
-  return [...new Set(ids.map(normalizeId))];
-}
-
-/**
- * @param {{
- *   getNamespace?: () => string,
- *   onChanged?: (state: ProgressState) => void
- * }} [options]
- */
-export function createProgressService({ getNamespace, onChanged } = {}) {
+export function createProgressService() {
   /** @type {string[]} */
-  let mainSiteIds = [];
+  let visited = [];
   /** @type {string[]} */
-  let visitedSites = [];
-  /** @type {string[]} */
-  let discoveredSites = [];
-
-  function getValidIdSet() {
-    return new Set(mainSiteIds);
-  }
-
-  function emitChanged() {
-    const state = getCompletionState();
-    if (typeof onChanged === 'function') onChanged(state);
-    return state;
-  }
-
-  /**
-   * @param {HeritageSite[]} sites
-   * @returns {ProgressState}
-   */
+  let mainIds = [];
+  function load() { visited = readVisited(); return getCompletionState(); }
+  /** @param {HeritageSite[]} sites */
   function setMainSites(sites) {
-    mainSiteIds = uniqueIds(
-      (sites || [])
-        .filter(isMustVisitSite)
-        .map((site) => site.id),
-    );
-    return emitChanged();
+    mainIds = [...new Set(sites.filter(isMustVisitSite).map(site => String(site.id)))];
+    return getCompletionState();
   }
-
-  function load() {
-    const namespace = getNamespace?.() || 'visitor';
-    visitedSites = uniqueIds(readScopedJSON('visited', [], namespace));
-    discoveredSites = uniqueIds(readScopedJSON('discovered', [], namespace));
-    return emitChanged();
-  }
-
-  function persistVisited() {
-    writeScopedJSON('visited', visitedSites, getNamespace?.() || 'visitor');
-  }
-
-  function persistDiscovered() {
-    writeScopedJSON('discovered', discoveredSites, getNamespace?.() || 'visitor');
-  }
-
-  /**
-   * @returns {ProgressState}
-   */
   function getCompletionState() {
-    const validIds = getValidIdSet();
-    const completedIds = uniqueIds([...visitedSites, ...discoveredSites]).filter((id) =>
-      validIds.has(id),
-    );
-
-    return {
-      visitedSites: [...visitedSites],
-      discoveredSites: [...discoveredSites],
-      completedIds,
-      count: completedIds.length,
-      total: mainSiteIds.length,
-      isComplete: mainSiteIds.length > 0 && completedIds.length >= mainSiteIds.length,
-    };
+    const completedIds = mainIds.filter(id => visited.includes(id));
+    return { visitedSites: [...visited], completedIds, count: completedIds.length, total: mainIds.length };
   }
-
-  /**
-   * @param {string | number} siteId
-   * @returns {boolean}
-   */
-  function isCompleted(siteId) {
-    return getCompletionState().completedIds.includes(normalizeId(siteId));
+  /** @param {string | number} id */
+  function isCompleted(id) { return visited.includes(String(id)); }
+  /** @param {string | number} id */
+  function toggleVisited(id) {
+    const key = String(id);
+    visited = isCompleted(key) ? visited.filter(item => item !== key) : [...visited, key];
+    return writeVisited(visited);
   }
-
-  /**
-   * @param {string | number} siteId
-   * @returns {ProgressState & { changed: boolean }}
-   */
-  function recordQuizCompletion(siteId) {
-    const normalized = normalizeId(siteId);
-    const changed = !visitedSites.includes(normalized);
-    if (changed) {
-      visitedSites = [...visitedSites, normalized];
-      persistVisited();
-    }
-    return { ...emitChanged(), changed };
-  }
-
-  /**
-   * @param {string | number} siteId
-   * @returns {ProgressState & { changed: boolean }}
-   */
-  function recordCheckIn(siteId) {
-    const normalized = normalizeId(siteId);
-    const changed = !discoveredSites.includes(normalized);
-    if (changed) {
-      discoveredSites = [...discoveredSites, normalized];
-      persistDiscovered();
-    }
-    return { ...emitChanged(), changed };
-  }
-
-  return {
-    getCompletionState,
-    getDiscoveredSites: () => [...discoveredSites],
-    getMainSiteIds: () => [...mainSiteIds],
-    getVisitedSites: () => [...visitedSites],
-    isCompleted,
-    load,
-    recordCheckIn,
-    recordQuizCompletion,
-    setMainSites,
-  };
+  function reset() { visited = []; return writeVisited(visited); }
+  return { load, setMainSites, getCompletionState, isCompleted, toggleVisited, reset };
 }
