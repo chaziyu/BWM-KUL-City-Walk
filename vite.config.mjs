@@ -1,9 +1,8 @@
 import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react()],
   build: {
     sourcemap: process.env.ENABLE_SOURCEMAPS === 'true',
   },
@@ -14,8 +13,8 @@ export default defineConfig({
       reporter: ['text', 'json-summary', 'html'],
       reportsDirectory: 'coverage',
       include: [
-        'src/services/storage.js',
-        'src/services/storage-migration.js',
+        'src/services/storage.ts',
+        'src/services/storage-migration.ts',
         'src/features/progress/progress.ts',
         'src/features/map/map-domain.ts',
         'src/features/sites/search.ts',

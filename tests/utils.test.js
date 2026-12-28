@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildWalkingDirectionsUrl } from '../src/utils/google-maps.js';
+import { buildWalkingDirectionsUrl } from '../src/utils/google-maps';
 describe('walking directions', () => {
   it('opens external directions with validated coordinates', () => {
     const url = new URL(buildWalkingDirectionsUrl(3.1484, 101.6947));

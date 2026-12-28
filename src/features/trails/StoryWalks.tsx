@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { HeritageSite, Trail, TrailPlan } from '../../types/domain';
 import { Dialog } from '../../components/ui/Dialog';
-import { loadTrailData } from './trail-data.js';
+import { loadTrailData } from './trail-data';
 import { buildTrailPlan, getTrailById } from './trail-engine';
 
 export function StoryWalks({ sites, onSelect, onClose, onShowWalk }: { onShowWalk: (plan: TrailPlan) => void; sites: HeritageSite[]; onSelect: (site: HeritageSite) => void; onClose: () => void }) {

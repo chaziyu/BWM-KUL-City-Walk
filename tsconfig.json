@@ -12,8 +12,6 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "allowJs": true,
-    "checkJs": false,
     "resolveJsonModule": true,
     "types": [
       "vite/client"

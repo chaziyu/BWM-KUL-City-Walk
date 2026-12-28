@@ -21,7 +21,7 @@ describe('site data loading', () => {
       });
     vi.stubGlobal('fetch', fetchMock);
 
-    const { loadSiteData } = await import('../../src/features/sites/site-data.js');
+    const { loadSiteData } = await import('../../src/features/sites/site-data');
 
     await expect(loadSiteData()).rejects.toThrow('HTTP 503');
     await expect(loadSiteData()).resolves.toEqual([{ id: '1', name: 'Site' }]);
