@@ -28,8 +28,8 @@ jobs:
       - name: Verify application
         run: npm run check
 
-      - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Install Playwright Chromium and WebKit
+        run: npx playwright install --with-deps chromium webkit
 
       - name: Browser smoke tests
-        run: npx playwright test --project=chromium
+        run: npx playwright test --project=chromium --project='Mobile Chrome' --project='Mobile Safari'
