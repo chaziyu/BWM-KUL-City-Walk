@@ -4,7 +4,7 @@ export function createUiScaleController({
   minScale = 90,
   maxScale = 120,
   step = 10,
-  storage = localStorage,
+  storage,
 } = {}) {
   let currentScale = 100;
 
@@ -14,7 +14,7 @@ export function createUiScaleController({
     currentScale = Math.min(maxScale, Math.max(minScale, safeScale));
 
     document.documentElement.style.fontSize = `${currentScale}%`;
-    storage.setItem(UI_SCALE_KEY, String(currentScale));
+    try { (storage || globalThis.localStorage).setItem(UI_SCALE_KEY, String(currentScale)); } catch {}
     return currentScale;
   }
 
@@ -27,7 +27,8 @@ export function createUiScaleController({
   }
 
   function bind() {
-    const stored = Number.parseInt(storage.getItem(UI_SCALE_KEY) || '100', 10);
+    let stored = 100;
+    try { stored = Number.parseInt((storage || globalThis.localStorage).getItem(UI_SCALE_KEY) || '100', 10); } catch {}
     apply(Number.isFinite(stored) ? stored : 100);
   }
 

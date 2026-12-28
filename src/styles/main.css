@@ -5,8 +5,6 @@
 @import "./components.css";
 @import "./base.css";
 @import "./modals.css";
-@import "./access.css";
 @import "./map.css";
-@import "./translation.css";
-@import "./chat.css";
-@import "./directions.css";
+
+@import "./public.css";

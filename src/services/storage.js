@@ -1,48 +1,19 @@
-const SCOPED_KEYS = [
-    'visited',
-    'discovered',
-    'chat_history',
-    'solved_riddle'
-];
+export const PROGRESS_KEY = 'bwm_walk_visited_v1';
 
-export function getScopedKey(name, mode = 'visitor') {
-    const allowedModes = new Set(['demo', 'visitor', 'admin']);
-    const safeMode = allowedModes.has(mode) ? mode : 'visitor';
-    return `jejak_${safeMode}_${name}`;
+export function readVisited(storage = globalThis.localStorage) {
+  try {
+    const value = JSON.parse(storage.getItem(PROGRESS_KEY) || '[]');
+    return Array.isArray(value) ? [...new Set(value.filter(id => typeof id === 'string' || typeof id === 'number').map(String))] : [];
+  } catch {
+    return [];
+  }
 }
 
-export function readScopedJSON(name, fallback, mode) {
-    try {
-        const raw = localStorage.getItem(getScopedKey(name, mode));
-        if (!raw) return fallback;
-        return JSON.parse(raw);
-    } catch {
-        return fallback;
-    }
-}
-
-export function writeScopedJSON(name, value, mode) {
-    localStorage.setItem(getScopedKey(name, mode), JSON.stringify(value));
-}
-
-export function readScopedNumber(name, fallback, mode) {
-    const raw = localStorage.getItem(getScopedKey(name, mode));
-    const parsed = Number.parseInt(raw || '', 10);
-    return Number.isFinite(parsed) ? parsed : fallback;
-}
-
-export function writeScopedNumber(name, value, mode) {
-    localStorage.setItem(getScopedKey(name, mode), String(value));
-}
-
-export function readScopedString(name, fallback, mode) {
-    return localStorage.getItem(getScopedKey(name, mode)) || fallback;
-}
-
-export function writeScopedString(name, value, mode) {
-    localStorage.setItem(getScopedKey(name, mode), String(value));
-}
-
-export function clearScopedProgress(mode = 'demo') {
-    SCOPED_KEYS.forEach(name => localStorage.removeItem(getScopedKey(name, mode)));
+export function writeVisited(ids, storage = globalThis.localStorage) {
+  try {
+    storage.setItem(PROGRESS_KEY, JSON.stringify([...new Set(ids.map(String))]));
+    return true;
+  } catch {
+    return false;
+  }
 }

@@ -12,11 +12,7 @@ export function createSiteModalTemplate() {
                     <h2 id="siteModalTitle" class="ui-title">Site Title</h2>
                 </div>
 
-                <div class="text-size-controls" aria-label="Text size">
-                    <button id="btnTextSizeSmall" type="button">A−</button>
-                    <button id="btnTextSizeReset" type="button">Reset</button>
-                    <button id="btnTextSizeLarge" type="button">A+</button>
-                </div>
+                
 
                 <p id="siteModalInfo" class="site-sheet__intro">Site info loading...</p>
 
@@ -25,34 +21,24 @@ export function createSiteModalTemplate() {
                     <div id="siteModalMoreContent" class="site-more__content hidden whitespace-pre-line"></div>
                 </div>
 
-                <button id="siteModalCheckInBtn" class="ui-button ui-button--primary">
-                    Check in to this site
+                <button id="siteModalCheckInBtn" aria-pressed="false" class="ui-button ui-button--primary">
+                    Mark as visited
                 </button>
 
-                <button id="siteModalSolveChallengeBtn" class="ui-button ui-button--secondary hidden">
-                    Solve daily challenge
-                </button>
+                
 
                 <div class="site-support-actions">
-                    <button id="siteModalDirections" class="ui-button ui-button--secondary site-support-actions__directions">Directions</button>
-                    <button id="siteModalAskAI" class="ui-button ui-button--quiet site-support-actions__ai">Ask AI about this site</button>
+                    <button id="siteModalDirections" class="ui-button ui-button--secondary site-support-actions__directions">Walking directions</button>
+                    
                 </div>
 
-                <div class="site-nearby">
-                    <p class="ui-kicker site-nearby__label">Nearby</p>
-                    <div class="site-nearby__actions">
-                        <button id="siteModalFoodBtn" type="button" class="site-nearby__button">Food</button>
-                        <button id="siteModalHotelBtn" type="button" class="site-nearby__button">Hotels</button>
-                    </div>
-                </div>
+                
 
-                <div id="siteModalQuizArea" class="site-quiz">
-                    <p class="ui-kicker">Quick quiz</p>
-                    <p id="siteModalQuizQ" class="site-quiz__question">Question loading...</p>
-                    <div id="siteModalQuizOptions" class="grid grid-cols-1 gap-2"></div>
-                    <p id="siteModalHintText" class="site-quiz__hint hidden"></p>
-                    <p id="siteModalQuizResult" class="site-quiz__result"></p>
-                </div>
+                <details id="siteModalQuizArea" class="site-quiz">
+                    <summary>Optional heritage question</summary>
+                    <p id="siteModalQuizQ" class="site-quiz__question"></p>
+                    <p>Answer: <span id="siteModalQuizAnswer"></span></p>
+                </details>
             </div>
         </div>
     </div>`;

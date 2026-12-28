@@ -1,6 +1,10 @@
+const pendingClose = new WeakMap();
+
 export function animateOpenModal(modal) {
   if (!modal) return;
 
+  clearTimeout(pendingClose.get(modal));
+  pendingClose.delete(modal);
   modal.classList.remove('hidden', 'modal-closing');
   modal.classList.add('modal-opening');
 
@@ -16,10 +20,12 @@ export function animateCloseModal(modal) {
 
   modal.classList.remove('modal-opening');
   modal.classList.add('modal-closing');
-  setTimeout(() => {
+  clearTimeout(pendingClose.get(modal));
+  pendingClose.set(modal, setTimeout(() => {
+    pendingClose.delete(modal);
     modal.classList.add('hidden');
     modal.classList.remove('modal-closing');
-  }, 400);
+  }, 400));
 }
 
 export function animateScreenSwitch(fromScreen, toScreen) {
