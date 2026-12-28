@@ -10,7 +10,8 @@
     "test:browser": "playwright test",
     "check": "npm run lint && npm run typecheck && npm run validate:data && npm run test:coverage && npm run build",
     "typecheck": "tsc -p jsconfig.json",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "start:local": "node scripts/serve-local.js --open"
   },
   "dependencies": {
     "leaflet": "^1.9.4"

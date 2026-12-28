@@ -21,5 +21,10 @@ npm run test:browser
 ```
 Deploy the Vite build to Vercel; no API keys or backend are required. Remove obsolete production environment secrets and disable the retired Apps Script integration separately if no other system uses it.
 
+## Lightweight local hosting (Windows)
+Double-click `Start Local.bat`. It installs build dependencies if missing, builds the latest source, then starts a dependency-free Node.js HTTP server and opens http://127.0.0.1:4174/ once listening. Keep the console open; Ctrl+C stops it.
+
+For a previously built `dist/`, run `"Start Local.bat" --reuse` to skip npm and Vite entirely. From any platform, run `node scripts/serve-local.js` after building. Optional: set `BWM_LOCAL_PORT` before launch (default 4174). Keep the same port to preserve the browser's origin-scoped progress. The server binds only to loopback and serves only build output; it is not a LAN or production server. No Vercel CLI, database or API keys required.
+
 ## Architecture
 See [ARCHITECTURE.md](ARCHITECTURE.md). Heritage records and curated walks live under data/; run npm run validate:data after content edits. Map attribution: OpenStreetMap contributors and CARTO. Heritage materials: Badan Warisan Malaysia context and original project brief.
