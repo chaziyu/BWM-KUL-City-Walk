@@ -1,8 +1,9 @@
+import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  plugins: [tailwindcss()],
+  plugins: [react(), tailwindcss()],
   build: {
     sourcemap: process.env.ENABLE_SOURCEMAPS === 'true',
   },
@@ -15,9 +16,9 @@ export default defineConfig({
       include: [
         'src/services/storage.js',
         'src/services/storage-migration.js',
-        'src/features/passport/progress-service.js',
+        'src/features/progress/progress.ts',
         'src/features/sites/site-domain.js',
-        'src/features/trails/trail-engine.js',
+        'src/features/trails/trail-engine.ts',
       ],
       thresholds: {
         statements: 70,

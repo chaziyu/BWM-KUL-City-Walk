@@ -1,6 +1,6 @@
 # BWM KUL City Walk
 
-A free, public, mobile-first heritage walking PWA for Kuala Lumpur. Independent student-originated prototype prepared for Badan Warisan Malaysia; not an official BWM-operated service. No license is declared: confirm permission before redistributing heritage content, branding or imagery.
+A free, public, mobile-first React and TypeScript heritage walking PWA for Kuala Lumpur. Independent student-originated prototype prepared for Badan Warisan Malaysia; not an official BWM-operated service. No license is declared: confirm permission before redistributing heritage content, branding or imagery.
 
 ## Features
 - Interactive Leaflet map with CARTO Positron, site details and optional location.
