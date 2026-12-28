@@ -10,7 +10,7 @@ import { SiteDetails } from '../features/sites/SiteDetails';
 import { MyWalk } from '../features/progress/MyWalk';
 import { useProgress } from '../features/progress/useProgress';
 import { StoryWalks } from '../features/trails/StoryWalks';
-import { loadSiteData } from '../features/sites/site-data.js';
+import { loadSiteData } from '../features/sites/site-data';
 
 import { navigatePanel, usePanelRoute } from './navigation';
 interface InstallPrompt extends Event { prompt(): Promise<unknown> }

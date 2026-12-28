@@ -1,7 +1,7 @@
 import type { HeritageSite } from '../../types/domain';
 import { Dialog } from '../../components/ui/Dialog';
 import { Icon } from '../../components/ui/Icon';
-import { buildWalkingDirectionsUrl } from '../../utils/google-maps.js';
+import { buildWalkingDirectionsUrl } from '../../utils/google-maps';
 import { readingParagraphs } from './reading';
 import { SiteQuiz } from './SiteQuiz';
 

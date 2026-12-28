@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { migrateData } from '../../src/services/storage-migration.js';
-import { readVisited, writeVisited } from '../../src/services/storage.js';
+import { migrateData } from '../../src/services/storage-migration';
+import { readVisited, writeVisited } from '../../src/services/storage';
 describe('public progress migration', () => {
   beforeEach(() => localStorage.clear());
   it('merges legacy progress once, tolerates corrupt values and never resurrects reset progress', () => {
