@@ -11,9 +11,7 @@ test('public exploration requires no API and progress survives reload', async ({
   await page.locator('#siteModalCheckInBtn').click();
   await expect(page.locator('#siteModalCheckInBtn')).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
-  await page.locator('#btnSearch').click();
-  await page.locator('#siteSearch').fill('Sultan Abdul Samad');
-  await page.locator('#siteSearchResults button').first().click();
+  await expect(page.locator('#siteModal')).toBeVisible();
   await expect(page.locator('#siteModalCheckInBtn')).toHaveAttribute('aria-pressed', 'true');
   expect(apiRequests).toEqual([]);
 });
