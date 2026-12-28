@@ -18,6 +18,8 @@ export function getSiteColors(site) {
 
 export function createMapController({
   L,
+  container = 'map',
+  autoLocate = true,
   loadSites,
   createBasemapLayer,
   getIsCompleted,
@@ -68,7 +70,7 @@ export function createMapController({
     if (map) return map;
     destroyed = false;
 
-    map = L.map('map', {
+    map = L.map(container, {
       zoomControl: false,
       minZoom: 14,
       maxZoom: 20,
@@ -139,6 +141,7 @@ export function createMapController({
         getMainSites: () => getMustVisitSites(allSites),
         isCompleted: getIsCompleted,
         onStatus: onLocationStatus,
+        autoLocate,
       });
 
       onSitesLoaded?.(sites);
@@ -176,7 +179,7 @@ export function createMapController({
 
   return {
     destroyMap,
-    getFilterMode: () => mapFilter.getMode(),
+    startLocation() { geolocation?.start(); },    getFilterMode: () => mapFilter.getMode(),
     getMap: () => map,
     getSites: () => allSites,
     initMap,

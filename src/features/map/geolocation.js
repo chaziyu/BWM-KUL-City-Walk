@@ -1,6 +1,6 @@
 import { debounce } from '../../utils/debounce.js';
 
-export function createGeolocationController({ L, map, getMainSites, isCompleted, onStatus }) {
+export function createGeolocationController({ L, map, getMainSites, isCompleted, onStatus, autoLocate = true }) {
   const userIcon = L.divIcon({
     className: 'user-pin-wrapper',
     iconSize: [20, 20],
@@ -19,13 +19,15 @@ export function createGeolocationController({ L, map, getMainSites, isCompleted,
 
   let currentPulseClass = '';
   let retryCount = 0;
+  let watching = false;
+  let destroyed = false;
 
   function notify(message, severity = 'info') {
     onStatus?.({ message, severity });
   }
 
   function updateProximityPulse(userLatLng) {
-    if (!userMarker._icon) return;
+    if (destroyed || !userMarker._icon) return;
 
     let closestDist = Infinity;
     const activeSites = getMainSites().filter((site) => !isCompleted(site.id));
@@ -60,12 +62,14 @@ export function createGeolocationController({ L, map, getMainSites, isCompleted,
   function onLocationError(event) {
     if (event.code === 1) {
       map.stopLocate();
+      watching = false;
       notify('Location permission is off. You can still browse the trail and use site directions.', 'warning');
       return;
     }
 
     if (event.code === 2) {
       map.stopLocate();
+      watching = false;
       notify('Your current location is unavailable. You can still browse the trail normally.', 'warning');
       return;
     }
@@ -74,6 +78,7 @@ export function createGeolocationController({ L, map, getMainSites, isCompleted,
       retryCount += 1;
       if (retryCount >= 2) {
         map.stopLocate();
+        watching = false;
         notify('GPS timed out. Move to an open area or check location settings, then try again.', 'warning');
         return;
       }
@@ -88,15 +93,19 @@ export function createGeolocationController({ L, map, getMainSites, isCompleted,
 
   map.on('locationfound', onLocationFound);
   map.on('locationerror', onLocationError);
-  map.locate({
-    watch: true,
-    enableHighAccuracy: true,
-    timeout: 10000,
-    maximumAge: 10000,
-  });
+  function start() {
+    if (watching || destroyed) return;
+    watching = true;
+    retryCount = 0;
+    map.locate({ watch: true, enableHighAccuracy: true, timeout: 10000, maximumAge: 10000 });
+  }
+  if (autoLocate) start();
 
   return {
+    start,
     destroy() {
+      destroyed = true;
+      watching = false;
       map.off('locationfound', onLocationFound);
       map.off('locationerror', onLocationError);
       map.stopLocate();

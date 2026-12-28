@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @source "../../index.html";
-@source "../**/*.js";
+@source "../**/*.{js,ts,tsx}";
 @import "leaflet/dist/leaflet.css";
 @import "./components.css";
 @import "./base.css";
@@ -8,3 +8,4 @@
 @import "./map.css";
 
 @import "./public.css";
+@import "./react.css";
