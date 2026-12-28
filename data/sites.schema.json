@@ -11,7 +11,9 @@
       "coordinates",
       "image",
       "info",
-      "ai_context"
+      "ai_context",
+      "visitor",
+      "quiz"
     ],
     "anyOf": [
       {
@@ -112,7 +114,8 @@
       "quiz": {
         "type": "object",
         "required": [
-          "options"
+          "options",
+          "explanation"
         ],
         "anyOf": [
           {
@@ -131,7 +134,8 @@
         "properties": {
           "question": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 160
           },
           "answer": {
             "type": "string",
@@ -139,7 +143,8 @@
           },
           "q": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 160
           },
           "a": {
             "type": "string",
@@ -149,10 +154,17 @@
             "type": "array",
             "items": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 90
             },
-            "minItems": 2,
-            "uniqueItems": true
+            "minItems": 3,
+            "uniqueItems": true,
+            "maxItems": 3
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 220
           }
         }
       },
@@ -187,6 +199,32 @@
           "minLength": 1
         },
         "uniqueItems": true
+      },
+      "visitor": {
+        "type": "object",
+        "required": [
+          "summary",
+          "lookFor",
+          "tip"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "lookFor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "tip": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          }
+        }
       }
     }
   }

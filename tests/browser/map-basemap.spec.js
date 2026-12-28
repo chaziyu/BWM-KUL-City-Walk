@@ -10,17 +10,22 @@ test('loads OpenStreetMap tiles without a session', async ({ page }) => {
   expect(await tile.evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
 });
 
-test('map markers stay centered and shrink at lower zoom', async ({ page }) => {
+test('map markers scale at each zoom and nearby sites group at low zoom', async ({ page }) => {
   await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
   await page.goto('/');
   const pin = page.locator('.heritage-marker-wrapper').first();
   await expect(pin).toBeVisible();
-  await expect(pin).toHaveCSS('width', '22px');
-  await page.getByRole('button', { name: 'Zoom out' }).click();
-  await expect(pin).toHaveCSS('width', '14px');
-  await expect(pin.locator('.heritage-marker')).toHaveCSS('border-radius', '50%');
+  await expect(pin).toHaveCSS('width', '16px');
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(pin).toHaveCSS('width', '19px');
   await page.getByRole('button', { name: 'Zoom in' }).click();
   await expect(pin).toHaveCSS('width', '22px');
+  await page.getByRole('button', { name: 'Zoom out' }).click();
+  await expect(pin).toHaveCSS('width', '19px');
+  await page.getByRole('button', { name: 'Zoom out' }).click();
+  await expect(pin).toHaveCSS('width', '16px');
+  await page.getByRole('button', { name: 'Zoom out' }).click();
+  await expect(page.locator('.heritage-cluster').first()).toBeVisible();
 });
 test('failed tiles do not prevent browsing sites', async ({ page }) => {
   await page.route('https://tile.openstreetmap.org/**', route => route.abort());

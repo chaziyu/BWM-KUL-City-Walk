@@ -4,9 +4,13 @@ A free, public, mobile-first React and TypeScript heritage walking PWA for Kuala
 
 ## Features
 - Interactive Leaflet map with OpenStreetMap standard tiles, site details and optional location.
-- Searchable heritage catalogue and curated 30, 60 and 90-minute Story Walks.
+- Short visitor guides for all 24 sites, with original historical text available on demand.
+- Zoom-aware markers and low-zoom groups for nearby sites.
+- Responsive exploration sidebar on desktop and three-section mobile navigation.
+- Searchable heritage catalogue and curated 30, 60 and 90-minute Story Walks, with numbered map previews of suggested stop sequences (not pedestrian routing).
 - Local, reversible visited-site tracking (not verified attendance).
-- Optional educational questions, external walking directions and installation.
+- One optional three-choice discovery question per site, with immediate explanations and no saved quiz results.
+- External walking directions and optional installation.
 - Cached same-origin content after first use; external map tiles and directions need internet.
 
 No login, accounts, event passkeys, device registration, admin dashboard, or paid AI requests. Existing quiz and check-in progress is migrated into a single local record. The previous grounded Gemini implementation is available in Git history; public AI may return after safe budget and abuse controls are implemented.

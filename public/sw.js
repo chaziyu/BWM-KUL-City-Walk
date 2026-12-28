@@ -1,5 +1,5 @@
 /* global self, caches */
-const CACHE_VERSION = 'bwm-kul-shell-v4';
+const CACHE_VERSION = 'bwm-kul-shell-v8';
 const APP_SHELL = [
   '/',
   '/index.html',

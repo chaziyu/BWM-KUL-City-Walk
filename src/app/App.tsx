@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import type { HeritageSite } from '../types/domain';
+import type { HeritageSite, SiteCategory, TrailPlan } from '../types/domain';
 import { Icon } from '../components/ui/Icon';
 import { getProgress } from '../features/progress/progress';
 import { Dialog } from '../components/ui/Dialog';
+import { InlinePanelContext, useDesktopLayout } from '../components/ui/panel-context';
 import { HeritageMap } from '../features/map/HeritageMap';
 import { SiteSearch } from '../features/sites/SiteSearch';
 import { SiteDetails } from '../features/sites/SiteDetails';
@@ -20,6 +21,10 @@ function readScale() {
 export function App() {
   const [sites, setSites] = useState<HeritageSite[]>([]);
   const panel = usePanelRoute();
+  const desktop = useDesktopLayout();
+  const [collapsed, setCollapsed] = useState(false);
+  const [activeWalk, setActiveWalk] = useState<TrailPlan | null>(null);
+  const [filter, setFilter] = useState<SiteCategory>('must_visit');
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
@@ -42,29 +47,51 @@ export function App() {
     window.addEventListener('beforeinstallprompt', handlePrompt);
     return () => window.removeEventListener('beforeinstallprompt', handlePrompt);
   }, []);
-  const selectSite = (site: HeritageSite) => navigatePanel({ kind: 'site', siteId: site.id });
-  const close = () => navigatePanel(null);
+  const selectSite = (site: HeritageSite) => { setCollapsed(false); navigatePanel({ kind: 'site', siteId: site.id }); };
+  const close = () => { setCollapsed(true); navigatePanel(null); };
+  const openSection = (kind: 'search' | 'trails' | 'progress') => { setCollapsed(false); navigatePanel({ kind }); };
+  const chooseFilter = (category: SiteCategory) => { setActiveWalk(null); setFilter(category); };
+  const showWalk = (plan: TrailPlan) => { setActiveWalk(plan); if (!desktop) navigatePanel(null); };
+  const sidebarOpen = desktop && (!collapsed || (panel !== null && panel.kind !== 'help'));
+  const contentKind = panel?.kind === 'help' || !panel ? (sidebarOpen ? 'search' : null) : panel.kind;
   const retry = () => setAttempt(value => value + 1);
   const selectedSite = panel?.kind === 'site' ? sites.find(site => site.id === panel.siteId) : undefined;
   const { count, total } = getProgress(sites, progress.visited);
-  return <div className="app-frame">
-    <header className="app-header"><div><h1>KL Heritage Walk</h1><p>Explore the city's history</p></div><button type="button" className="header-progress" onClick={() => navigatePanel({ kind: 'progress' })}><strong>{count}/{total}</strong><span> visited</span></button></header>
-    <main aria-label="Heritage exploration"><HeritageMap sites={sites} visited={progress.visited} onSelect={selectSite} onStatus={setNotice} /></main>
-    <nav className="map-action-dock" aria-label="Heritage walk">
-      <button id="btnSearch" className="map-action-button" type="button" onClick={() => navigatePanel({ kind: 'search' })}><Icon name="sites" /><span>Sites</span></button>
-      <button id="btnTrails" className="map-action-button" type="button" onClick={() => navigatePanel({ kind: 'trails' })}><Icon name="walks" /><span>Story Walks</span></button>
-      <button id="btnPassport" className="map-action-button" type="button" onClick={() => navigatePanel({ kind: 'progress' })}><Icon name="progress" /><span>My Walk</span></button>
-      <button id="btnHelp" className="map-action-button" type="button" onClick={() => navigatePanel({ kind: 'help' })}><Icon name="help" /><span>Help</span></button>
-    </nav>
-    {failed && <div className="public-map-error" role="alert"><p>Heritage data is unavailable.</p><button type="button" className="ui-button ui-button--primary" onClick={retry}>Retry</button></div>}
+  return <div className={`app-frame${sidebarOpen ? " sidebar-open" : ""}`}>
+    <header className="app-header">
+      <div className="header-brand"><span className="brand-mark"><Icon name="heritage" /></span><div><h1>KL Heritage Walk</h1><p>Every street has a story</p></div></div>
+      <div id="filterTabs" className="map-filter-tabs" role="group" aria-label="Filter heritage sites">
+        <button id="tabMustVisit" className="map-filter-tab" type="button" aria-pressed={!activeWalk && filter === 'must_visit'} onClick={() => chooseFilter('must_visit')}>Must visit</button>
+        <button id="tabRecommended" className="map-filter-tab" type="button" aria-pressed={!activeWalk && filter === 'recommended'} onClick={() => chooseFilter('recommended')}>Recommended</button>
+      </div>
+      <div className="header-actions"><button type="button" className="header-progress" aria-label={`My Walk, ${count} of ${total} visited`} onClick={() => openSection('progress')}><strong>{count}/{total}</strong><span> visited</span></button><button id="btnHelp" type="button" className="ui-icon-button header-help" aria-label="Help and preferences" onClick={() => navigatePanel({ kind: 'help' })}><Icon name="help" /></button></div>
+    </header>
+    <main className="exploration-workspace" aria-label="Heritage exploration">
+      <aside className="exploration-sidebar" aria-label="Explore heritage">
+        <nav className="map-action-dock" aria-label="Heritage walk">
+          <button id="btnSearch" className="map-action-button" type="button" aria-current={contentKind === 'search' || contentKind === 'site' || !contentKind ? 'page' : undefined} onClick={() => openSection('search')}><Icon name="sites" /><span>Explore</span></button>
+          <button id="btnTrails" className="map-action-button" type="button" aria-current={contentKind === 'trails' ? 'page' : undefined} onClick={() => openSection('trails')}><Icon name="walks" /><span>Walks</span></button>
+          <button id="btnPassport" className="map-action-button" type="button" aria-current={contentKind === 'progress' ? 'page' : undefined} onClick={() => openSection('progress')}><Icon name="progress" /><span>My Walk</span></button>
+          {desktop && <button className="map-action-button sidebar-toggle" type="button" aria-label={sidebarOpen ? 'Collapse exploration sidebar' : 'Expand exploration sidebar'} aria-expanded={sidebarOpen} onClick={() => { if (sidebarOpen) close(); else openSection('search'); }}><Icon name="panel" /></button>}
+        </nav>
+        <div className="exploration-panel">
+          <InlinePanelContext.Provider value={desktop}>
+            {contentKind === 'search' && <SiteSearch sites={sites} filter={filter} visited={progress.visited} onSelect={selectSite} onClose={close} loading={loading} failed={failed} onRetry={retry} />}
+            {contentKind === 'site' && selectedSite && <SiteDetails key={selectedSite.id} site={selectedSite} visited={progress.visited.includes(selectedSite.id)} onToggle={() => progress.toggle(selectedSite.id)} onClose={close} />}
+            {contentKind === 'site' && !selectedSite && <Dialog id="siteUnavailable" titleId="siteUnavailableTitle" title={loading ? "Loading site…" : "Site unavailable"} panelClass="passport-panel" closeId="closeUnavailable" closeLabel="Close" onClose={close}>{!loading && <button type="button" className="ui-button ui-button--secondary" onClick={() => openSection('search')}>Browse sites</button>}</Dialog>}
+            {contentKind === 'trails' && <StoryWalks sites={sites} onSelect={selectSite} onClose={close} onShowWalk={showWalk} />}
+            {contentKind === 'progress' && <MyWalk sites={sites} visited={progress.visited} onSelect={selectSite} onReset={progress.reset} onClose={close} />}
+          </InlinePanelContext.Provider>
+        </div>
+      </aside>
+      <div className="map-region">
+        <HeritageMap filter={filter} sites={sites} visited={progress.visited} activeWalk={activeWalk} selectedSiteId={selectedSite?.id} onClearWalk={() => setActiveWalk(null)} onSelect={selectSite} onStatus={setNotice} />
+        {failed && <div className="public-map-error" role="alert"><p>Heritage data is unavailable.</p><button type="button" className="ui-button ui-button--primary" onClick={retry}>Retry</button></div>}
+      </div>
+    </main>
     {(notice || progress.storageError) && <div className="public-status" role="status">{progress.storageError ? 'Progress could not be saved on this device.' : notice}<button type="button" aria-label="Dismiss notice" onClick={() => setNotice('')}>×</button></div>}
-    {panel?.kind === 'search' && <SiteSearch sites={sites} onSelect={selectSite} onClose={close} loading={loading} failed={failed} onRetry={retry} />}
-    {selectedSite && <SiteDetails key={selectedSite.id} site={selectedSite} visited={progress.visited.includes(selectedSite.id)} onToggle={() => progress.toggle(selectedSite.id)} onClose={close} />}
-    {panel?.kind === 'site' && !selectedSite && <Dialog id="siteUnavailable" titleId="siteUnavailableTitle" title={loading ? "Loading site…" : "Site unavailable"} panelClass="passport-panel" closeId="closeUnavailable" closeLabel="Close" onClose={close}>{!loading && <button type="button" className="ui-button ui-button--secondary" onClick={() => navigatePanel({ kind: 'search' })}>Browse sites</button>}</Dialog>}
-    {panel?.kind === 'trails' && <StoryWalks sites={sites} onSelect={selectSite} onClose={close} />}
-    {panel?.kind === 'progress' && <MyWalk sites={sites} visited={progress.visited} onSelect={selectSite} onReset={progress.reset} onClose={close} />}
     {panel?.kind === 'help' && <Dialog id="helpModal" titleId="helpTitle" title="About this walk" panelClass="passport-panel" closeId="closeHelpModal" closeLabel="Close help" onClose={close}>
-      <p className="ui-copy">Choose a site on the map or in Sites, follow a curated Story Walk, and mark places you visit. Progress stays on this device.</p>
+      <p className="ui-copy">Choose a site on the map or in Explore, follow a curated Story Walk, and mark places you visit. Progress stays on this device.</p>
       <p className="ui-copy">Location is optional. Map tiles and external directions need internet access; previously cached content may be available offline.</p>
       <section className="reading-section"><h3>Reading size</h3><div className="reading-size"><button id="btnUIScaleDown" className="ui-icon-button" type="button" aria-label="Decrease text size" disabled={scale <= 90} onClick={() => setScale(Math.max(90, scale - 10))}><Icon name="minus" /></button><span>{scale}%</span><button id="btnUIScaleUp" className="ui-icon-button" type="button" aria-label="Increase text size" disabled={scale >= 120} onClick={() => setScale(Math.min(120, scale + 10))}><Icon name="plus" /></button></div></section>
       {install && <button id="installAppBtn" className="ui-button ui-button--secondary" type="button" onClick={() => { void install.prompt().catch(() => setNotice('Use the browser menu to install the app.')); setInstall(null); }}>Install app</button>}

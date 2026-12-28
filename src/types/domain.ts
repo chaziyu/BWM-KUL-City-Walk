@@ -1,5 +1,13 @@
 export type SiteCategory = 'must_visit' | 'recommended';
 export type Coordinates = [number, number];
+export interface SiteQuiz {
+  q?: string;
+  a?: string;
+  question?: string;
+  answer?: string;
+  options: string[];
+  explanation: string;
+}
 export interface HeritageSite {
   id: string;
   name: string;
@@ -7,6 +15,10 @@ export interface HeritageSite {
   coordinates: { marker: Coordinates; polygon?: Coordinates[] };
   image: string;
   info: string;
+  built?: string;
+  architects?: string;
+  estimatedVisitMinutes?: number;
+  visitor: { summary: string; lookFor: string; tip: string };
   info_more?: string;
   flyer_image?: string;
   flyer_text?: string;
@@ -14,7 +26,7 @@ export interface HeritageSite {
   aliases?: string[];
   search_terms?: string[];
   accessibilityNotes?: string;
-  quiz?: { q?: string; a?: string; question?: string; answer?: string; options: string[] };
+  quiz?: SiteQuiz;
   faq?: { opening_hours?: string; ticket_fee?: string; tips?: string };
 }
 export interface TrailStop {

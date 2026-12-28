@@ -1,5 +1,7 @@
-type Name = 'sites' | 'walks' | 'progress' | 'help' | 'close' | 'locate' | 'recenter' | 'plus' | 'minus' | 'chevron' | 'check' | 'directions';
+type Name = 'sites' | 'walks' | 'progress' | 'help' | 'close' | 'locate' | 'recenter' | 'plus' | 'minus' | 'chevron' | 'check' | 'directions' | 'heritage' | 'panel';
 const paths: Record<Name, string> = {
+  heritage: 'M3 9 12 3l9 6H3ZM5 10v9M9 10v9M15 10v9M19 10v9M3 20h18M2 22h20',
+  panel: 'M3 5h18v14H3ZM9 5v14',
   sites: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM16 16l4 4',
   walks: 'M5 5h1a3 3 0 0 1 0 6H5a3 3 0 0 0 0 6h12M14 14l3 3-3 3M5 3v4M3 5h4',
   progress: 'M8 4h12v16H4V4h4ZM8 4V2h8v2M8 12l2 2 5-5',

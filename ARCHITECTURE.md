@@ -12,3 +12,5 @@ Stage 2A migrates the user-facing application to React and strict TypeScript wit
 - Hash-based navigation supports direct site links and history without static host rewrites. Native dialogs and a small route parser avoid additional UI/router packages. Remaining follow-up: replace the custom service worker with generated precache and add real localization after translations are reviewed. CI must pass before merge.
 
 The map uses OpenStreetMap standard raster tiles under its tile usage policy. The header, map viewport and navigation are separate grid rows; modal panels share one bounded scroll region, typography and restrained radii.
+
+The contemporary heritage layout uses a collapsible desktop sidebar and three-item mobile navigation. Shared panels render inline on desktop and as native modal dialogs on mobile. App owns the active Story Walk preview; the map draws numbered stops and a dashed sequence, not a routed walking path. No additional dependencies.
