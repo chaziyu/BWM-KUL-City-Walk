@@ -43,3 +43,24 @@ test('map, navigation and dialog do not overlap at mobile or desktop widths', as
     await expect(dialog).toBeHidden();
   }
 });
+
+test('heritage filters sit inside header and remain usable at compact widths', async ({ page }) => {
+  await page.goto('/');
+  for (const size of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 812, height: 375 }, { width: 1280, height: 800 }]) {
+    await page.setViewportSize(size);
+    const header = page.locator('.app-header');
+    const filters = header.locator('#filterTabs');
+    await expect(filters).toBeVisible();
+    const h = await header.boundingBox();
+    const f = await filters.boundingBox();
+    const m = await page.locator('#map').boundingBox();
+    expect(f.x).toBeGreaterThanOrEqual(h.x);
+    expect(f.x + f.width).toBeLessThanOrEqual(h.x + h.width + 1);
+    expect(f.y + f.height).toBeLessThanOrEqual(m.y + 1);
+    await filters.getByRole('button', { name: 'Recommended' }).click();
+    await expect(filters.getByRole('button', { name: 'Recommended' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.bonus-marker-pin')).toHaveCount(13);
+    await filters.getByRole('button', { name: 'Must visit' }).click();
+    await expect(page.locator('.main-marker-pin')).toHaveCount(11);
+  }
+});

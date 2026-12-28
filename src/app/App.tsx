@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { HeritageSite } from '../types/domain';
+import type { HeritageSite, SiteCategory } from '../types/domain';
 import { Icon } from '../components/ui/Icon';
 import { getProgress } from '../features/progress/progress';
 import { Dialog } from '../components/ui/Dialog';
@@ -20,6 +20,7 @@ function readScale() {
 export function App() {
   const [sites, setSites] = useState<HeritageSite[]>([]);
   const panel = usePanelRoute();
+  const [filter, setFilter] = useState<SiteCategory>('must_visit');
   const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [attempt, setAttempt] = useState(0);
@@ -48,8 +49,15 @@ export function App() {
   const selectedSite = panel?.kind === 'site' ? sites.find(site => site.id === panel.siteId) : undefined;
   const { count, total } = getProgress(sites, progress.visited);
   return <div className="app-frame">
-    <header className="app-header"><div><h1>KL Heritage Walk</h1><p>Explore the city's history</p></div><button type="button" className="header-progress" onClick={() => navigatePanel({ kind: 'progress' })}><strong>{count}/{total}</strong><span> visited</span></button></header>
-    <main aria-label="Heritage exploration"><HeritageMap sites={sites} visited={progress.visited} onSelect={selectSite} onStatus={setNotice} /></main>
+    <header className="app-header">
+      <div className="header-brand"><h1>KL Heritage Walk</h1><p>Explore the city's history</p></div>
+      <div id="filterTabs" className="map-filter-tabs" role="group" aria-label="Filter heritage sites">
+        <button id="tabMustVisit" className="map-filter-tab" type="button" aria-pressed={filter === 'must_visit'} onClick={() => setFilter('must_visit')}>Must visit</button>
+        <button id="tabRecommended" className="map-filter-tab" type="button" aria-pressed={filter === 'recommended'} onClick={() => setFilter('recommended')}>Recommended</button>
+      </div>
+      <button type="button" className="header-progress" onClick={() => navigatePanel({ kind: 'progress' })}><strong>{count}/{total}</strong><span> visited</span></button>
+    </header>
+    <main aria-label="Heritage exploration"><HeritageMap filter={filter} sites={sites} visited={progress.visited} onSelect={selectSite} onStatus={setNotice} /></main>
     <nav className="map-action-dock" aria-label="Heritage walk">
       <button id="btnSearch" className="map-action-button" type="button" onClick={() => navigatePanel({ kind: 'search' })}><Icon name="sites" /><span>Sites</span></button>
       <button id="btnTrails" className="map-action-button" type="button" onClick={() => navigatePanel({ kind: 'trails' })}><Icon name="walks" /><span>Story Walks</span></button>
