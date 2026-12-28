@@ -21,3 +21,25 @@ test('story walks load without signing in', async ({ page }) => {
   await page.getByRole('button', { name: '30 min' }).click();
   await expect(page.locator('#trailStops li').first()).toBeVisible();
 });
+
+test('map, navigation and dialog do not overlap at mobile or desktop widths', async ({ page }) => {
+  await page.goto('/');
+  for (const size of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 1280, height: 800 }, { width: 812, height: 375 }]) {
+    await page.setViewportSize(size);
+    const map = await page.locator('#map').boundingBox();
+    const dock = await page.locator('.map-action-dock').boundingBox();
+    expect(map.y + map.height).toBeLessThanOrEqual(dock.y + 1);
+    expect(dock.y + dock.height).toBeLessThanOrEqual(size.height + 1);
+    await page.locator('#btnSearch').click();
+    await expect(page.locator('#siteSearchResults button').first()).toBeVisible();
+    await page.locator('#siteSearchResults button').first().click();
+    const dialog = page.locator('#siteModal');
+    await expect(dialog).toBeVisible();
+    const bounds = await dialog.boundingBox();
+    expect(bounds.height).toBeLessThan(size.height);
+    expect(bounds.width).toBeLessThanOrEqual(size.width);
+    expect(bounds.y).toBeGreaterThanOrEqual(0);
+    await page.locator('#closeSiteModal').click();
+    await expect(dialog).toBeHidden();
+  }
+});

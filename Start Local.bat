@@ -22,7 +22,8 @@ if errorlevel 1 (
   goto :failed
 )
 
-if not exist "node_modules\.bin\vite.cmd" (
+call npm ls --depth=0 >nul 2>nul
+if errorlevel 1 (
   echo Installing build dependencies...
   call npm ci --no-audit --no-fund
   if errorlevel 1 goto :failed

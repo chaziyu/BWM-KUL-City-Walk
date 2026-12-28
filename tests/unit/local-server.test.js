@@ -24,7 +24,7 @@ describe('lightweight local static server', () => {
     const response = await fetch(url);
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toContain('text/html');
-    expect(response.headers.get('content-security-policy')).toContain('basemaps.cartocdn.com');
+    expect(response.headers.get('content-security-policy')).toContain('tile.openstreetmap.org');
     expect(await response.text()).toContain('Heritage walk');
     const json = await fetch(url + '/site.json');
     expect(await json.json()).toEqual({ id: 1 });

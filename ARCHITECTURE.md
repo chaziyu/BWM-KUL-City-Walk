@@ -1,11 +1,14 @@
 # Public heritage walk architecture
 
-Stage 1 removes the event-access system before the React/TypeScript migration.
+Stage 2A migrates the user-facing application to React and strict TypeScript with declarative React Leaflet rendering.
 
-- Browser-only Vite application: map, site catalogue, Story Walks, local progress, responsive UI.
-- One local visited-ID array. Historical demo/visitor/admin progress is imported once without deleting rollback data. No authenticated or verified attendance.
-- Leaflet and CARTO raster tiles; external Google Maps walking directions. GPS remains optional.
-- Installation is opt-in via Help; offline app/content caching remains best-effort and does not include external tiles.
-- No deployed API, Google Apps Script, Gemini calls, Redis, role quotas, or account/session infrastructure.
-- Heritage content, optional questions and AI aliases remain in canonical JSON. The prior Gemini pipeline is recoverable from history; reintroduce only behind explicit server-side abuse and budget controls.
-- React, full TypeScript, shared responsive UI, localization and generated service-worker precache are Stage 2, not part of this change.
+- React owns navigation, catalogue/search, dialogs, walk progress, Story Walks and preferences. No global app controller or DOM template binding remains.
+- Native accessible HTML dialogs provide modal focus and keyboard handling without a UI framework dependency.
+- React Leaflet owns map, markers, polygons, popups and tiles. GPS is an opt-in React hook with cleanup; no global window.L or map controller remains. React Leaflet 5 uses the Hippocratic-2.1 license; review its terms before redistribution.
+- Canonical heritage JSON and AJV validation remain unchanged. Typed domain contracts and a TypeScript trail engine are shared by UI features.
+- Local persistence uses the same visited-ID key and rollback-compatible migration.
+- Vite, Tailwind, static Vercel and dependency-free Node local hosting remain.
+- No server API, authentication or paid AI.
+- Hash-based navigation supports direct site links and history without static host rewrites. Native dialogs and a small route parser avoid additional UI/router packages. Remaining follow-up: replace the custom service worker with generated precache and add real localization after translations are reviewed. CI must pass before merge.
+
+The map uses OpenStreetMap standard raster tiles under its tile usage policy. The header, map viewport and navigation are separate grid rows; modal panels share one bounded scroll region, typography and restrained radii.
