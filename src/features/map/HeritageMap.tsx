@@ -6,7 +6,7 @@ import { BASEMAP_URL, BASEMAP_ATTRIBUTION } from './basemap';
 import { MapLayers } from './MapLayers';
 import { useLocation } from './useLocation';
 import { MapErrorBoundary } from './MapErrorBoundary';
-import type { HeritageSite, SiteCategory } from '../../types/domain';
+import type { HeritageSite, SiteCategory, TrailPlan } from '../../types/domain';
 import { Icon } from '../../components/ui/Icon';
 
 function MapResize() {
@@ -19,7 +19,14 @@ function MapResize() {
   return null;
 }
 
-export function HeritageMap({ sites, visited, filter, onSelect, onStatus }: { filter: SiteCategory; sites: HeritageSite[]; visited: string[]; onSelect: (site: HeritageSite) => void; onStatus: (message: string) => void }) {
+function FitWalk({ walk }: { walk: TrailPlan | null }) {
+  const map = useMap();
+  useEffect(() => {
+    if (walk?.stops.length) map.fitBounds(walk.stops.map(stop => stop.site.coordinates.marker), { padding: [55,55], maxZoom: 17, animate: false });
+  }, [walk, map]);
+  return null;
+}
+export function HeritageMap({ sites, visited, filter, activeWalk, selectedSiteId, onClearWalk, onSelect, onStatus }: { filter: SiteCategory; activeWalk: TrailPlan | null; selectedSiteId?: string; onClearWalk: () => void; sites: HeritageSite[]; visited: string[]; onSelect: (site: HeritageSite) => void; onStatus: (message: string) => void }) {
   const mapRef = useRef<LeafletMap>(null);
   const [attempt, setAttempt] = useState(0);
   const [tileFailed, setTileFailed] = useState(false);
@@ -29,14 +36,15 @@ export function HeritageMap({ sites, visited, filter, onSelect, onStatus }: { fi
   return <section className="map-view" aria-label="Heritage map">
     <MapErrorBoundary key={attempt} onRetry={retry}>
       <MapContainer ref={mapRef} id="map" center={DEFAULT_CENTER} zoom={ZOOM} zoomControl={false} minZoom={14} maxZoom={20} maxBounds={[[3.13,101.67],[3.17,101.72]]} maxBoundsViscosity={1}>
-        <TileLayer url={BASEMAP_URL} attribution={BASEMAP_ATTRIBUTION} maxNativeZoom={19} maxZoom={20} eventHandlers={{
+        <TileLayer className="heritage-basemap" url={BASEMAP_URL} attribution={BASEMAP_ATTRIBUTION} maxNativeZoom={19} maxZoom={20} eventHandlers={{
           loading: () => { tileCounts.current = { ok: 0, error: 0 }; },
           tileload: () => { tileCounts.current.ok++; setTileFailed(false); },
           tileerror: () => { tileCounts.current.error++; },
           load: () => setTileFailed(tileCounts.current.error > 0 && tileCounts.current.ok === 0),
         }} />
         <MapResize />
-        <MapLayers sites={sites} filter={filter} visited={visited} onSelect={onSelect} position={location.position} />
+        <FitWalk walk={activeWalk} />
+        <MapLayers activeWalk={activeWalk} selectedSiteId={selectedSiteId} sites={sites} filter={filter} visited={visited} onSelect={onSelect} position={location.position} />
       </MapContainer>
     </MapErrorBoundary>
     <div id="mapUtilityRail" className="map-utility-rail" role="group" aria-label="Map controls">
@@ -45,6 +53,7 @@ export function HeritageMap({ sites, visited, filter, onSelect, onStatus }: { fi
       <button id="btnRecenter" className="ui-icon-button map-utility-button" type="button" aria-label="Recenter map" onClick={() => mapRef.current?.setView(DEFAULT_CENTER, ZOOM)}><Icon name="recenter" /></button>
       <button id="btnLocate" className="ui-icon-button map-utility-button" type="button" aria-label={location.enabled ? 'Stop location tracking' : 'Show my location'} aria-pressed={location.enabled} onClick={location.toggle}><Icon name="locate" /></button>
     </div>
+    {activeWalk ? <div className="walk-map-summary"><div><strong>{activeWalk.title}</strong><p>{activeWalk.stops.length} stops · ~{activeWalk.estimatedMinutes} min</p><small>Suggested stop sequence, not a walking path.</small>{activeWalk.stops.find(stop => !visited.includes(stop.site.id)) && <p>Next: {activeWalk.stops.find(stop => !visited.includes(stop.site.id))?.site.name}</p>}</div><button type="button" className="ui-icon-button" aria-label="Clear walk from map" onClick={onClearWalk}><Icon name="close" /></button></div> : <div className="map-legend" aria-label="Map legend"><span><i className="legend-dot must-dot" />Must visit</span><span><i className="legend-dot recommended-dot" />Recommended</span><span><i className="legend-dot visited-dot">✓</i>Visited</span></div>}
     {tileFailed && <div className="public-map-error" role="status"><p>Map tiles are unavailable. You can still explore sites.</p><button type="button" className="ui-button ui-button--secondary" onClick={retry}>Retry map</button></div>}
   </section>;
 }

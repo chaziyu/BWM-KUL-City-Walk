@@ -6,7 +6,8 @@ A free, public, mobile-first React and TypeScript heritage walking PWA for Kuala
 - Interactive Leaflet map with OpenStreetMap standard tiles, site details and optional location.
 - Short visitor guides for all 24 sites, with original historical text available on demand.
 - Zoom-aware markers and low-zoom groups for nearby sites.
-- Searchable heritage catalogue and curated 30, 60 and 90-minute Story Walks.
+- Responsive exploration sidebar on desktop and three-section mobile navigation.
+- Searchable heritage catalogue and curated 30, 60 and 90-minute Story Walks, with numbered map previews of suggested stop sequences (not pedestrian routing).
 - Local, reversible visited-site tracking (not verified attendance).
 - One optional three-choice discovery question per site, with immediate explanations and no saved quiz results.
 - External walking directions and optional installation.
