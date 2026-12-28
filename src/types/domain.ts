@@ -7,6 +7,10 @@ export interface HeritageSite {
   coordinates: { marker: Coordinates; polygon?: Coordinates[] };
   image: string;
   info: string;
+  built?: string;
+  architects?: string;
+  estimatedVisitMinutes?: number;
+  visitor: { summary: string; lookFor: string; tip: string };
   info_more?: string;
   flyer_image?: string;
   flyer_text?: string;

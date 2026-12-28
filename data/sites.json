@@ -293,7 +293,12 @@
     "aliases": [
       "苏丹阿都沙末大厦",
       "苏丹阿都沙末大楼"
-    ]
+    ],
+    "visitor": {
+      "summary": "The former British government offices are one of KL’s best-known landmarks. Its clock tower first chimed in 1897.",
+      "lookFor": "The 41-metre clock tower and granite bollards once used to tether horses.",
+      "tip": "Photograph the building from Dataran Merdeka, especially after dark."
+    }
   },
   {
     "id": "2",
@@ -397,7 +402,12 @@
       "Pejabat Pos Lama",
       "旧邮政局",
       "吉隆坡旧邮政局"
-    ]
+    ],
+    "visitor": {
+      "summary": "KL’s former General Post Office served the city until 1984. Its design complements the neighbouring Sultan Abdul Samad Building.",
+      "lookFor": "Horseshoe arches, wide verandahs and stair towers at both ends.",
+      "tip": "View the facade from the Padang."
+    }
   },
   {
     "id": "3",
@@ -470,7 +480,12 @@
     "aliases": [
       "陆佑大厦",
       "海峡贸易大厦"
-    ]
+    ],
+    "visitor": {
+      "summary": "These buildings reflect KL’s early commercial growth, from Neo-Renaissance shophouses to the Art Deco Loke Yew Building.",
+      "lookFor": "The curved Art Deco facade and decorative Flemish pediments.",
+      "tip": "View the corner from Lebuh Pasar Besar; offices are private."
+    }
   },
   {
     "id": "4",
@@ -534,7 +549,12 @@
     "aliases": [
       "占美清真寺",
       "嘉美清真寺"
-    ]
+    ],
+    "visitor": {
+      "summary": "One of KL’s oldest mosques stands where the Klang and Gombak rivers meet, on the site of an old Malay cemetery.",
+      "lookFor": "Red-and-white brick bands and the meeting of the two rivers.",
+      "tip": "Remove your shoes and dress modestly; robes and headscarves are available according to the guide."
+    }
   },
   {
     "id": "5",
@@ -598,7 +618,12 @@
     "aliases": [
       "旧市场广场",
       "老市场广场"
-    ]
+    ],
+    "visitor": {
+      "summary": "This square grew around Kapitan Yap Ah Loy’s original market. The 1937 clock tower commemorates King George VI’s coronation.",
+      "lookFor": "The Art Deco clock tower and ornate 1907 shophouses.",
+      "tip": "Explore the pedestrian square on foot."
+    }
   },
   {
     "id": "6",
@@ -678,7 +703,12 @@
       "Sin Sze Si Ya Temple",
       "仙四师爷庙",
       "仙师爷庙"
-    ]
+    ],
+    "visitor": {
+      "summary": "KL’s oldest traditional Chinese temple was funded by Kapitan Yap Ah Loy. Its unusual alignment follows feng shui principles.",
+      "lookFor": "The temple’s angled entrance and traditional worship halls.",
+      "tip": "Ask staff about fortune-stick readings if appropriate."
+    }
   },
   {
     "id": "7",
@@ -757,7 +787,12 @@
     "estimatedVisitMinutes": 8,
     "aliases": [
       "Federal Stores Triangle"
-    ]
+    ],
+    "visitor": {
+      "summary": "The former Federal Stores occupies an entire triangular block. It once housed the founders of Cycle & Carriage.",
+      "lookFor": "The unusual triangular shape and absence of a covered five-foot walkway.",
+      "tip": "Photograph the building from the opposite corner."
+    }
   },
   {
     "id": "8",
@@ -827,7 +862,12 @@
     "estimatedVisitMinutes": 8,
     "aliases": [
       "东方大厦"
-    ]
+    ],
+    "visitor": {
+      "summary": "Completed in 1932, this Art Deco building was then KL’s tallest. It once housed Radio Malaya.",
+      "lookFor": "The curved facade fitted to a triangular plot.",
+      "tip": "View the curved exterior from the street."
+    }
   },
   {
     "id": "9",
@@ -912,7 +952,12 @@
     "estimatedVisitMinutes": 8,
     "aliases": [
       "印度清真寺"
-    ]
+    ],
+    "visitor": {
+      "summary": "The mosque began as a timber structure in 1893. The present Southern Indian-style building opened in 1966.",
+      "lookFor": "The Southern Indian architecture and surrounding textile and spice shops.",
+      "tip": "Respect prayer times and explore the nearby covered arcade."
+    }
   },
   {
     "id": "10",
@@ -975,7 +1020,12 @@
     "estimatedVisitMinutes": 8,
     "aliases": [
       "P H Hendry Royal Jewellers"
-    ]
+    ],
+    "visitor": {
+      "summary": "This long-established jewellery business became royal jewellers to three Sultans in the 1920s.",
+      "lookFor": "Royal crests on the business signage or business cards.",
+      "tip": "Check shop opening times before visiting."
+    }
   },
   {
     "id": "11",
@@ -1063,7 +1113,12 @@
       "Dewan Bandaraya Lama",
       "旧市政厅",
       "市政剧场"
-    ]
+    ],
+    "visitor": {
+      "summary": "KL’s former town hall housed municipal offices and a theatre. It was restored after a major fire in the 1980s.",
+      "lookFor": "The Moghul-style exterior and historic theatre building.",
+      "tip": "Check the current performance schedule before planning an interior visit."
+    }
   },
   {
     "id": "A",
@@ -1135,7 +1190,12 @@
     "estimatedVisitMinutes": 6,
     "aliases": [
       "独立广场"
-    ]
+    ],
+    "visitor": {
+      "summary": "Formerly the Padang, this open field is closely associated with Malaysia’s independence in 1957.",
+      "lookFor": "The tall flagpole, Victorian fountain and surrounding historic buildings.",
+      "tip": "Visit around sunset; bring water in the daytime."
+    }
   },
   {
     "id": "B",
@@ -1305,7 +1365,12 @@
     "aliases": [
       "Muzium Tekstil Negara",
       "国家纺织博物馆"
-    ]
+    ],
+    "visitor": {
+      "summary": "Originally the railway offices, this heritage building now houses a collection of Malaysian textiles.",
+      "lookFor": "Alternating red brick and white plaster on the facade.",
+      "tip": "An indoor stop to cool down during the walk; check admission before visiting."
+    }
   },
   {
     "id": "C",
@@ -1365,7 +1430,12 @@
     "estimatedVisitMinutes": 6,
     "aliases": [
       "华侨银行大厦"
-    ]
+    ],
+    "visitor": {
+      "summary": "This 1936 Art Deco bank building was unusually modern for its time, with a basement bicycle garage.",
+      "lookFor": "The Chinese junk ship mosaic and former bicycle garage entrance.",
+      "tip": "Look up at the facade from the street."
+    }
   },
   {
     "id": "D",
@@ -1426,7 +1496,12 @@
     "aliases": [
       "中央市场",
       "中央艺术坊"
-    ]
+    ],
+    "visitor": {
+      "summary": "Originally KL’s wholesale wet market, this 1936 building was saved from demolition in 1986 and became an arts and crafts market.",
+      "lookFor": "The historic Art Deco market building and traditional craft stalls.",
+      "tip": "Explore batik activities and the upstairs food court."
+    }
   },
   {
     "id": "E",
@@ -1483,7 +1558,12 @@
     "aliases": [
       "Yap Ah Loy Street",
       "叶亚来路"
-    ]
+    ],
+    "visitor": {
+      "summary": "This short street once led to Kapitan Yap Ah Loy’s home and connects to one of early KL’s paved streets.",
+      "lookFor": "The connection to Jalan Hang Lekiu, formerly Klyne Street.",
+      "tip": "Use this street to link Central Market and the banking district."
+    }
   },
   {
     "id": "F",
@@ -1532,7 +1612,12 @@
     "aliases": [
       "Ampang Street",
       "安邦街"
-    ]
+    ],
+    "visitor": {
+      "summary": "Lebuh Ampang was historically home to the Chettiars, South Indian moneylenders.",
+      "lookFor": "The ceramic peacock tiles at No. 85.",
+      "tip": "Explore the South Indian food shops along the street."
+    }
   },
   {
     "id": "G",
@@ -1593,7 +1678,12 @@
     "aliases": [
       "Malacca Street",
       "马六甲街"
-    ]
+    ],
+    "visitor": {
+      "summary": "This street mixes old and modern architecture, including a banking hall inspired by a traditional Malay house.",
+      "lookFor": "The traditional Malay-house design of the Bank Muamalat building.",
+      "tip": "Compare the modern banking hall with its traditional architectural inspiration."
+    }
   },
   {
     "id": "H",
@@ -1644,7 +1734,12 @@
       "Malayan Mansion",
       "雪兰莪大厦",
       "马来亚大厦"
-    ]
+    ],
+    "visitor": {
+      "summary": "Completed in 1964, these two eight-storey residential blocks housed 160 families and reflect KL’s post-independence housing development.",
+      "lookFor": "The pair of residential blocks and ground-floor shops.",
+      "tip": "Observe the buildings from public areas and respect residents’ privacy."
+    }
   },
   {
     "id": "I",
@@ -1697,7 +1792,12 @@
       "ticket_fee": "Free",
       "tips": "The best place to shop for 'Baju Melayu' and 'Songkok' (traditional headgear) for festivities."
     },
-    "estimatedVisitMinutes": 6
+    "estimatedVisitMinutes": 6,
+    "visitor": {
+      "summary": "Built in the 1970s by Malay entrepreneurs, Wisma Yakin became a centre for traditional Malay clothing.",
+      "lookFor": "Shops selling Baju Melayu and songkok.",
+      "tip": "Browse traditional attire if the shops are open."
+    }
   },
   {
     "id": "J",
@@ -1746,7 +1846,12 @@
     "aliases": [
       "Malay Street",
       "马来街"
-    ]
+    ],
+    "visitor": {
+      "summary": "Jalan Melayu was once home to spice factories and bakeries, and has a long history of textile trading.",
+      "lookFor": "The historic sarong shops around No. 3–5.",
+      "tip": "Look for traditional kain pelekat textiles."
+    }
   },
   {
     "id": "K",
@@ -1800,7 +1905,12 @@
     "aliases": [
       "峇都路",
       "东姑阿都拉曼路"
-    ]
+    ],
+    "visitor": {
+      "summary": "Once a track to the Batu Caves tin mines, Jalan TAR became a major shopping street with ornate historic shophouses.",
+      "lookFor": "Tall pilasters and decorative plaster garlands on the shophouses.",
+      "tip": "The guide recommends the Saturday evening night market; check current arrangements."
+    }
   },
   {
     "id": "L",
@@ -1925,7 +2035,12 @@
     "aliases": [
       "Pejabat Ukur Lama",
       "旧测量局"
-    ]
+    ],
+    "visitor": {
+      "summary": "The former Survey Department helped map Malaya. Its long arcade is a distinctive feature of A.B. Hubback’s design.",
+      "lookFor": "The 400-foot arcade and twin domed roof pavilions.",
+      "tip": "Look up from Jalan Tun Perak to spot the domes."
+    }
   },
   {
     "id": "M",
@@ -1985,6 +2100,11 @@
     "aliases": [
       "Mahkamah Tinggi Lama",
       "旧高等法院"
-    ]
+    ],
+    "visitor": {
+      "summary": "The former High Court replaced the courts on Court Hill. Designed by A.B. Hubback, it features a grand courtyard.",
+      "lookFor": "The river-facing entrance and historic court architecture.",
+      "tip": "Walk towards the river side to view the entrance from public areas."
+    }
   }
 ]

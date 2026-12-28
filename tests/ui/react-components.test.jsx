@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SiteSearch } from '../../src/features/sites/SiteSearch';
 import { SiteDetails } from '../../src/features/sites/SiteDetails';
-const site = { id: '1', category: 'must_visit', name: 'Heritage site', aliases: ['Historic building'], info: 'History', image: '', coordinates: { marker: [3.1,101.7] }, quiz: { q: 'Question', a: 'Answer', options: ['Answer'] } };
+const site = { id: '1', category: 'must_visit', name: 'Heritage site', aliases: ['Historic building'], info: 'Original historical account.', visitor: { summary: 'A short visitor summary.', lookFor: 'An arch.', tip: 'Look up.' }, image: '', coordinates: { marker: [3.1,101.7] }, quiz: { q: 'Question', a: 'Answer', options: ['Answer'] } };
 let root;
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -25,6 +25,10 @@ describe('React heritage UI', () => {
     const toggle = vi.fn();
     act(() => root.render(<SiteDetails site={site} visited={false} onToggle={toggle} onClose={() => {}} />));
     expect(document.querySelector('#siteModalTitle').textContent).toBe(site.name);
+    expect(document.querySelector('#siteModalInfo').textContent).toBe(site.visitor.summary);
+    const history = document.querySelector('.full-history');
+    expect(history.open).toBe(false);
+    expect(history.textContent).toContain(site.info);
     act(() => document.querySelector('#siteModalCheckInBtn').click());
     expect(toggle).toHaveBeenCalledOnce();
     expect(document.querySelector('#siteModalDirections').href).toContain('travelmode=walking');
