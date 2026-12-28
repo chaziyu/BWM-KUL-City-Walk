@@ -3,7 +3,7 @@
 A free, public, mobile-first React and TypeScript heritage walking PWA for Kuala Lumpur. Independent student-originated prototype prepared for Badan Warisan Malaysia; not an official BWM-operated service. No license is declared: confirm permission before redistributing heritage content, branding or imagery.
 
 ## Features
-- Interactive Leaflet map with CARTO Positron, site details and optional location.
+- Interactive Leaflet map with OpenStreetMap standard tiles, site details and optional location.
 - Searchable heritage catalogue and curated 30, 60 and 90-minute Story Walks.
 - Local, reversible visited-site tracking (not verified attendance).
 - Optional educational questions, external walking directions and installation.
@@ -26,5 +26,7 @@ Double-click `Start Local.bat`. It installs build dependencies if missing, build
 
 For a previously built `dist/`, run `"Start Local.bat" --reuse` to skip npm and Vite entirely. From any platform, run `node scripts/serve-local.js` after building. Optional: set `BWM_LOCAL_PORT` before launch (default 4174). Keep the same port to preserve the browser's origin-scoped progress. The server binds only to loopback and serves only build output; it is not a LAN or production server. No Vercel CLI, database or API keys required.
 
+The default basemap requires no API key for low-traffic interactive use, subject to the [OSM tile policy](https://operations.osmfoundation.org/policies/tiles/). Do not bulk download or precache tiles; use an alternative provider if traffic grows.
+
 ## Architecture
-See [ARCHITECTURE.md](ARCHITECTURE.md). Heritage records and curated walks live under data/; run npm run validate:data after content edits. Map attribution: OpenStreetMap contributors and CARTO. Heritage materials: Badan Warisan Malaysia context and original project brief.
+See [ARCHITECTURE.md](ARCHITECTURE.md). Heritage records and curated walks live under data/; run npm run validate:data after content edits. Map attribution: OpenStreetMap contributors. Heritage materials: Badan Warisan Malaysia context and original project brief.

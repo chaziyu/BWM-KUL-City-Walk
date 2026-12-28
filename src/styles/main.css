@@ -1,11 +1,5 @@
 @import "tailwindcss";
-@source "../../index.html";
-@source "../**/*.{js,ts,tsx}";
 @import "leaflet/dist/leaflet.css";
-@import "./components.css";
 @import "./base.css";
-@import "./modals.css";
 @import "./map.css";
-
-@import "./public.css";
-@import "./react.css";
+@import "./dialogs.css";
