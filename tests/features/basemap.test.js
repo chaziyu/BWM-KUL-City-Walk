@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { CARTO_POSITRON_ATTRIBUTION, CARTO_POSITRON_URL } from '../../src/features/map/basemap';
-describe('CARTO Positron basemap', () => {
-  it('uses the raster endpoint and includes both attributions', () => {
-    expect(CARTO_POSITRON_URL).toContain('basemaps.cartocdn.com/light_all');
-    expect(CARTO_POSITRON_ATTRIBUTION).toContain('OpenStreetMap');
-    expect(CARTO_POSITRON_ATTRIBUTION).toContain('CARTO');
+import { BASEMAP_URL, BASEMAP_ATTRIBUTION } from '../../src/features/map/basemap';
+describe('public basemap', () => {
+  it('uses the official keyless OSM endpoint and attribution', () => {
+    expect(BASEMAP_URL).toBe('https://tile.openstreetmap.org/{z}/{x}/{y}.png');
+    expect(BASEMAP_ATTRIBUTION).toContain('OpenStreetMap');
+    expect(BASEMAP_URL).not.toContain('key=');
   });
 });

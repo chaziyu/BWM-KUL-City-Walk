@@ -1,8 +1,0 @@
-.public-map-error { position: fixed; z-index: 1200; inset: auto 1rem 6rem; padding: 1rem; border-radius: .75rem; background: white; box-shadow: 0 2px 16px #0002; }
-.public-map-error.hidden { display: none; }
-.public-map-error p { margin-bottom: .5rem; }
-.public-site-results { display: grid; gap: .35rem; min-height: 0; overflow-y: auto; max-height: 55dvh; }
-.public-site-result { justify-content: flex-start; text-align: left; }
-#helpModal .passport-panel { overflow-y: auto; }
-#helpModal .ui-copy { margin-block: .75rem; }
-#siteModal [hidden] { display: none !important; }
