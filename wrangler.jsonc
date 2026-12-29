@@ -17,6 +17,30 @@
   "previews": {
     "ai": {
       "binding": "AI"
+    },
+    "durable_objects": {
+      "bindings": [
+        {
+          "name": "AI_GUARD",
+          "class_name": "HeritageAiGuard"
+        }
+      ]
     }
-  }
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "AI_GUARD",
+        "class_name": "HeritageAiGuard"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "ai-guard-v1",
+      "new_sqlite_classes": [
+        "HeritageAiGuard"
+      ]
+    }
+  ]
 }

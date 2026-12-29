@@ -1,7 +1,5 @@
-const MODEL = '@cf/qwen/qwen3-30b-a3b-fp8';
-const json = (body, status = 200, extra = {}) => globalThis.Response.json(body, {
-  status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...extra },
-});
+import { MODEL, json, publicReady, askGuide } from './guide.mjs';
+export { HeritageAiGuard } from './guide.mjs';
 
 async function authorized(request, secret) {
   if (typeof secret !== 'string' || secret.length < 32) return false;
@@ -20,13 +18,15 @@ export default {
     const { pathname } = new globalThis.URL(request.url);
     if (pathname === '/api/ai/status') {
       if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405, { Allow: 'GET' });
-      return json({ bound: typeof env.AI?.run === 'function', publicInference: false });
+      const enabled = publicReady(env);
+      return json({ bound: typeof env.AI?.run === 'function', publicInference: enabled, ...(enabled ? { siteKey: env.TURNSTILE_SITE_KEY } : {}) });
     }
+    if (pathname === '/api/ai/ask') return askGuide(request, env);
     if (pathname === '/api/ai/smoke-test') {
       if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405, { Allow: 'POST' });
       // Disabled unless an operator supplies a strong secret via Cloudflare.
       // Never accept user prompts or run inference from a public request.
-      if (!await authorized(request, env.AI_TEST_TOKEN)) return json({ error: 'Not found' }, 404);
+      if (publicReady(env) || !await authorized(request, env.AI_TEST_TOKEN)) return json({ error: 'Not found' }, 404);
       if (typeof env.AI?.run !== 'function') return json({ error: 'AI binding unavailable' }, 503);
       try {
         await env.AI.run(MODEL, {

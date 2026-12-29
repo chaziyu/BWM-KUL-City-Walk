@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, writeFile, rm, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
@@ -24,7 +24,13 @@ describe('lightweight local static server', () => {
     const response = await fetch(url);
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toContain('text/html');
-    expect(response.headers.get('content-security-policy')).toContain('tile.openstreetmap.org');
+    const headers = await readFile('public/_headers', 'utf8');
+    const csp = headers.match(/^\s+Content-Security-Policy:\s*(.+)$/m)?.[1];
+    expect(csp).toBeTruthy();
+    expect(response.headers.get('content-security-policy')).toBe(csp);
+    expect(response.headers.get('referrer-policy')).toBe('strict-origin-when-cross-origin');
+    expect(response.headers.get('strict-transport-security')).toBeNull();
+    expect(response.headers.get('cache-control')).toBe('no-cache');
     expect(await response.text()).toContain('Heritage walk');
     const json = await fetch(url + '/site.json');
     expect(await json.json()).toEqual({ id: 1 });
