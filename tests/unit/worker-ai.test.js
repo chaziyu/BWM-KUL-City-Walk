@@ -19,12 +19,13 @@ describe('Cloudflare Worker AI binding', () => {
     expect(run).not.toHaveBeenCalled();
   });
   it('allows only an authenticated fixed smoke test', async () => {
-    const run = vi.fn().mockResolvedValue({ response: 'READY' });
+    const run = vi.fn().mockResolvedValue({ choices: [{ message: { content: 'READY' } }] });
     const token = 'x'.repeat(32);
     const response = await worker.fetch(req('/api/ai/smoke-test', { method: 'POST', headers: { Authorization: 'Bearer ' + token } }), { AI: { run }, AI_TEST_TOKEN: token });
     expect(response.status).toBe(200);
     expect(run).toHaveBeenCalledOnce();
-    expect(run.mock.calls[0][1].max_tokens).toBe(32);
+    expect(run.mock.calls[0][0]).toBe('@cf/google/gemma-4-26b-a4b-it');
+    expect(run.mock.calls[0][1].max_completion_tokens).toBe(32);
   });
   it('delegates non-API requests to static assets', async () => {
     const fetch = vi.fn().mockResolvedValue(new Response('static'));

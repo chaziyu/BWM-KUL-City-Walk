@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { DatabaseSync } from 'node:sqlite';
-import { guideRequest, buildGuidePrompt, publicReady, DAILY_INFERENCES, MAX_OUTPUT_TOKENS, HeritageAiGuard, askGuide } from '../../worker/guide.mjs';
+import { guideRequest, buildGuidePrompt, publicReady, DAILY_INFERENCES, MAX_OUTPUT_TOKENS, HeritageAiGuard, askGuide, MODEL, extractAnswer } from '../../worker/guide.mjs';
 const selection = { siteId: '1', topic: 'history', language: 'ms' };
 const visitor = 'a'.repeat(64);
 const now = Date.now();
@@ -9,7 +9,7 @@ function setup() {
   const db = new DatabaseSync(':memory:');
   const storage = { sql: { exec(query, ...args) { const statement = db.prepare(query); if (query.startsWith('SELECT')) return { toArray: () => statement.all(...args) }; statement.run(...args); } },
     transactionSync(callback) { db.exec('BEGIN'); try { const value = callback(); db.exec('COMMIT'); return value; } catch (error) { db.exec('ROLLBACK'); throw error; } } };
-  const run = vi.fn().mockResolvedValue({ response: 'A catalogue-based answer.' });
+  const run = vi.fn().mockResolvedValue({ choices: [{ message: { content: 'A catalogue-based answer.' } }] });
   return { db, run, guard: new HeritageAiGuard({ storage }, { AI: { run } }) };
 }
 afterEach(() => vi.unstubAllGlobals());
@@ -20,9 +20,18 @@ describe('grounded guide', () => {
     expect(guideRequest({ ...selection, siteId: 'missing' })).toBeNull();
     expect(guideRequest({ ...selection, language: 'unknown' })).toBeNull();
     const prompt = buildGuidePrompt(selection);
-    expect(prompt.max_tokens).toBe(MAX_OUTPUT_TOKENS);
+    expect(prompt.max_completion_tokens).toBe(MAX_OUTPUT_TOKENS);
+    expect(prompt.chat_template_kwargs).toEqual({ enable_thinking: false });
+    expect(MODEL).toBe('@cf/google/gemma-4-26b-a4b-it');
     expect(prompt.messages[0].content).toContain('Bahasa Melayu');
     expect(prompt.messages[1].content.length).toBeLessThan(5000);
+  });
+  it('extracts the documented chat completion without exposing hidden reasoning', () => {
+    expect(extractAnswer({ choices: [{ message: { content: 'History of the site.', reasoning_content: 'private' } }] })).toBe('History of the site.');
+    expect(extractAnswer({ response: '<think>hidden</think>Answer' })).toBe('Answer');
+    expect(extractAnswer({ choices: [{ message: { content: '<think>unfinished' } }] })).toBe('');
+    expect(extractAnswer({ choices: [{ message: { content: '', refusal: 'declined' } }] })).toBe('');
+    expect(extractAnswer({})).toBe('');
   });
   it('atomically limits inference and allows cache hits without extra inference', async () => {
     const { db, run, guard } = setup();

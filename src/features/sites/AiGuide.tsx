@@ -80,6 +80,7 @@ export function AiGuide({ siteId }: { siteId: string }) {
       });
       if (abort.signal.aborted) return;
       if (response.status === 429) { setError('Guide limit reached. Try later.'); return; }
+      if (response.status === 403) { setError('Verification unavailable. Try again.'); return; }
       if (!response.ok) throw new Error('unavailable');
       const data = await response.json();
       if (typeof data.answer !== 'string' || !data.answer.trim()) throw new Error('unavailable');
