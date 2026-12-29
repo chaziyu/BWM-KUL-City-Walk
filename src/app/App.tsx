@@ -25,6 +25,7 @@ export function App() {
   const panel = usePanelRoute();
   const desktop = useDesktopLayout();
   const [collapsed, setCollapsed] = useState(false);
+  const [siteBackground, setSiteBackground] = useState<'search' | 'trails' | 'progress' | null>('search');
   const [activeWalk, setActiveWalk] = useState<TrailPlan | null>(null);
   const [filter, setFilter] = useState<SiteCategory>('must_visit');
   const [failed, setFailed] = useState(false);
@@ -59,13 +60,24 @@ export function App() {
       media.removeEventListener('change', handleDisplay);
     };
   }, []);
-  const selectSite = (site: HeritageSite) => { setCollapsed(false); navigatePanel({ kind: 'site', siteId: site.id }); };
+  const selectSite = (site: HeritageSite) => {
+    if (panel?.kind !== 'site') {
+      setSiteBackground(panel?.kind === 'search' || panel?.kind === 'trails' || panel?.kind === 'progress'
+        ? panel.kind : desktop && !collapsed ? 'search' : null);
+    }
+    navigatePanel({ kind: 'site', siteId: site.id });
+  };
   const close = () => { setCollapsed(true); replacePanel(null); };
   const openSection = (kind: 'search' | 'trails' | 'progress') => { setCollapsed(false); navigatePanel({ kind }); };
   const chooseFilter = (category: SiteCategory) => { setActiveWalk(null); setFilter(category); };
   const showWalk = (plan: TrailPlan) => { setActiveWalk(plan); if (!desktop) replacePanel(null); };
-  const sidebarOpen = desktop && (!collapsed || (panel !== null && panel.kind !== 'help'));
-  const contentKind = panel?.kind === 'help' || !panel ? (sidebarOpen ? 'search' : null) : panel.kind;
+  const sidebarOpen = desktop && (panel?.kind === 'site' ? siteBackground !== null : !collapsed || (panel !== null && panel.kind !== 'help'));
+  const contentKind = desktop && panel?.kind === 'site' ? siteBackground : panel?.kind === 'help' || !panel ? (sidebarOpen ? 'search' : null) : panel.kind;
+  const closeSite = () => {
+    if (!desktop) { close(); return; }
+    setCollapsed(siteBackground === null);
+    replacePanel(siteBackground ? { kind: siteBackground } : null);
+  };
   const retry = () => setAttempt(value => value + 1);
   const selectedSite = panel?.kind === 'site' ? sites.find(site => site.id === panel.siteId) : undefined;
   const { count, total } = getProgress(sites, progress.visited);
@@ -89,8 +101,6 @@ export function App() {
         <div className="exploration-panel">
           <InlinePanelContext.Provider value={desktop}>
             {contentKind === 'search' && <SiteSearch sites={sites} filter={filter} visited={progress.visited} onSelect={selectSite} onClose={close} loading={loading} failed={failed} onRetry={retry} />}
-            {contentKind === 'site' && selectedSite && <SiteDetails key={selectedSite.id} site={selectedSite} visited={progress.visited.includes(selectedSite.id)} onToggle={() => progress.toggle(selectedSite.id)} onBack={() => { setCollapsed(false); replacePanel({ kind: 'search' }); }} onClose={close} />}
-            {contentKind === 'site' && !selectedSite && <Dialog id="siteUnavailable" titleId="siteUnavailableTitle" title={loading ? "Loading site…" : "Site unavailable"} panelClass="passport-panel" closeId="closeUnavailable" closeLabel="Close" onClose={close}>{!loading && <button type="button" className="ui-button ui-button--secondary" onClick={() => openSection('search')}>Browse sites</button>}</Dialog>}
             {contentKind === 'trails' && <StoryWalks sites={sites} onSelect={selectSite} onClose={close} onShowWalk={showWalk} />}
             {contentKind === 'progress' && <MyWalk sites={sites} visited={progress.visited} onSelect={selectSite} onReset={progress.reset} onClose={close} />}
           </InlinePanelContext.Provider>
@@ -101,6 +111,8 @@ export function App() {
         {failed && <div className="public-map-error" role="alert"><p>Heritage data is unavailable.</p><button type="button" className="ui-button ui-button--primary" onClick={retry}>Retry</button></div>}
       </div>
     </main>
+    {panel?.kind === 'site' && selectedSite && <SiteDetails key={selectedSite.id} site={selectedSite} visited={progress.visited.includes(selectedSite.id)} onToggle={() => progress.toggle(selectedSite.id)} onBack={desktop ? undefined : () => { setCollapsed(false); replacePanel({ kind: 'search' }); }} onClose={closeSite} />}
+    {panel?.kind === 'site' && !selectedSite && <Dialog id="siteUnavailable" titleId="siteUnavailableTitle" title={loading ? "Loading site…" : "Site unavailable"} panelClass="passport-panel" closeId="closeUnavailable" closeLabel="Close" onClose={closeSite}>{!loading && <button type="button" className="ui-button ui-button--secondary" onClick={() => openSection('search')}>Browse sites</button>}</Dialog>}
     {(notice || progress.storageError) && <div className="public-status" role="status">{progress.storageError ? 'Progress could not be saved on this device.' : notice}<button type="button" aria-label="Dismiss notice" onClick={() => setNotice('')}>×</button></div>}
     {panel?.kind === 'help' && <Dialog id="helpModal" titleId="helpTitle" title={t("Help & settings")} panelClass="help-panel" closeId="closeHelpModal" closeLabel={t("Close help")} onClose={dismissHelp}>
       <section className="help-intro"><p>{t("Explore heritage sites, follow a walk and mark your visits.")}</p><p className="ui-copy">{t("Progress stays on this device. GPS is optional. Maps and directions need internet access.")}</p></section>

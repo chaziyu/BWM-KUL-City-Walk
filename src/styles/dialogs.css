@@ -153,4 +153,44 @@
   .site-sheet .dialog-header { padding-block: .35rem; }
   .site-sheet .site-support-actions { padding-block: .35rem; }
 }
-@media (min-width:900px) { .site-sheet.inline-panel .site-sheet__media img { height: clamp(125px, 24dvh, 210px); } }
+/* Desktop details use a native modal, independent of the catalogue sidebar. */
+.site-overview-grid, .site-overview-visual, .site-overview-copy, .site-discover-grid, .site-discover-quiz { min-width: 0; }
+@media (max-width:899px) {
+  .site-overview-grid { display: flex; flex-direction: column; }
+  .site-overview-visual { display: contents; }
+  .site-overview-copy { display: contents; }
+  .site-overview-grid .site-sheet__media { order: 0; }
+  .site-overview-grid .site-overview { order: 1; }
+  .site-overview-grid .site-quick-facts { order: 2; }
+  .site-overview-grid .reading-section { order: 3; }
+}
+@media (min-width:900px) {
+  .site-sheet.public-dialog[open] {
+    width: min(960px, calc(100vw - 64px));
+    height: min(760px, 88dvh);
+    max-width: none;
+    max-height: 88dvh;
+    border-radius: 12px;
+  }
+  .site-sheet .dialog-header { padding: 1.25rem 1.6rem 1rem; }
+  .site-sheet .ui-title { font-size: clamp(1.45rem, 2.2vw, 1.85rem); }
+  .site-sheet .site-tab-bar { padding-inline: 1.6rem; }
+  .site-sheet .site-tabs { max-width: 32rem; }
+  .site-sheet .dialog-body { padding: 1.35rem 1.6rem; }
+  .site-overview-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 1.75rem; align-items: start; }
+  .site-overview-grid[data-has-image="false"] { grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); }
+  .site-overview-visual:empty { display: none; }
+  .site-overview-visual:empty + .site-overview-copy { grid-column: 1 / -1; max-width: 72ch; }
+  .site-sheet .site-sheet__media { margin-bottom: 1rem; }
+  .site-sheet .site-sheet__media img { height: auto; max-height: min(360px, 42dvh); aspect-ratio: 4 / 3; object-fit: contain; background: var(--ui-surface-soft); border-radius: 8px; }
+  .site-sheet .site-quick-facts { margin: 0; }
+  .site-sheet .site-overview { margin-bottom: 1rem; }
+  #site-panel-history { max-width: 74ch; margin-inline: auto; }
+  #site-panel-history .reading-content img { display: block; max-height: 360px; width: auto; object-fit: contain; margin-inline: auto; }
+  .site-discover-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+  .site-discover-quiz { border-left: 1px solid var(--ui-border); padding-left: 1.5rem; }
+  .site-discover-quiz .site-quiz { border-top: 0; padding-top: 0; }
+  .site-sheet .site-support-actions { padding: .85rem 1.6rem; gap: .75rem; }
+  .site-sheet .site-support-actions > * { min-height: 48px; }
+}
+
