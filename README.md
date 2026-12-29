@@ -23,7 +23,7 @@ npm run dev
 npm run check
 npm run test:browser
 ```
-Deploy the Vite build to Cloudflare Workers Static Assets; no external AI API key is required. Vercel remains a static-only rollback option. Remove obsolete production environment secrets and disable the retired Apps Script integration separately if no other system uses it.
+Deploy the Vite build to Cloudflare Workers Static Assets; no external AI API key is required. GitHub Actions validates the build; Cloudflare alone handles preview and production deployment. Remove obsolete production environment secrets and disable the retired Apps Script integration separately if no other system uses it.
 
 ## Cloudflare deployment
 
@@ -36,7 +36,7 @@ The build generates a content-versioned service worker precache from the final V
 ## Lightweight local hosting (Windows)
 Double-click `Start Local.bat`. It installs build dependencies if missing, builds the latest source, then starts a dependency-free Node.js HTTP server and opens http://127.0.0.1:4174/ once listening. Keep the console open; Ctrl+C stops it.
 
-For a previously built `dist/`, run `"Start Local.bat" --reuse` to skip npm and Vite entirely. From any platform, run `node scripts/serve-local.js` after building. Optional: set `BWM_LOCAL_PORT` before launch (default 4174). Keep the same port to preserve the browser's origin-scoped progress. The server binds only to loopback and serves only build output; it is not a LAN or production server. No Vercel CLI, database or API keys required.
+For a previously built `dist/`, run `"Start Local.bat" --reuse` to skip npm and Vite entirely. From any platform, run `node scripts/serve-local.js` after building. Optional: set `BWM_LOCAL_PORT` before launch (default 4174). Keep the same port to preserve the browser's origin-scoped progress. The server binds only to loopback and serves only build output; it is not a LAN or production server. No hosting CLI, database or API keys required.
 
 The default [OpenFreeMap](https://openfreemap.org/) vector basemap requires no API key. Leaflet retains an OSM raster fallback for failed vector initialization or WebGL loss; the fallback is subject to the [OSM tile policy](https://operations.osmfoundation.org/policies/tiles/). Do not bulk download or precache third-party tiles.
 

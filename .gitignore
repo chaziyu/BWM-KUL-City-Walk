@@ -6,7 +6,7 @@ coverage/
 .env.*
 !.env.example
 .tmp
-.vercel
+.wrangler/
 Phase*.md
 AGENTS.md
 test-results/
