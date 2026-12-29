@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { tileList, validTemplate, offlineStyle, MAX_TILES, readMapPack } from '../../src/services/offline-map';
+import { tileList, validTemplate, offlineStyle, MAX_TILES, readMapPack, downloadMap, MAP_CACHE } from '../../src/services/offline-map';
 afterEach(() => vi.unstubAllGlobals());
 describe('bounded regional map', () => {
   it('enumerates unique tiles within explicit limits', () => {
@@ -26,5 +26,41 @@ describe('bounded regional map', () => {
     vi.stubGlobal('location', { origin: 'https://example.test' });
     vi.stubGlobal('caches', { has: async () => true, open: async () => ({ match: async () => undefined }) });
     expect(await readMapPack()).toBeNull();
+  });
+});
+
+describe('offline download transaction', () => {
+  function setup(fail = false) {
+    const records = new Map();
+    const cache = { match: async key => records.get(key)?.clone(), put: async (key, response) => { records.set(key, response.clone()); } };
+    vi.stubGlobal('location', { origin: 'https://example.test' });
+    vi.stubGlobal('navigator', { serviceWorker: { controller: {} } });
+    vi.stubGlobal('window', { dispatchEvent: () => true });
+    vi.stubGlobal('caches', { has: async () => records.size > 0, open: async () => cache, delete: async () => { records.clear(); return true; } });
+    const fetcher = vi.fn(async url => {
+      if (url.endsWith('/planet')) return Response.json({ tiles: ['https://tiles.openfreemap.org/planet/latest/{z}/{x}/{y}.pbf'], minzoom: 12, maxzoom: 14 });
+      return new Response(new Uint8Array([1,2,3]), { status: fail ? 503 : 200 });
+    });
+    vi.stubGlobal('fetch', fetcher);
+    return { records, fetcher };
+  }
+  it('stores a complete pack, reuses it and stays within one request at a time', async () => {
+    const { records, fetcher } = setup();
+    const progress = vi.fn();
+    const pack = await downloadMap(new globalThis.AbortController().signal, progress);
+    expect(pack.tileCount).toBe(tileList(12,14).length);
+    expect(pack.bytes).toBe(pack.tileCount * 3);
+    expect(records.size).toBe(pack.tileCount + 1);
+    expect(await readMapPack()).toEqual(pack);
+    expect(progress).toHaveBeenLastCalledWith(pack.tileCount,pack.tileCount);
+    await downloadMap(new globalThis.AbortController().signal, progress);
+    expect(fetcher).toHaveBeenCalledTimes(pack.tileCount + 1);
+  });
+  it('removes an incomplete pack on provider failure', async () => {
+    const { records } = setup(true);
+    await expect(downloadMap(new globalThis.AbortController().signal, () => {})).rejects.toThrow();
+    expect(records.size).toBe(0);
+    expect(await readMapPack()).toBeNull();
+    expect(MAP_CACHE).toBe('bwm-kul-offline-map-v1');
   });
 });

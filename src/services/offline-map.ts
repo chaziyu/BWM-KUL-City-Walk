@@ -68,13 +68,13 @@ async function readBounded(response: Response, remaining: number): Promise<Uint8
 }
 async function download(signal: AbortSignal, progress: (done: number, total: number) => void): Promise<MapPack> {
   if (downloading || !globalThis.caches || !navigator.serviceWorker?.controller) throw new Error('Offline storage unavailable');
-  const existing = await readMapPack();
-  if (existing) return existing;
   downloading = true;
   try {
+    const existing = await readMapPack();
+    if (existing) return existing;
     const estimate = await navigator.storage?.estimate?.().catch(() => undefined);
     if (estimate?.quota && estimate.usage !== undefined && estimate.quota - estimate.usage < MAX_BYTES + 5 * 1024 * 1024) throw new Error('Not enough device storage');
-    const metadata = await fetch(TILEJSON, { signal, cache: 'no-store' });
+    const metadata = await fetch(TILEJSON, { signal, cache: 'no-store', redirect: 'error' });
     if (!metadata.ok) throw new Error('Map metadata unavailable');
     const data = JSON.parse(new TextDecoder().decode(await readBounded(metadata, 256 * 1024)));
     const template = data.tiles?.[0];

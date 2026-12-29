@@ -34,7 +34,14 @@ test('map, navigation and dialog do not overlap at mobile or desktop widths', as
     expect(dock.y + dock.height).toBeLessThanOrEqual(size.height + 1);
     // Closing desktop details restores the catalogue route. After resizing,
     // that same route can already be an open mobile modal, blocking the dock.
-    if (!await page.locator('#searchModal').isVisible()) await page.locator('#btnSearch').click();
+    if (size.width >= 900) {
+      // The old panel stays mounted and briefly visible during the collapse.
+      // Use the actual expanded state, not transitional CSS visibility.
+      if (await page.locator('.sidebar-toggle').getAttribute('aria-expanded') === 'false') await page.locator('#btnSearch').click();
+      await expect(page.locator('#explorationPanel')).not.toHaveAttribute('inert', '');
+    } else if (!await page.locator('dialog#searchModal[open]').count()) {
+      await page.locator('#btnSearch').click();
+    }
     await expect(page.locator('#siteSearchResults button').first()).toBeVisible();
     await page.locator('#siteSearchResults button').first().click();
     const dialog = page.locator('#siteModal');

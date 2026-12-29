@@ -56,6 +56,11 @@ test('one-tap AI questions verify once and retain answers between tabs', async (
   await page.getByRole('tab', { name: 'Discover' }).click();
   await expect(page.getByText('A grounded heritage answer.')).toBeVisible();
   expect(calls).toBe(1);
+  await page.reload();
+  await page.getByRole('tab', { name: 'Discover' }).click();
+  await page.getByRole('button', { name: /What is the history of this place/ }).click();
+  await expect(page.getByText('A grounded heritage answer.')).toBeVisible();
+  expect(calls).toBe(1);
 });
 
 test('desktop site details are centered and retain the catalogue search and map layout', async ({ page }) => {
