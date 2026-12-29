@@ -59,13 +59,14 @@ export function SiteDetails({ site, visited, onToggle, onClose, onBack }: { site
       <div className="site-overview-grid" data-has-image={Boolean(site.image)}>
       <div className="site-overview-visual">
         {site.image && <figure className="site-sheet__media"><img src={site.image} alt={site.name} /></figure>}
+      </div>
+      <div className="site-overview-copy">
+      <section className="site-overview"><p id="siteModalInfo" className="site-lead">{guide?.summary || site.info}</p></section>
         {(knownDate || site.estimatedVisitMinutes) && <dl className="site-quick-facts">
           {knownDate && <div><dt>{t('Date:')}</dt><dd>{site.built}</dd></div>}
           {site.estimatedVisitMinutes && <div><dt>{t('Suggested visit')}</dt><dd>~{site.estimatedVisitMinutes} {t('min')}</dd></div>}
         </dl>}
-      </div>
-      <div className="site-overview-copy">
-      <section className="site-overview"><p id="siteModalInfo" className="site-lead">{guide?.summary || site.info}</p></section>
+
       {(site.faq || guide?.tip || site.accessibilityNotes) && <section className="reading-section">
         <h3>{t('Before you visit')}</h3>
         {site.faq && <dl className="visit-facts">{site.faq.opening_hours && <><dt>{t('Access')}</dt><dd>{site.faq.opening_hours}</dd></>}{site.faq.ticket_fee && <><dt>{t('Admission')}</dt><dd>{site.faq.ticket_fee}</dd></>}</dl>}
@@ -73,7 +74,7 @@ export function SiteDetails({ site, visited, onToggle, onClose, onBack }: { site
         {site.accessibilityNotes && <p className="visitor-tip"><strong>{t('Accessibility:')}</strong> {site.accessibilityNotes}</p>}
         {site.faq && <small className="visit-note">{t('Visitor information may change. Check locally before entering.')}</small>}
       </section>}
-      {guide && <section className="reading-section visitor-highlight"><h3>{t('Look closely')}</h3><p>{guide.lookFor}</p></section>}
+      {guide && <section className="reading-section visitor-highlight"><h3><Icon name="locate" />{t('Look closely')}</h3><p>{guide.lookFor}</p></section>}
       </div>
       </div>
     </section>

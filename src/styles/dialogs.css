@@ -82,7 +82,9 @@
 .inline-panel .site-sheet__media img { height: clamp(125px,24dvh,210px); }
 .catalogue-count { font-size: .8125rem; color: var(--ui-muted); margin-top: .8rem; }
 .site-lead { font-size: 1rem; line-height: 1.65; }
-.visitor-highlight { border-left: 2px solid var(--ui-accent); border-top: 0; padding-left: .75rem; margin-block: .8rem; }
+.visitor-highlight { border: 0; background: var(--ui-surface-soft); border-radius: var(--ui-radius); padding: .7rem .85rem; margin-block: .65rem 0; }
+.visitor-highlight h3 { display: flex; align-items: center; gap: .4rem; }
+.visitor-highlight h3 svg { width: 18px; height: 18px; flex: none; color: var(--ui-primary); }
 .trail-duration__button strong { font-size: 1.15rem; font-weight: 600; }
 .trail-duration__button span { font-size: .75rem; }
 .walk-map-button { width: 100%; margin-top: .75rem; }
@@ -167,30 +169,38 @@
 @media (min-width:900px) {
   .site-sheet.public-dialog[open] {
     width: min(960px, calc(100vw - 64px));
-    height: min(760px, 88dvh);
+    height: min(820px, 92dvh);
     max-width: none;
-    max-height: 88dvh;
+    max-height: 92dvh;
     border-radius: 12px;
   }
-  .site-sheet .dialog-header { padding: 1.25rem 1.6rem 1rem; }
+  .site-sheet .dialog-header { padding: .85rem 1.35rem .7rem; }
   .site-sheet .ui-title { font-size: clamp(1.45rem, 2.2vw, 1.85rem); }
-  .site-sheet .site-tab-bar { padding-inline: 1.6rem; }
-  .site-sheet .site-tabs { max-width: 32rem; }
-  .site-sheet .dialog-body { padding: 1.35rem 1.6rem; }
-  .site-overview-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 1.75rem; align-items: start; }
-  .site-overview-grid[data-has-image="false"] { grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); }
+  .site-sheet .site-tab-bar { padding-inline: 1.35rem; justify-content: center; }
+  .site-sheet .site-tabs { flex: 0 1 36rem; width: 100%; max-width: 36rem; }
+  .site-sheet .site-tabs button { min-height: 44px; }
+  .site-sheet .dialog-body { padding: 1rem 1.35rem; }
+  .site-sheet .reading-section { padding: .65rem 0; }
+  .site-sheet .visitor-highlight { padding: .7rem .85rem; }
+  .site-sheet .site-lead, .site-sheet .reading-section p { line-height: 1.55; }
+  .site-overview-grid { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 1.25rem; align-items: start; }
+  .site-overview-grid[data-has-image="false"] { grid-template-columns: minmax(0,1fr); }
   .site-overview-visual:empty { display: none; }
   .site-overview-visual:empty + .site-overview-copy { grid-column: 1 / -1; max-width: 72ch; }
-  .site-sheet .site-sheet__media { margin-bottom: 1rem; }
-  .site-sheet .site-sheet__media img { height: auto; max-height: min(360px, 42dvh); aspect-ratio: 4 / 3; object-fit: contain; background: var(--ui-surface-soft); border-radius: 8px; }
-  .site-sheet .site-quick-facts { margin: 0; }
-  .site-sheet .site-overview { margin-bottom: 1rem; }
+  .site-sheet .site-sheet__media { margin: 0; }
+  .site-sheet .site-sheet__media img { height: auto; max-height: min(320px, 37dvh); object-fit: contain; object-position: center top; border-radius: 8px; }
+  .site-sheet .site-quick-facts { margin: .55rem 0 .65rem; gap: .5rem; }
+  .site-sheet .site-quick-facts > div { padding: .4rem .65rem; }
+  .site-sheet .site-quick-facts dd { margin-top: .05rem; }
+  .site-sheet .site-overview { margin-bottom: .35rem; }
   #site-panel-history { max-width: 74ch; margin-inline: auto; }
   #site-panel-history .reading-content img { display: block; max-height: 360px; width: auto; object-fit: contain; margin-inline: auto; }
   .site-discover-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
   .site-discover-quiz { border-left: 1px solid var(--ui-border); padding-left: 1.5rem; }
   .site-discover-quiz .site-quiz { border-top: 0; padding-top: 0; }
-  .site-sheet .site-support-actions { padding: .85rem 1.6rem; gap: .75rem; }
+  .site-sheet .site-support-actions { padding: .6rem 1.35rem; gap: .75rem; }
   .site-sheet .site-support-actions > * { min-height: 48px; }
 }
 
+
+/* Keep natural overflow for long records, zoomed text and shorter screens. */

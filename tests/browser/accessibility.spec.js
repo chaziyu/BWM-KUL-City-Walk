@@ -70,13 +70,20 @@ test('desktop sidebar collapses and reopens without replacing the map', async ({
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   await expect(page.locator('#searchModal')).toBeVisible();
+  await page.locator('#siteSearch').fill('Sultan Abdul Samad');
   const before = await page.locator('#map').boundingBox();
+  const railBefore = await page.locator('#btnSearch').boundingBox();
   await page.getByRole('button', { name: 'Collapse exploration sidebar' }).click();
+  await expect(page.locator('#explorationPanel')).toHaveAttribute('inert', '');
   await expect(page.locator('#searchModal')).toBeHidden();
-  const after = await page.locator('#map').boundingBox();
-  expect(after.width).toBeGreaterThan(before.width);
+  await expect.poll(async () => (await page.locator('#map').boundingBox()).width).toBeGreaterThan(before.width + 150);
+  expect(await page.locator('#btnSearch').boundingBox()).toEqual(railBefore);
   await page.getByRole('button', { name: 'Expand exploration sidebar' }).click();
   await expect(page.locator('#searchModal')).toBeVisible();
+  await expect(page.locator('#siteSearch')).toHaveValue('Sultan Abdul Samad');
+  await expect.poll(async () => Math.abs((await page.locator('#map').boundingBox()).width - before.width)).toBeLessThan(2);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('.exploration-workspace')).toHaveCSS('transition-duration', '0s');
 });
 test('story walks can be previewed and cleared on the map', async ({ page }) => {
   await page.goto('/');

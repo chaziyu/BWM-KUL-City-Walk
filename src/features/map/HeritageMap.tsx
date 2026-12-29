@@ -15,9 +15,21 @@ function motionAllowed() { return !window.matchMedia('(prefers-reduced-motion: r
 function MapResize() {
   const map = useMap();
   useEffect(() => {
-    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }));
+    let frame: number | undefined;
+    const observer = new ResizeObserver(() => {
+      if (frame !== undefined) return;
+      frame = requestAnimationFrame(() => {
+        frame = undefined;
+        // Keep the geographic center and zoom as the grid track animates.
+        // Debounce moveend so expensive overlay work waits until resizing settles.
+        map.invalidateSize({ pan: true, animate: false, debounceMoveend: true });
+      });
+    });
     observer.observe(map.getContainer());
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
   }, [map]);
   return null;
 }

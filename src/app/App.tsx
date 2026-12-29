@@ -25,6 +25,7 @@ export function App() {
   const panel = usePanelRoute();
   const desktop = useDesktopLayout();
   const [collapsed, setCollapsed] = useState(false);
+  const [lastDesktopSection, setLastDesktopSection] = useState<'search' | 'trails' | 'progress'>('search');
   const [siteBackground, setSiteBackground] = useState<'search' | 'trails' | 'progress' | null>('search');
   const [activeWalk, setActiveWalk] = useState<TrailPlan | null>(null);
   const [filter, setFilter] = useState<SiteCategory>('must_visit');
@@ -63,16 +64,25 @@ export function App() {
   const selectSite = (site: HeritageSite) => {
     if (panel?.kind !== 'site') {
       setSiteBackground(panel?.kind === 'search' || panel?.kind === 'trails' || panel?.kind === 'progress'
-        ? panel.kind : desktop && !collapsed ? 'search' : null);
+        ? panel.kind : desktop && !collapsed ? lastDesktopSection : null);
     }
     navigatePanel({ kind: 'site', siteId: site.id });
   };
-  const close = () => { setCollapsed(true); replacePanel(null); };
-  const openSection = (kind: 'search' | 'trails' | 'progress') => { setCollapsed(false); navigatePanel({ kind }); };
+  const close = () => {
+    if (desktop) document.querySelector<HTMLButtonElement>('.sidebar-toggle')?.focus();
+    setCollapsed(true); replacePanel(null);
+  };
+  const openSection = (kind: 'search' | 'trails' | 'progress') => { setLastDesktopSection(kind); setCollapsed(false); navigatePanel({ kind }); };
   const chooseFilter = (category: SiteCategory) => { setActiveWalk(null); setFilter(category); };
   const showWalk = (plan: TrailPlan) => { setActiveWalk(plan); if (!desktop) replacePanel(null); };
   const sidebarOpen = desktop && (panel?.kind === 'site' ? siteBackground !== null : !collapsed || (panel !== null && panel.kind !== 'help'));
-  const contentKind = desktop && panel?.kind === 'site' ? siteBackground : panel?.kind === 'help' || !panel ? (sidebarOpen ? 'search' : null) : panel.kind;
+  const contentKind = desktop && panel?.kind === 'site' ? siteBackground : panel?.kind === 'help' || !panel ? (sidebarOpen ? lastDesktopSection : null) : panel.kind;
+  // Preserve the mounted desktop panel while its rail collapses. Mobile still
+  // mounts only the current sheet so there is never a hidden modal in the stack.
+  const renderedKind = desktop && !contentKind ? lastDesktopSection : contentKind;
+  useEffect(() => {
+    if (desktop && (contentKind === 'search' || contentKind === 'trails' || contentKind === 'progress')) setLastDesktopSection(contentKind);
+  }, [desktop, contentKind]);
   const closeSite = () => {
     if (!desktop) { close(); return; }
     setCollapsed(siteBackground === null);
@@ -93,16 +103,16 @@ export function App() {
     <main className="exploration-workspace" aria-label="Heritage exploration">
       <aside className="exploration-sidebar" aria-label="Explore heritage">
         <nav className="map-action-dock" aria-label="Heritage walk">
-          <button id="btnSearch" className="map-action-button" type="button" aria-current={contentKind === 'search' || contentKind === 'site' || !contentKind ? 'page' : undefined} onClick={() => openSection('search')}><Icon name="sites" /><span>{t("Explore")}</span></button>
-          <button id="btnTrails" className="map-action-button" type="button" aria-current={contentKind === 'trails' ? 'page' : undefined} onClick={() => openSection('trails')}><Icon name="walks" /><span>{t("Walks")}</span></button>
-          <button id="btnPassport" className="map-action-button" type="button" aria-current={contentKind === 'progress' ? 'page' : undefined} onClick={() => openSection('progress')}><Icon name="progress" /><span>{t("My Walk")}</span></button>
-          {desktop && <button className="map-action-button sidebar-toggle" type="button" aria-label={sidebarOpen ? 'Collapse exploration sidebar' : 'Expand exploration sidebar'} aria-expanded={sidebarOpen} onClick={() => { if (sidebarOpen) close(); else openSection('search'); }}><Icon name="panel" /></button>}
+          <button id="btnSearch" className="map-action-button" type="button" aria-current={renderedKind === 'search' || renderedKind === 'site' || !renderedKind ? 'page' : undefined} onClick={() => openSection('search')}><Icon name="sites" /><span>{t("Explore")}</span></button>
+          <button id="btnTrails" className="map-action-button" type="button" aria-current={renderedKind === 'trails' ? 'page' : undefined} onClick={() => openSection('trails')}><Icon name="walks" /><span>{t("Walks")}</span></button>
+          <button id="btnPassport" className="map-action-button" type="button" aria-current={renderedKind === 'progress' ? 'page' : undefined} onClick={() => openSection('progress')}><Icon name="progress" /><span>{t("My Walk")}</span></button>
+          {desktop && <button className="map-action-button sidebar-toggle" type="button" aria-label={sidebarOpen ? 'Collapse exploration sidebar' : 'Expand exploration sidebar'} aria-expanded={sidebarOpen} aria-controls="explorationPanel" onClick={() => { if (sidebarOpen) close(); else openSection(lastDesktopSection); }}><Icon name="panel" /></button>}
         </nav>
-        <div className="exploration-panel">
+        <div id="explorationPanel" className="exploration-panel" inert={desktop && !sidebarOpen}>
           <InlinePanelContext.Provider value={desktop}>
-            {contentKind === 'search' && <SiteSearch sites={sites} filter={filter} visited={progress.visited} onSelect={selectSite} onClose={close} loading={loading} failed={failed} onRetry={retry} />}
-            {contentKind === 'trails' && <StoryWalks sites={sites} onSelect={selectSite} onClose={close} onShowWalk={showWalk} />}
-            {contentKind === 'progress' && <MyWalk sites={sites} visited={progress.visited} onSelect={selectSite} onReset={progress.reset} onClose={close} />}
+            {renderedKind === 'search' && <SiteSearch sites={sites} filter={filter} visited={progress.visited} onSelect={selectSite} onClose={close} loading={loading} failed={failed} onRetry={retry} />}
+            {renderedKind === 'trails' && <StoryWalks sites={sites} onSelect={selectSite} onClose={close} onShowWalk={showWalk} />}
+            {renderedKind === 'progress' && <MyWalk sites={sites} visited={progress.visited} onSelect={selectSite} onReset={progress.reset} onClose={close} />}
           </InlinePanelContext.Provider>
         </div>
       </aside>

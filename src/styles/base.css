@@ -70,16 +70,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .app-header h1 { font-size: clamp(.9rem, 4.2vw, 1.125rem); }
   .header-brand { gap: .4rem; }
 }
+/* Desktop navigation uses a fixed rail, with a separately revealed content panel.
+   A constant rail keeps icons and focus targets stationary while the map grows. */
 @media (min-width:900px) {
-  .exploration-workspace { grid-template-columns: 76px minmax(0,1fr); grid-template-rows: minmax(0,1fr); grid-template-areas: 'sidebar map'; }
-  .sidebar-open .exploration-workspace { grid-template-columns: clamp(310px,29vw,410px) minmax(0,1fr); }
-  .exploration-sidebar { grid-area: sidebar; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: white; border-right: 1px solid var(--ui-border); }
-  .exploration-panel { display: none; min-height: 0; flex: 1; overflow: hidden; }
-  .sidebar-open .exploration-panel { display: flex; }
-  .map-action-dock { flex: none; grid-template-columns: 1fr; padding: .35rem; border-top: 0; border-bottom: 1px solid var(--ui-border); gap: 2px; }
-  .sidebar-open .map-action-dock { grid-template-columns: repeat(3,minmax(0,1fr)) 44px; }
-  .map-action-button { min-height: 52px; font-size: .75rem; }
-  .sidebar-open .map-action-button { flex-direction: row; gap: .3rem; }
-  .sidebar-open .map-action-button svg { width: 16px; height: 16px; }
+  .exploration-workspace {
+    --rail-width: 76px;
+    --sidebar-width: clamp(380px, 34vw, 470px);
+    grid-template-columns: var(--rail-width) minmax(0,1fr);
+    grid-template-rows: minmax(0,1fr);
+    grid-template-areas: 'sidebar map';
+  }
+  .sidebar-open .exploration-workspace { grid-template-columns: var(--sidebar-width) minmax(0,1fr); }
+  .exploration-sidebar { grid-area: sidebar; display: flex; flex-direction: row; min-width: 0; min-height: 0; background: white; overflow: hidden; box-shadow: inset -1px 0 var(--ui-border); }
+  .exploration-panel { display: flex; flex: 0 0 calc(var(--sidebar-width) - var(--rail-width)); width: calc(var(--sidebar-width) - var(--rail-width)); min-width: 0; min-height: 0; overflow: hidden; visibility: hidden; opacity: 0; pointer-events: none; }
+  .sidebar-open .exploration-panel { visibility: visible; opacity: 1; pointer-events: auto; }
+  .map-action-dock { flex: 0 0 var(--rail-width); width: var(--rail-width); display: flex; flex-direction: column; justify-content: flex-start; padding: .35rem; border: 0; border-right: 1px solid var(--ui-border); gap: 2px; overflow-y: auto; }
+  .map-action-button { flex: 0 0 auto; min-height: 58px; font-size: .75rem; flex-direction: column; gap: .3rem; }
+  .map-action-button svg { width: 20px; height: 20px; }
+  .sidebar-toggle { margin-top: auto; min-height: 44px; }
 }
-@media (min-width:900px) and (max-width:1090px) { .sidebar-open .map-action-button { flex-direction: column; } }

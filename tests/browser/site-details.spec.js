@@ -72,7 +72,12 @@ test('desktop site details are centered and retain the catalogue search and map 
   await expect.poll(async () => Math.abs((await dialog.boundingBox()).x - 160)).toBeLessThan(5);
   const bounds = await dialog.boundingBox();
   expect(bounds.width).toBeGreaterThanOrEqual(860);
-  expect(bounds.height).toBeLessThanOrEqual(705);
+  expect(bounds.height).toBeLessThanOrEqual(737);
+  const tabBar = await dialog.locator('.site-tab-bar').boundingBox();
+  const tabs = await dialog.locator('.site-tabs').boundingBox();
+  expect(Math.abs((tabs.x + tabs.width / 2) - (tabBar.x + tabBar.width / 2))).toBeLessThan(2);
+  await expect(dialog.locator('.visitor-highlight')).toHaveCSS('border-left-width', '0px');
+  await expect.poll(() => dialog.locator('.dialog-body').evaluate(body => body.scrollHeight - body.clientHeight)).toBeLessThanOrEqual(2);
   await expect(dialog.locator('#siteModalDirections')).toBeInViewport();
   await dialog.locator('#closeSiteModal').click();
   await expect(dialog).toBeHidden();
