@@ -31,7 +31,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .app-header { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); grid-template-areas: 'brand filters actions'; align-items: center; gap: .5rem 1rem; padding: calc(.45rem + env(safe-area-inset-top)) max(1rem,env(safe-area-inset-right)) .45rem max(1rem,env(safe-area-inset-left)); border-bottom: 1px solid var(--ui-border); background: var(--ui-surface-soft); z-index: 2; }
 .app-header h1 { font-family: var(--ui-serif); font-size: 1.25rem; font-weight: 600; line-height: 1.25; margin: 0; color: var(--ui-primary); }
 .app-header p { font-size: .8rem; margin: .15rem 0 0; color: var(--ui-muted); }
-.header-brand { grid-area: brand; min-width: 0; display: flex; align-items: center; gap: .65rem; }
+.header-brand { grid-area: brand; min-width: 0; display: flex; align-items: center; gap: .75rem; }
 .header-progress { white-space: nowrap; font-size: .875rem; color: var(--ui-muted); padding: .4rem 0 .4rem .5rem; min-height: 44px; }
 .header-progress strong { color: var(--ui-primary); font-variant-numeric: tabular-nums; font-weight: 650; }
 .map-action-dock { grid-area: navigation; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; background: var(--ui-surface-soft); border-top: 1px solid var(--ui-border); padding: .25rem max(.5rem,env(safe-area-inset-right)) calc(.25rem + env(safe-area-inset-bottom)) max(.5rem,env(safe-area-inset-left)); z-index: 2; }
@@ -54,7 +54,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (max-height: 420px) and (orientation: landscape) { .app-header p { display: none; } .app-header { padding-block: .25rem; } .map-action-button { min-height: 44px; flex-direction: row; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; transition-duration: .001ms !important; } }
 
-.brand-mark { display: grid; place-items: center; width: 36px; height: 36px; flex: none; color: var(--ui-primary); border-right: 1px solid var(--ui-border); padding-right: .5rem; }
+.brand-mark { display: grid; place-items: center; width: 36px; height: 36px; flex: none; color: var(--ui-primary); }
 .brand-mark img { width: 30px; height: 30px; object-fit: contain; display: block; }
 .header-actions { grid-area: actions; justify-self: end; display: flex; align-items: center; gap: .5rem; }
 .header-help { border: 0; background: transparent; }
@@ -64,11 +64,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .map-action-button[aria-current='page'] { background: #e6e9df; color: var(--ui-primary); font-weight: 650; }
 @media (max-width:720px) {
   .header-progress span { display: none; }
-  .brand-mark { width: 30px; height: 30px; border: 0; padding: 0; }
+  .brand-mark { width: 30px; height: 30px; }
   .brand-mark img { width: 28px; height: 28px; }
   .header-actions { gap: .15rem; }
   .app-header h1 { font-size: clamp(.9rem, 4.2vw, 1.125rem); }
-  .header-brand { gap: .4rem; }
+  .header-brand { gap: .75rem; }
 }
 /* Desktop navigation uses a fixed rail, with a separately revealed content panel.
    A constant rail keeps icons and focus targets stationary while the map grows. */
