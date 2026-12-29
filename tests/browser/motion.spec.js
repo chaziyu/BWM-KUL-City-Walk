@@ -1,0 +1,40 @@
+import { test, expect } from '@playwright/test';
+
+test('mobile sheets dismiss through the handle and remain reopenable', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.locator('#btnSearch').click();
+  const sheet = page.locator('#searchModal');
+  const handle = sheet.locator('.sheet-handle');
+  await expect(handle).toBeVisible();
+  const bounds = await handle.boundingBox();
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2 + 12, { steps: 3 });
+  await page.mouse.up();
+  await expect(sheet).toBeVisible();
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2 + 100, { steps: 6 });
+  await page.mouse.up();
+  await expect(sheet).toBeHidden();
+  await page.locator('#btnSearch').click();
+  await expect(sheet).toBeVisible();
+  await page.locator('#closeSearchModal').click();
+  await expect(sheet).toBeHidden();
+});
+
+test('Help returns to the previous desktop panel and honors reduced motion', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('#btnTrails').click();
+  await expect(page.locator('#trailModal')).toBeVisible();
+  await page.locator('#btnHelp').click();
+  const help = page.locator('#helpModal');
+  await expect(help).toBeVisible();
+  await expect(help).toHaveCSS('animation-name', 'none');
+  await page.locator('#closeHelpModal').click();
+  await expect(help).toBeHidden();
+  await expect(page.locator('#trailModal')).toBeVisible();
+});

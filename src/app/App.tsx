@@ -12,7 +12,7 @@ import { useProgress } from '../features/progress/useProgress';
 import { StoryWalks } from '../features/trails/StoryWalks';
 import { loadSiteData } from '../features/sites/site-data';
 
-import { navigatePanel, usePanelRoute } from './navigation';
+import { dismissHelp, navigatePanel, replacePanel, usePanelRoute } from './navigation';
 interface InstallPrompt extends Event { prompt(): Promise<unknown> }
 const SCALE_KEY = 'jejak_ui_scale';
 function readScale() {
@@ -31,6 +31,7 @@ export function App() {
   const [scale, setScale] = useState(readScale);
   const [notice, setNotice] = useState('');
   const [install, setInstall] = useState<InstallPrompt | null>(null);
+  const [standalone, setStandalone] = useState(() => window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
   const progress = useProgress();
   useEffect(() => {
     let active = true;
@@ -44,14 +45,23 @@ export function App() {
   }, [scale]);
   useEffect(() => {
     const handlePrompt = (event: Event) => { event.preventDefault(); setInstall(event as InstallPrompt); };
+    const media = window.matchMedia('(display-mode: standalone)');
+    const handleInstalled = () => { setStandalone(true); setInstall(null); };
+    const handleDisplay = () => setStandalone(media.matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
     window.addEventListener('beforeinstallprompt', handlePrompt);
-    return () => window.removeEventListener('beforeinstallprompt', handlePrompt);
+    window.addEventListener('appinstalled', handleInstalled);
+    media.addEventListener('change', handleDisplay);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handlePrompt);
+      window.removeEventListener('appinstalled', handleInstalled);
+      media.removeEventListener('change', handleDisplay);
+    };
   }, []);
   const selectSite = (site: HeritageSite) => { setCollapsed(false); navigatePanel({ kind: 'site', siteId: site.id }); };
-  const close = () => { setCollapsed(true); navigatePanel(null); };
+  const close = () => { setCollapsed(true); replacePanel(null); };
   const openSection = (kind: 'search' | 'trails' | 'progress') => { setCollapsed(false); navigatePanel({ kind }); };
   const chooseFilter = (category: SiteCategory) => { setActiveWalk(null); setFilter(category); };
-  const showWalk = (plan: TrailPlan) => { setActiveWalk(plan); if (!desktop) navigatePanel(null); };
+  const showWalk = (plan: TrailPlan) => { setActiveWalk(plan); if (!desktop) replacePanel(null); };
   const sidebarOpen = desktop && (!collapsed || (panel !== null && panel.kind !== 'help'));
   const contentKind = panel?.kind === 'help' || !panel ? (sidebarOpen ? 'search' : null) : panel.kind;
   const retry = () => setAttempt(value => value + 1);
@@ -90,10 +100,11 @@ export function App() {
       </div>
     </main>
     {(notice || progress.storageError) && <div className="public-status" role="status">{progress.storageError ? 'Progress could not be saved on this device.' : notice}<button type="button" aria-label="Dismiss notice" onClick={() => setNotice('')}>×</button></div>}
-    {panel?.kind === 'help' && <Dialog id="helpModal" titleId="helpTitle" title="Help &amp; settings" panelClass="help-panel" closeId="closeHelpModal" closeLabel="Close help" onClose={close}>
+    {panel?.kind === 'help' && <Dialog id="helpModal" titleId="helpTitle" title="Help &amp; settings" panelClass="help-panel" closeId="closeHelpModal" closeLabel="Close help" onClose={dismissHelp}>
       <section className="help-intro"><p>Explore heritage sites, follow a walk and mark your visits.</p><p className="ui-copy">Progress stays on this device. GPS is optional. Maps and directions need internet access.</p></section>
       <section className="reading-section"><h3>Text size</h3><div className="reading-size"><button id="btnUIScaleDown" className="ui-icon-button" type="button" aria-label="Decrease text size" disabled={scale <= 90} onClick={() => setScale(Math.max(90, scale - 10))}><Icon name="minus" /></button><span>{scale}%</span><button id="btnUIScaleUp" className="ui-icon-button" type="button" aria-label="Increase text size" disabled={scale >= 120} onClick={() => setScale(Math.min(120, scale + 10))}><Icon name="plus" /></button></div></section>
-      {install && <button id="installAppBtn" className="ui-button ui-button--secondary" type="button" onClick={() => { void install.prompt().catch(() => setNotice('Use the browser menu to install the app.')); setInstall(null); }}>Install app</button>}
+      {!standalone && install && <button id="installAppBtn" className="ui-button ui-button--secondary" type="button" onClick={() => { void install.prompt().catch(() => setNotice('Use the browser menu to install the app.')); setInstall(null); }}>Install app</button>}
+      {!standalone && !install && <p className="install-hint">Install from your browser menu. On iPhone, use Share → Add to Home Screen.</p>}
       <footer className="help-credit">Student project for Badan Warisan Malaysia. Not an official BWM service. Content rights belong to their respective owners.</footer>
     </Dialog>}
   </div>;
