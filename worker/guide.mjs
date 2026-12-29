@@ -112,7 +112,7 @@ export async function askGuide(request, env) {
       body: JSON.stringify({ ...selection, visitor, day }),
     });
   } catch {
-    console.warn('Heritage AI: verification or guard request failed');
+    globalThis.console.warn('Heritage AI: verification or guard request failed');
     return json({ error: 'Guide temporarily unavailable' }, 503);
   }
 }
@@ -161,13 +161,13 @@ export class HeritageAiGuard {
       const result = await this.env.AI.run(MODEL, prompt);
       const answer = extractAnswer(result);
       if (!answer) {
-        console.warn('Heritage AI: empty or unsupported model response');
+        globalThis.console.warn('Heritage AI: empty or unsupported model response');
         return json({ error: 'Guide temporarily unavailable' }, 503);
       }
       this.sql.exec('INSERT OR REPLACE INTO answers VALUES (?, ?, ?, ?)', key, revision, answer, now + 30 * 86400000);
       return json({ answer, cached: false });
     } catch {
-      console.warn('Heritage AI: guard or inference failed');
+      globalThis.console.warn('Heritage AI: guard or inference failed');
       return json({ error: 'Guide temporarily unavailable' }, 503);
     }
   }
