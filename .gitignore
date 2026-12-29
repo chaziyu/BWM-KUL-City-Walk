@@ -2,9 +2,11 @@ node_modules/
 dist/
 coverage/
 .DS_Store
-.env.local
+.env
+.env.*
+!.env.example
 .tmp
-.vercel
+.wrangler/
 Phase*.md
 AGENTS.md
 test-results/

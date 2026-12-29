@@ -1,13 +1,15 @@
 import { useState } from 'react';
+import { useLanguage } from '../../services/language';
 import type { SiteQuiz as QuizData } from '../../types/domain';
 import { Icon } from '../../components/ui/Icon';
 
 export function SiteQuiz({ quiz }: { quiz: QuizData }) {
+  const { t } = useLanguage();
   const [selected, setSelected] = useState<string | null>(null);
   const { question, answer } = quiz;
   const correct = selected !== null && selected.trim().toLowerCase() === answer.trim().toLowerCase();
   return <details id="siteModalQuizArea" className="reading-section site-quiz">
-    <summary>Discover &amp; Learn <small>Optional · 1 question</small></summary>
+    <summary>{t('Discover & Learn')} <small>{t("Optional · 1 question")}</small></summary>
     <fieldset className="quiz-fieldset">
       <legend>{question}</legend>
       <div className="quiz-options">
@@ -22,8 +24,8 @@ export function SiteQuiz({ quiz }: { quiz: QuizData }) {
       </div>
     </fieldset>
     <div className="quiz-feedback" role="status" aria-live="polite" aria-atomic="true">
-      {selected !== null && (correct ? <><strong>Correct!</strong><p>{quiz.explanation}</p></> : <><strong>Not quite.</strong><p>Take another look and try again.</p></>)}
+      {selected !== null && (correct ? <><strong>{t("Correct!")}</strong><p>{quiz.explanation}</p></> : <><strong>{t("Not quite.")}</strong><p>{t("Take another look and try again.")}</p></>)}
     </div>
-    {correct && <button type="button" className="quiz-reset" onClick={() => setSelected(null)}>Try again</button>}
+    {correct && <button type="button" className="quiz-reset" onClick={() => setSelected(null)}>{t("Try again")}</button>}
   </details>;
 }

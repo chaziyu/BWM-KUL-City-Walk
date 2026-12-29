@@ -1,0 +1,104 @@
+/* One motion system. Keep the Leaflet viewport and layout geometry stable. */
+:root {
+  --motion-press: 110ms;
+  --motion-state: 180ms;
+  --motion-enter: 280ms;
+  --motion-sidebar: 260ms;
+  --motion-exit: 210ms;
+  --motion-out: cubic-bezier(.22,1,.36,1);
+  --motion-in: cubic-bezier(.4,0,.7,.2);
+}
+.ui-button, .ui-icon-button, .map-action-button, .map-filter-tab,
+.trail-duration__button, .quiz-option, .public-site-result, .public-visited-item,
+.header-progress {
+  transition: background-color var(--motion-state) ease, color var(--motion-state) ease,
+    border-color var(--motion-state) ease, transform var(--motion-press) var(--motion-out);
+  touch-action: manipulation;
+}
+.ui-button:active:not(:disabled), .ui-icon-button:active:not(:disabled),
+.map-action-button:active, .map-filter-tab:active, .trail-duration__button:active,
+.quiz-option:active, .header-progress:active {
+  transform: scale(.975);
+}
+.public-site-result:active, .public-visited-item:active { background: var(--ui-surface-soft); }
+.ui-field { transition: border-color var(--motion-state) ease; }
+@keyframes panel-enter { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: none; } }
+@keyframes sheet-enter { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes panel-exit { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scale(.985); } }
+@keyframes sheet-exit { from { transform: none; } to { transform: translateY(100%); } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes content-enter { from { opacity: .5; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.public-dialog[open] { animation: panel-enter var(--motion-enter) var(--motion-out) both; }
+.public-dialog[open]::backdrop { animation: fade-in var(--motion-enter) ease-out both; }
+.public-dialog[open][data-closing="true"] { animation: panel-exit var(--motion-exit) var(--motion-in) both; pointer-events: none; }
+.public-dialog[open][data-closing="true"]::backdrop { animation: fade-out var(--motion-exit) ease-in both; }
+.inline-panel .dialog-body { animation: content-enter var(--motion-state) var(--motion-out) both; }
+.reading-section[open] > :not(summary), .quiz-feedback:not(:empty),
+.walk-map-summary, .public-status { animation: fade-in var(--motion-state) var(--motion-out) both; }
+.heritage-marker { transition: background-color var(--motion-state) ease, outline-color var(--motion-state) ease; }
+.sheet-handle { display: none; }
+.install-hint { font-size: .8125rem; line-height: 1.5; color: var(--ui-muted); margin: .5rem 0; }
+.public-dialog { translate: 0 var(--sheet-drag-y,0px); transition: translate var(--motion-state) var(--motion-out); }
+.public-dialog[data-dragging], .public-dialog[data-closing="true"] { transition: none; }
+.public-dialog[data-dragging]::backdrop { opacity: var(--sheet-backdrop-opacity, 1); animation: none; }
+.public-dialog::backdrop { transition: opacity var(--motion-state) var(--motion-out); }
+.public-dialog[data-dragging]::backdrop { transition: none; }
+.public-dialog[data-dragging] .sheet-handle { cursor: grabbing; }
+.dialog-body { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+@media (display-mode: standalone) { .app-frame { overscroll-behavior: none; } }
+@media (hover: none) { .ui-button, .ui-icon-button, .map-action-button, .map-filter-tab { -webkit-tap-highlight-color: transparent; } }
+@media (max-width: 899px) {
+  .public-dialog { inset: auto 0 0; margin: 0 auto; width: 100%; max-height: min(88dvh,calc(100dvh - env(safe-area-inset-top) - .5rem)); border-radius: 8px 8px 0 0; }
+  .public-dialog[open] { animation-name: sheet-enter; }
+  .public-dialog[open][data-closing="true"] { animation-name: sheet-exit; }
+  .sheet-handle { display: grid; place-items: center; flex: 0 0 22px; cursor: grab; touch-action: none; background: var(--ui-paper); }
+  .sheet-handle span { width: 34px; height: 4px; border-radius: 4px; background: #9ca69d; }
+  .public-dialog .dialog-header { padding-top: .45rem; }
+  .public-dialog .dialog-body { padding-bottom: max(1.2rem, env(safe-area-inset-bottom)); }
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  .public-dialog { max-height: 94dvh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .public-dialog, .public-dialog::backdrop, .inline-panel .dialog-body,
+  .reading-section[open] > :not(summary), .quiz-feedback, .walk-map-summary, .public-status {
+    animation: none !important;
+  }
+  .public-dialog { translate: none; }
+  .ui-button:active, .ui-icon-button:active, .map-action-button:active,
+  .map-filter-tab:active, .trail-duration__button:active, .quiz-option:active,
+  .header-progress:active { transform: none; }
+}
+
+.site-tabs button, .ai-question { transition: color var(--motion-state) ease, border-color var(--motion-state) ease, background-color var(--motion-state) ease; touch-action: manipulation; }
+.site-tab-content:not([hidden]) { animation: content-enter var(--motion-state) var(--motion-out) both; }
+.ai-answer-region { animation: content-enter var(--motion-state) var(--motion-out) both; }
+@media (prefers-reduced-motion: reduce) { .site-tab-content, .ai-answer-region { animation: none !important; } }
+
+@media (min-width:900px) and (prefers-reduced-motion: no-preference) {
+  @keyframes site-modal-enter { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+  .site-sheet.public-dialog[open]:not([data-closing]) { animation-name: site-modal-enter; }
+}
+
+@media (min-width:900px) {
+  .exploration-workspace { transition: grid-template-columns var(--motion-sidebar) var(--motion-out); }
+  .exploration-panel { transform: translateX(-8px); transition: opacity 130ms ease, transform var(--motion-sidebar) var(--motion-out), visibility 0s linear var(--motion-sidebar); }
+  .sidebar-open .exploration-panel { transform: none; transition: opacity var(--motion-state) ease 40ms, transform var(--motion-sidebar) var(--motion-out), visibility 0s; }
+  .sidebar-toggle svg { transition: transform var(--motion-sidebar) var(--motion-out); }
+  .sidebar-toggle[aria-expanded="false"] svg { transform: rotateY(180deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exploration-workspace, .exploration-panel, .sidebar-open .exploration-panel, .sidebar-toggle svg { transition: none !important; }
+  .exploration-panel { transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) { .offline-map-prompt { animation: content-enter var(--motion-enter) var(--motion-out) both; } }
+
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  @keyframes offline-prompt-enter {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: none; }
+  }
+  .offline-map-prompt { animation: offline-prompt-enter 220ms var(--motion-out) both; }
+}

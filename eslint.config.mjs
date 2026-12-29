@@ -1,10 +1,14 @@
 import js from '@eslint/js';
+import tseslint from 'typescript-eslint';
+import hooks from 'eslint-plugin-react-hooks';
 
 export default [
   {
     ignores: ['dist/**', 'node_modules/**', 'coverage/**'],
   },
-  js.configs.recommended,
+  { ...js.configs.recommended, files: ['**/*.{js,mjs,cjs}'] },
+  ...tseslint.configs.recommended.map(config => ({ ...config, files: ['src/**/*.{ts,tsx}'] })),
+  { files: ['src/**/*.{ts,tsx}'], plugins: { 'react-hooks': hooks }, rules: { 'react-hooks/rules-of-hooks': 'error', 'react-hooks/exhaustive-deps': 'warn', 'no-empty': ['error', { allowEmptyCatch: true }] } },
   {
     files: ['**/*.js'],
     languageOptions: {
@@ -64,16 +68,6 @@ export default [
         setTimeout: 'readonly',
         clearTimeout: 'readonly',
       },
-    },
-  },
-  {
-    files: ['src/**/*.js'],
-    rules: {
-      'no-unused-vars': ['error', {
-        argsIgnorePattern: '^_',
-        varsIgnorePattern: '^_',
-      }],
-      'no-empty': ['error', { allowEmptyCatch: true }],
     },
   },
   {

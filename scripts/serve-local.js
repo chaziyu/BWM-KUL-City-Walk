@@ -3,7 +3,6 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFile } = require('node:child_process');
-const { headers } = require('../vercel.json');
 
 const HOST = '127.0.0.1';
 const DEFAULT_PORT = 4174;
@@ -25,10 +24,29 @@ const MIME = {
   '.woff': 'font/woff',
   '.wasm': 'application/wasm',
 };
-const securityHeaders = Object.fromEntries(
-  headers[0].headers.filter(header => header.key !== 'Strict-Transport-Security')
-    .map(header => [header.key, header.value]),
-);
+// Cloudflare's global header rule is authoritative for local security policy.
+// Ignore HSTS on loopback HTTP and keep local caching disabled.
+function readSecurityHeaders() {
+  const lines = fs.readFileSync(path.resolve(__dirname, '../public/_headers'), 'utf8').split(/\r?\n/);
+  const headers = {};
+  let globalRule = false;
+  for (const line of lines) {
+    if (!line.trim() || line.trimStart().startsWith('#')) continue;
+    if (!/^\s/.test(line)) {
+      globalRule = line.trim() === '/*';
+      continue;
+    }
+    if (!globalRule) continue;
+    const separator = line.indexOf(':');
+    if (separator < 0) continue;
+    const name = line.slice(0, separator).trim();
+    if (['strict-transport-security', 'cache-control'].includes(name.toLowerCase())) continue;
+    headers[name] = line.slice(separator + 1).trim();
+  }
+  if (!headers['Content-Security-Policy']) throw new Error('Missing global Content-Security-Policy in public/_headers');
+  return headers;
+}
+const securityHeaders = readSecurityHeaders();
 
 function createLocalServer(root = ROOT) {
   root = path.resolve(root);

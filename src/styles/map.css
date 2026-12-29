@@ -32,3 +32,36 @@
 .walk-map-summary strong { color: var(--ui-primary); font-weight: 650; }
 .walk-map-summary small { color: var(--ui-muted); font-size: .75rem; }
 .walk-map-summary .ui-icon-button { width: 36px; height: 36px; border: 0; }
+
+/* First-visit prompt: compact, non-modal and clear of map controls. */
+.offline-map-prompt { position: absolute; top: .75rem; left: .75rem; z-index: 510; width: min(16rem, calc(100% - 4.5rem)); padding: .55rem .65rem; background: var(--ui-paper); color: var(--ui-ink); border: 1px solid var(--ui-border); border-radius: 8px; box-shadow: 0 2px 8px #0002; font-size: .8125rem; line-height: 1.4; }
+.offline-prompt-heading { display: flex; align-items: center; justify-content: space-between; gap: .25rem; }
+.offline-prompt-heading strong { font-size: .875rem; color: var(--ui-primary); }
+.offline-prompt-heading .ui-icon-button { width: 32px; height: 32px; border: 0; background: transparent; flex: none; }
+.offline-map-prompt p { margin: .15rem 0 .4rem; }
+.offline-prompt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+.offline-prompt-actions .ui-button { min-height: 36px; padding: .35rem .65rem; font-size: .8125rem; }
+.offline-prompt-actions small { color: var(--ui-muted); }
+.offline-prompt-progress progress { display: block; width: 100%; accent-color: var(--ui-primary); }
+@media (max-height:420px) and (orientation:landscape) { .offline-map-prompt { width: min(16rem,calc(100% - 7rem)); } }
+
+/* Center within the map pane, with clearance on both sides for map controls.
+   Auto margins keep centering independent of the entrance animation. */
+@media (min-width: 900px) {
+  .offline-map-prompt {
+    top: 1.25rem;
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    box-sizing: border-box;
+    width: min(400px, calc(100% - 8rem));
+    padding: .9rem 1rem;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+    font-size: .875rem;
+    line-height: 1.45;
+  }
+  .offline-prompt-heading strong { font-size: 1rem; }
+  .offline-map-prompt p { margin: .35rem 0 .6rem; }
+  .offline-prompt-actions .ui-button { min-height: 40px; padding: .45rem .8rem; font-size: .875rem; }
+}

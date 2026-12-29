@@ -34,7 +34,7 @@ export function MapLayers({ sites, filter, visited, onSelect, position, activeWa
       if (group.length > 1) {
         const center: Coordinates = [group.reduce((sum, item) => sum + item.coordinates.marker[0], 0) / group.length, group.reduce((sum, item) => sum + item.coordinates.marker[1], 0) / group.length];
         const label = `${group.length} heritage sites — zoom in`;
-        return <Marker key={`cluster-${group.map(item => item.id).join('-')}`} position={center} icon={clusterIcon(group.length)} title={label} alt={label} eventHandlers={{ click: () => map.setView(center, Math.min(16, zoom + 1)) }}><Tooltip>{label}</Tooltip></Marker>;
+        return <Marker key={`cluster-${group.map(item => item.id).join('-')}`} position={center} icon={clusterIcon(group.length)} title={label} alt={label} eventHandlers={{ click: () => map.setView(center, Math.min(16, zoom + 1), { animate: !window.matchMedia('(prefers-reduced-motion: reduce)').matches }) }}><Tooltip>{label}</Tooltip></Marker>;
       }
       const isVisited = visited.includes(site.id);
       const colors = siteColors(site.category, isVisited);

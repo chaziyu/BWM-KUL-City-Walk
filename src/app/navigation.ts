@@ -22,9 +22,18 @@ export function usePanelRoute() {
   const hash = useSyncExternalStore(subscribe, snapshot);
   return parsePanel(hash);
 }
-export function navigatePanel(panel: PanelRoute) {
+function changePanel(panel: PanelRoute, replace: boolean) {
   const hash = panelHash(panel);
   if (hash === window.location.hash) return;
-  window.history.pushState(null, '', window.location.pathname + window.location.search + hash);
+  const url = window.location.pathname + window.location.search + hash;
+  if (replace) window.history.replaceState(null, '', url);
+  else window.history.pushState({ heritagePanel: true }, '', url);
   window.dispatchEvent(new PopStateEvent('popstate'));
+}
+
+export function navigatePanel(panel: PanelRoute) { changePanel(panel, false); }
+export function replacePanel(panel: PanelRoute) { changePanel(panel, true); }
+export function dismissHelp() {
+  if (window.history.state?.heritagePanel === true) window.history.back();
+  else replacePanel(null);
 }

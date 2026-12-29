@@ -8,28 +8,40 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Use Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version: 20.19.0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
           cache: npm
-
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
-
-      - name: Verify application
-        run: npm run check
-
-      - name: Install Playwright Chromium and WebKit
+          cache-dependency-path: package-lock.json
+      - run: npm ci --prefer-offline --no-audit --no-fund
+      - name: Dependency security audit
+        run: npm audit --audit-level=high
+      - run: npm run check
+      - name: Identify browser cache platform
+        id: browser-platform
+        shell: bash
+        run: |
+          . /etc/os-release
+          echo "version=${ID}-${VERSION_ID}" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.browser-platform.outputs.version }}-${{ hashFiles('node_modules/playwright-core/browsers.json') }}
+      # The hosted runner is fresh each time. Install system libraries even
+      # on a cache hit; Playwright skips browser downloads already present.
+      - name: Ensure Playwright browsers and system dependencies
         run: npx playwright install --with-deps chromium webkit
-
-      - name: Browser smoke tests
-        run: npx playwright test --project=chromium --project='Mobile Chrome' --project='Mobile Safari'
+      - run: npm run test:browser

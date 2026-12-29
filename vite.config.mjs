@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react()],
+  worker: { format: 'es' },
   build: {
     sourcemap: process.env.ENABLE_SOURCEMAPS === 'true',
   },
