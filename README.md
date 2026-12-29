@@ -23,7 +23,13 @@ npm run dev
 npm run check
 npm run test:browser
 ```
-Deploy the Vite build to Vercel; no API keys or backend are required. Remove obsolete production environment secrets and disable the retired Apps Script integration separately if no other system uses it.
+Deploy the Vite build to Cloudflare Workers Static Assets; no API keys or backend are required. Vercel remains a rollback option. Remove obsolete production environment secrets and disable the retired Apps Script integration separately if no other system uses it.
+
+## Cloudflare deployment
+
+For the existing GitHub-connected Cloudflare Workers project, use production branch `main`, build command `npm run build`, and deploy command `npx wrangler deploy`. Set the dashboard build Node version to 26 (matching `.node-version`). The Worker name must match `wrangler.jsonc` (`bwm-kul-city-walk`); adjust the config if your imported project's name differs. The build outputs `dist/` and uses no Worker script or paid bindings. Security and cache headers are copied from `public/_headers`. For a Cloudflare Pages project instead, select Vite and output directory `dist`; no deploy command is needed.
+
+The build generates a content-versioned service worker precache from the final Vite assets. Updates activate when old tabs close; catalogue data is available offline after successful precaching, and visited-site images are cached on demand (up to 64). Third-party map tiles are never precached. Existing progress stays origin-scoped; changing domains does not migrate it.
 
 ## Lightweight local hosting (Windows)
 Double-click `Start Local.bat`. It installs build dependencies if missing, builds the latest source, then starts a dependency-free Node.js HTTP server and opens http://127.0.0.1:4174/ once listening. Keep the console open; Ctrl+C stops it.
