@@ -90,12 +90,11 @@ export function App() {
       </div>
     </main>
     {(notice || progress.storageError) && <div className="public-status" role="status">{progress.storageError ? 'Progress could not be saved on this device.' : notice}<button type="button" aria-label="Dismiss notice" onClick={() => setNotice('')}>×</button></div>}
-    {panel?.kind === 'help' && <Dialog id="helpModal" titleId="helpTitle" title="About this walk" panelClass="passport-panel" closeId="closeHelpModal" closeLabel="Close help" onClose={close}>
-      <p className="ui-copy">Choose a site on the map or in Explore, follow a curated Story Walk, and mark places you visit. Progress stays on this device.</p>
-      <p className="ui-copy">Location is optional. Map tiles and external directions need internet access; previously cached content may be available offline.</p>
-      <section className="reading-section"><h3>Reading size</h3><div className="reading-size"><button id="btnUIScaleDown" className="ui-icon-button" type="button" aria-label="Decrease text size" disabled={scale <= 90} onClick={() => setScale(Math.max(90, scale - 10))}><Icon name="minus" /></button><span>{scale}%</span><button id="btnUIScaleUp" className="ui-icon-button" type="button" aria-label="Increase text size" disabled={scale >= 120} onClick={() => setScale(Math.min(120, scale + 10))}><Icon name="plus" /></button></div></section>
+    {panel?.kind === 'help' && <Dialog id="helpModal" titleId="helpTitle" title="Help &amp; settings" panelClass="help-panel" closeId="closeHelpModal" closeLabel="Close help" onClose={close}>
+      <section className="help-intro"><p>Explore heritage sites, follow a walk and mark your visits.</p><p className="ui-copy">Progress stays on this device. GPS is optional. Maps and directions need internet access.</p></section>
+      <section className="reading-section"><h3>Text size</h3><div className="reading-size"><button id="btnUIScaleDown" className="ui-icon-button" type="button" aria-label="Decrease text size" disabled={scale <= 90} onClick={() => setScale(Math.max(90, scale - 10))}><Icon name="minus" /></button><span>{scale}%</span><button id="btnUIScaleUp" className="ui-icon-button" type="button" aria-label="Increase text size" disabled={scale >= 120} onClick={() => setScale(Math.min(120, scale + 10))}><Icon name="plus" /></button></div></section>
       {install && <button id="installAppBtn" className="ui-button ui-button--secondary" type="button" onClick={() => { void install.prompt().catch(() => setNotice('Use the browser menu to install the app.')); setInstall(null); }}>Install app</button>}
-      <p className="ui-copy">Independent student-originated prototype prepared for Badan Warisan Malaysia; not an official BWM service. Heritage materials and branding remain subject to their owners' permissions.</p>
+      <footer className="help-credit">Student project for Badan Warisan Malaysia. Not an official BWM service. Content rights belong to their respective owners.</footer>
     </Dialog>}
   </div>;
 }
