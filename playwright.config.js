@@ -6,9 +6,9 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
-  reporter: 'html',
+  reporter: process.env.CI ? 'line' : 'html',
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: 'http://127.0.0.1:4174',
     trace: 'on-first-retry',
   },
   projects: [
@@ -26,8 +26,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run build && npm run preview',
-    url: 'http://localhost:4173',
+    command: process.env.CI ? 'node scripts/serve-local.js' : 'npm run build && node scripts/serve-local.js',
+    url: 'http://127.0.0.1:4174',
     reuseExistingServer: !process.env.CI,
+    env: { BWM_LOCAL_PORT: '4174' },
   },
 });
