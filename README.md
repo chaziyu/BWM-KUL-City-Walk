@@ -3,7 +3,7 @@
 A free, public, mobile-first React and TypeScript heritage walking PWA for Kuala Lumpur. Independent student-originated prototype prepared for Badan Warisan Malaysia; not an official BWM-operated service. No license is declared: confirm permission before redistributing heritage content, branding or imagery.
 
 ## Features
-- Interactive Leaflet map with OpenStreetMap standard tiles, site details and optional location.
+- Interactive Leaflet map with a MapLibre/OpenFreeMap vector basemap and OpenStreetMap raster fallback, site details and optional location.
 - Short visitor guides for all 24 sites, with original historical text available on demand.
 - Zoom-aware markers and low-zoom groups for nearby sites.
 - Responsive exploration sidebar on desktop and three-section mobile navigation.
@@ -23,14 +23,22 @@ npm run dev
 npm run check
 npm run test:browser
 ```
-Deploy the Vite build to Vercel; no API keys or backend are required. Remove obsolete production environment secrets and disable the retired Apps Script integration separately if no other system uses it.
+Deploy the Vite build to Cloudflare Workers Static Assets; no external AI API key is required. Vercel remains a static-only rollback option. Remove obsolete production environment secrets and disable the retired Apps Script integration separately if no other system uses it.
+
+## Cloudflare deployment
+
+For the existing GitHub-connected Cloudflare Workers project, use production branch `main`, build command `npm run build`, and deploy command `npx wrangler deploy`. Set the dashboard build Node version to 26 (matching `.node-version`). The Worker name must match `wrangler.jsonc` (`bwm-kul-city-walk`); adjust the config if your imported project's name differs. The build outputs `dist/` and uses an asset-first Worker with the native AI binding. Public inference is disabled. Security and cache headers are copied from `public/_headers`. A Cloudflare Pages project can still host the static build but will not expose the Worker AI endpoints.
+
+Check `/api/ai/status` after deployment: `bound: true` confirms the AI binding is available without consuming inference quota. For an optional private smoke test, set a random secret of at least 32 characters named `AI_TEST_TOKEN` under Worker Variables and Secrets, then send `POST /api/ai/smoke-test` with the secret in the Authorization Bearer header. It runs one fixed, capped Qwen inference; never expose the secret in frontend code or logs. The public AI guide remains disabled until grounding, rate limits and quota/abuse controls are ready.
+
+The build generates a content-versioned service worker precache from the final Vite assets. Updates activate when old tabs close; catalogue data is available offline after successful precaching, and visited-site images are cached on demand (up to 64). Third-party map tiles are never precached. Existing progress stays origin-scoped; changing domains does not migrate it.
 
 ## Lightweight local hosting (Windows)
 Double-click `Start Local.bat`. It installs build dependencies if missing, builds the latest source, then starts a dependency-free Node.js HTTP server and opens http://127.0.0.1:4174/ once listening. Keep the console open; Ctrl+C stops it.
 
 For a previously built `dist/`, run `"Start Local.bat" --reuse` to skip npm and Vite entirely. From any platform, run `node scripts/serve-local.js` after building. Optional: set `BWM_LOCAL_PORT` before launch (default 4174). Keep the same port to preserve the browser's origin-scoped progress. The server binds only to loopback and serves only build output; it is not a LAN or production server. No Vercel CLI, database or API keys required.
 
-The default basemap requires no API key for low-traffic interactive use, subject to the [OSM tile policy](https://operations.osmfoundation.org/policies/tiles/). Do not bulk download or precache tiles; use an alternative provider if traffic grows.
+The default [OpenFreeMap](https://openfreemap.org/) vector basemap requires no API key. Leaflet retains an OSM raster fallback for failed vector initialization or WebGL loss; the fallback is subject to the [OSM tile policy](https://operations.osmfoundation.org/policies/tiles/). Do not bulk download or precache third-party tiles.
 
 ## Architecture
 See [ARCHITECTURE.md](ARCHITECTURE.md). Heritage records and curated walks live under data/; run npm run validate:data after content edits. Map attribution: OpenStreetMap contributors. Heritage materials: Badan Warisan Malaysia context and original project brief.

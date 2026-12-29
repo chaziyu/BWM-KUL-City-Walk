@@ -6,6 +6,12 @@ describe('public CSP', () => {
   it('permits configured tiles and rejects injected scripts and frames', () => {
     expect(BASEMAP_URL).toContain('tile.openstreetmap.org');
     expect(csp).toContain('https://tile.openstreetmap.org');
+    expect(csp).toContain('https://tiles.openfreemap.org');
+    expect(csp).toContain("worker-src 'self' blob:");
+    const cloudflare = fs.readFileSync('public/_headers', 'utf8');
+    expect(cloudflare).toContain(`Content-Security-Policy: ${csp}`);
+    expect(cloudflare).toContain('Cache-Control: public, max-age=31536000, immutable');
+    expect(cloudflare).toContain('/sw.js\n  Cache-Control: no-cache');
     expect(csp).toContain("script-src 'self'");
     expect(csp).toContain("frame-src 'none'");
     expect(csp).not.toContain("'unsafe-eval'");

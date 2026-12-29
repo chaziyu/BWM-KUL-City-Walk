@@ -1,78 +1,52 @@
 /* global self, caches */
-const CACHE_VERSION = 'bwm-kul-shell-v13';
-const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/images/pwa/icon-192.png',
-  '/images/pwa/icon-512.png',
-];
+const CACHE_PREFIX = 'bwm-kul-shell-';
+const CACHE_VERSION = CACHE_PREFIX + '__PRECACHE_VERSION__';
+const IMAGE_CACHE = CACHE_VERSION + '-images';
+const APP_SHELL = /* __PRECACHE_ASSETS__ */ [];
+const MAX_IMAGES = 64;
 
-async function precacheShell() {
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE_VERSION).then(cache => cache.addAll(APP_SHELL)));
+  // Do not skipWaiting: old tabs retain their matching HTML and hashed assets.
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys
+    .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_VERSION && key !== IMAGE_CACHE)
+    .map(key => caches.delete(key)))).then(() => self.clients.claim()));
+});
+
+async function shellResponse(request) {
   const cache = await caches.open(CACHE_VERSION);
-  await cache.addAll(APP_SHELL);
-
-  try {
-    const response = await fetch('/index.html');
-    const html = await response.text();
-    const assetPaths = [...html.matchAll(/(?:src|href)=["'](\/assets\/[^"'?#]+[^"']*)["']/g)]
-      .map((match) => match[1]);
-
-    if (assetPaths.length) {
-      await cache.addAll([...new Set(assetPaths)]);
-    }
-  } catch {
-    // Runtime caching still captures same-origin assets after the worker takes control.
-  }
+  return (await cache.match(request)) || fetch(request);
 }
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    precacheShell().then(() => self.skipWaiting()),
-  );
-});
+async function imageResponse(request) {
+  const cache = await caches.open(IMAGE_CACHE);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok && response.type === 'basic') {
+    try {
+      await cache.put(request, response.clone());
+      const keys = await cache.keys();
+      await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_IMAGES)).map(key => cache.delete(key)));
+    } catch { /* Storage quota must not prevent rendering. */ }
+  }
+  return response;
+}
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((key) => key.startsWith('bwm-kul-shell-') && key !== CACHE_VERSION).map((key) => caches.delete(key)),
-      ))
-      .then(() => self.clients.claim()),
-  );
-});
-
-self.addEventListener('fetch', (event) => {
+self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
-
   const url = new URL(request.url);
+  // Never intercept third-party tiles or future Worker API requests.
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
-
-  if (request.mode === 'navigate') {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const copy = response.clone();
-          if (response.ok) event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.put('/index.html', copy)));
-          return response;
-        })
-        .catch(async () => (await caches.match('/index.html')) || Response.error()),
-    );
-    return;
+  if (request.mode === 'navigate' && (url.pathname === '/' || url.pathname === '/index.html')) {
+    event.respondWith(shellResponse('/index.html'));
+  } else if (APP_SHELL.includes(url.pathname)) {
+    event.respondWith(shellResponse(url.pathname));
+  } else if (url.pathname.startsWith('/images/sites/')) {
+    event.respondWith(imageResponse(request));
   }
-
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-
-      return fetch(request).then((response) => {
-        if (response.ok && response.type === 'basic') {
-          const copy = response.clone();
-          event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy)));
-        }
-        return response;
-      });
-    }),
-  );
 });

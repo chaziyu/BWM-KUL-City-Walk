@@ -1,7 +1,8 @@
 import { Buffer } from 'node:buffer';
 import { test, expect } from '@playwright/test';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=', 'base64');
-test('loads OpenStreetMap tiles without a session', async ({ page }) => {
+test('falls back to OpenStreetMap tiles without a session', async ({ page }) => {
+  await page.route('https://tiles.openfreemap.org/**', route => route.abort());
   await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
   await page.goto('/');
   await expect(page.locator('.leaflet-control-attribution')).toContainText('OpenStreetMap');
@@ -11,6 +12,7 @@ test('loads OpenStreetMap tiles without a session', async ({ page }) => {
 });
 
 test('map markers scale at each zoom and nearby sites group at low zoom', async ({ page }) => {
+  await page.route('https://tiles.openfreemap.org/**', route => route.abort());
   await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
   await page.goto('/');
   const pin = page.locator('.heritage-marker-wrapper').first();
@@ -28,9 +30,30 @@ test('map markers scale at each zoom and nearby sites group at low zoom', async 
   await expect(page.locator('.heritage-cluster').first()).toBeVisible();
 });
 test('failed tiles do not prevent browsing sites', async ({ page }) => {
+  await page.route('https://tiles.openfreemap.org/**', route => route.abort());
   await page.route('https://tile.openstreetmap.org/**', route => route.abort());
   await page.goto('/');
   await expect(page.getByText('Map tiles are unavailable. You can still explore sites.')).toBeVisible();
   await page.locator('#btnSearch').click();
   await expect(page.locator('#siteSearchResults button').first()).toBeVisible();
+});
+
+
+test('uses the OpenFreeMap style when WebGL is available', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'WebGL availability varies across CI browser engines');
+  await page.route('https://tiles.openfreemap.org/styles/liberty', route => route.fulfill({
+    status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' },
+    body: JSON.stringify({ version: 8, sources: {}, layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#e9ece5' } }] }),
+  }));
+  await page.goto('/');
+  const supported = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return !!gl;
+  });
+  test.skip(!supported, 'CI runner has no WebGL2');
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+  await expect(page.locator('.map-view')).toHaveAttribute('data-basemap', 'vector');
+  await expect(page.locator('.leaflet-control-attribution')).toContainText('OpenFreeMap');
 });
