@@ -16,7 +16,7 @@ A free, public, mobile-first React and TypeScript heritage walking PWA for Kuala
 No login, accounts, event passkeys, device registration, admin dashboard, or paid AI requests. Existing quiz and check-in progress is migrated into a single local record. The previous grounded Gemini implementation and retired AI-only catalogue prompts are available in Git history; public AI may return after safe budget and abuse controls are implemented.
 
 ## Development
-Use Node matching .node-version and npm.
+Use Node.js 26 LTS matching `.node-version` and npm. CI builds once and runs desktop Chromium, mobile Chromium and mobile WebKit against the same dependency-free static server as the Windows launcher. Dependabot groups weekly npm and GitHub Actions updates; review major upgrades before merging.
 ```sh
 npm ci
 npm run dev

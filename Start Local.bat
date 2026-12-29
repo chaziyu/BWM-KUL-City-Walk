@@ -16,6 +16,12 @@ if /i "%~1"=="--reuse" (
   goto :serve
 )
 
+node -e "if (process.versions.node.split('.')[0] !== '26') process.exit(1)"
+if errorlevel 1 (
+  echo Node.js 26 LTS is required to build the app. See .node-version.
+  goto :failed
+)
+
 where npm >nul 2>nul
 if errorlevel 1 (
   echo npm is required to build the app.
