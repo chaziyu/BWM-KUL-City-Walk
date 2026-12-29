@@ -29,7 +29,7 @@ function generatePrecache(root = path.resolve(__dirname, '../dist')) {
   const version = hash.digest('hex').slice(0, 20);
   const output = template
     .replace('__PRECACHE_VERSION__', version)
-    .replace('/* __PRECACHE_ASSETS__ */ []', JSON.stringify(assets.map(file => '/' + file.split('/').map(encodeURIComponent).join('/'))));
+    .replace('/* __PRECACHE_ASSETS__ */ []', JSON.stringify(assets.map(file => file === 'index.html' ? '/' : '/' + file.split('/').map(encodeURIComponent).join('/'))));
   if (output === template || output.includes('__PRECACHE_')) throw new Error('Missing precache template markers.');
   fs.writeFileSync(templatePath, output);
   return { version, assets };

@@ -7,7 +7,8 @@ const MAX_IMAGES = 64;
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_VERSION).then(cache => cache.addAll(APP_SHELL)));
-  // Do not skipWaiting: old tabs retain their matching HTML and hashed assets.
+  // Recovery release: activate immediately to replace the old redirected HTML shell.
+  event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener('activate', event => {
@@ -19,6 +20,14 @@ self.addEventListener('activate', event => {
 async function shellResponse(request) {
   const cache = await caches.open(CACHE_VERSION);
   return (await cache.match(request)) || fetch(request);
+}
+
+async function navigationResponse(request) {
+  const cache = await caches.open(CACHE_VERSION);
+  const cached = await cache.match('/');
+  // A followed redirect is not a valid response to a navigation in manual redirect mode.
+  if (cached && !cached.redirected) return cached;
+  return fetch(request);
 }
 
 async function imageResponse(request) {
@@ -43,7 +52,7 @@ self.addEventListener('fetch', event => {
   // Never intercept third-party tiles or future Worker API requests.
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
   if (request.mode === 'navigate' && (url.pathname === '/' || url.pathname === '/index.html')) {
-    event.respondWith(shellResponse('/index.html'));
+    event.respondWith(navigationResponse(request));
   } else if (APP_SHELL.includes(url.pathname)) {
     event.respondWith(shellResponse(url.pathname));
   } else if (url.pathname.startsWith('/images/sites/')) {

@@ -24,6 +24,8 @@ describe('build-generated PWA precache', () => {
       const worker = readFileSync(join(root, 'sw.js'), 'utf8');
       expect(worker).toContain(first.version);
       expect(worker).toContain('/assets/sites.json');
+      expect(worker).toContain('["/assets/app.js","/assets/sites.json","/"]');
+      expect(worker).not.toContain('"/index.html"]');
       expect(worker).not.toContain('__PRECACHE_');
       writeFileSync(join(root, 'sw.js'), template);
       writeFileSync(join(root, 'assets/sites.json'), '[1]');
