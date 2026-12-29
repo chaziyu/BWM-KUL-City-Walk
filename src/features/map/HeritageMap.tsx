@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { MapContainer, TileLayer, useMap } from 'react-leaflet';
 import type { Map as LeafletMap } from 'leaflet';
 import { DEFAULT_CENTER, ZOOM } from '../../config/app-config';
 import { BASEMAP_URL, BASEMAP_ATTRIBUTION } from './basemap';
+import { VectorBasemap } from './VectorBasemap';
 import { MapLayers } from './MapLayers';
 import { useLocation } from './useLocation';
 import { MapErrorBoundary } from './MapErrorBoundary';
@@ -32,18 +33,20 @@ export function HeritageMap({ sites, visited, filter, activeWalk, selectedSiteId
   const mapRef = useRef<LeafletMap>(null);
   const [attempt, setAttempt] = useState(0);
   const [tileFailed, setTileFailed] = useState(false);
+  const [basemap, setBasemap] = useState<'vector' | 'raster'>('vector');
+  const useRasterFallback = useCallback(() => setBasemap('raster'), []);
   const tileCounts = useRef({ ok: 0, error: 0 });
   const location = useLocation(onStatus);
-  function retry() { setTileFailed(false); setAttempt(value => value + 1); }
-  return <section className="map-view" aria-label="Heritage map">
+  function retry() { setTileFailed(false); setBasemap('vector'); setAttempt(value => value + 1); }
+  return <section className="map-view" aria-label="Heritage map" data-basemap={basemap}>
     <MapErrorBoundary key={attempt} onRetry={retry}>
       <MapContainer ref={mapRef} id="map" center={DEFAULT_CENTER} zoom={ZOOM} zoomControl={false} zoomAnimation={motionAllowed()} fadeAnimation={motionAllowed()} markerZoomAnimation={motionAllowed()} minZoom={14} maxZoom={20} maxBounds={[[3.13,101.67],[3.17,101.72]]} maxBoundsViscosity={1}>
-        <TileLayer className="heritage-basemap" url={BASEMAP_URL} attribution={BASEMAP_ATTRIBUTION} maxNativeZoom={19} maxZoom={20} eventHandlers={{
+        {basemap === 'vector' ? <VectorBasemap onFallback={useRasterFallback} /> : <TileLayer className="heritage-basemap" url={BASEMAP_URL} attribution={BASEMAP_ATTRIBUTION} maxNativeZoom={19} maxZoom={20} eventHandlers={{
           loading: () => { tileCounts.current = { ok: 0, error: 0 }; },
           tileload: () => { tileCounts.current.ok++; setTileFailed(false); },
           tileerror: () => { tileCounts.current.error++; },
           load: () => setTileFailed(tileCounts.current.error > 0 && tileCounts.current.ok === 0),
-        }} />
+        }} />}
         <MapResize />
         <FitWalk walk={activeWalk} />
         <MapLayers activeWalk={activeWalk} selectedSiteId={selectedSiteId} sites={sites} filter={filter} visited={visited} onSelect={onSelect} position={location.position} />
