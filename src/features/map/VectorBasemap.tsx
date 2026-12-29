@@ -7,14 +7,13 @@ export function VectorBasemap({ onFallback }: { onFallback: () => void }) {
   useEffect(() => {
     let disposed = false;
     let layer: ReturnType<typeof import('@maplibre/maplibre-gl-leaflet').maplibreGL> | undefined;
-    let timer: ReturnType<typeof setTimeout> | undefined;
     let canvas: HTMLCanvasElement | undefined;
     let loaded = false;
     const fallback = () => {
       if (!disposed) onFallback();
     };
-    const stopTimer = () => { if (timer !== undefined) clearTimeout(timer); };
-    timer = setTimeout(fallback, 8000);
+    const timer = setTimeout(fallback, 8000);
+    const stopTimer = () => clearTimeout(timer);
     void import('@maplibre/maplibre-gl-leaflet').then(({ maplibreGL }) => {
       if (disposed) return;
       layer = maplibreGL({
