@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { registerServiceWorker } from '../../src/services/pwa.js';
+import { registerServiceWorker } from '../../src/services/pwa';
 
 describe('PWA registration', () => {
   it('registers the same-origin service worker when enabled', async () => {

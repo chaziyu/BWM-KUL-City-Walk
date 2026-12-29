@@ -1,23 +1,23 @@
 {
-    "name": "BWM KUL City Walk",
-    "short_name": "BWM Walk",
-    "description": "Offline-capable heritage story walks through Kuala Lumpur",
-    "start_url": "/",
-    "display": "standalone",
-    "background_color": "#ffffff",
-    "theme_color": "#4F46E5",
-    "icons": [
-        {
-            "src": "images/pwa/icon-192.png",
-            "sizes": "192x192",
-            "type": "image/png"
-        },
-        {
-            "src": "images/pwa/icon-512.png",
-            "sizes": "512x512",
-            "type": "image/png"
-        }
-    ],
-    "id": "/",
-    "scope": "/"
+  "name": "KL Heritage Walk",
+  "short_name": "Heritage Walk",
+  "description": "Discover Kuala Lumpur's heritage sites and self-guided Story Walks.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f2ea",
+  "theme_color": "#f5f2ea",
+  "icons": [
+    {
+      "src": "images/pwa/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "images/pwa/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "id": "/",
+  "scope": "/"
 }
