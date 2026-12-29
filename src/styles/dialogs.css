@@ -100,3 +100,10 @@
 .help-intro .ui-copy { margin-top: .5rem; }
 .help-panel .reading-size { gap: .75rem; }
 .help-credit { border-top: 1px solid var(--ui-border); padding-top: .75rem; margin-top: .5rem; font-size: .8125rem; line-height: 1.5; color: var(--ui-muted); }
+
+.ai-guide summary { color: var(--ui-primary); }
+.ai-guide__body { display: grid; gap: .65rem; margin-top: .75rem; }
+.ai-guide__body .ui-field-label { margin: 0; }
+.ai-guide__answer { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9375rem; line-height: 1.7; }
+.ai-verification { max-width: 100%; min-width: 0; overflow: hidden; }
+.ai-guide .visit-note { margin: 0; }

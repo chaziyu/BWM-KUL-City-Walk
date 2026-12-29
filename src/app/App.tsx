@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { LANGUAGES, useLanguage, type Language } from '../services/language';
 import type { HeritageSite, SiteCategory, TrailPlan } from '../types/domain';
 import { Icon } from '../components/ui/Icon';
 import { getProgress } from '../features/progress/progress';
@@ -19,6 +20,7 @@ function readScale() {
   try { const value = Number(localStorage.getItem(SCALE_KEY) || 100); return Number.isFinite(value) ? Math.max(90, Math.min(120, value)) : 100; } catch { return 100; }
 }
 export function App() {
+  const { language, setLanguage, t } = useLanguage();
   const [sites, setSites] = useState<HeritageSite[]>([]);
   const panel = usePanelRoute();
   const desktop = useDesktopLayout();
@@ -69,19 +71,19 @@ export function App() {
   const { count, total } = getProgress(sites, progress.visited);
   return <div className={`app-frame${sidebarOpen ? " sidebar-open" : ""}`}>
     <header className="app-header">
-      <div className="header-brand"><span className="brand-mark"><Icon name="heritage" /></span><div><h1>KL Heritage Walk</h1><p>Every street has a story</p></div></div>
+      <div className="header-brand"><span className="brand-mark"><Icon name="heritage" /></span><div><h1>{t("KL Heritage Walk")}</h1><p>{t("Every street has a story")}</p></div></div>
       <div id="filterTabs" className="map-filter-tabs" role="group" aria-label="Filter heritage sites">
-        <button id="tabMustVisit" className="map-filter-tab" type="button" aria-pressed={!activeWalk && filter === 'must_visit'} onClick={() => chooseFilter('must_visit')}>Must visit</button>
-        <button id="tabRecommended" className="map-filter-tab" type="button" aria-pressed={!activeWalk && filter === 'recommended'} onClick={() => chooseFilter('recommended')}>Recommended</button>
+        <button id="tabMustVisit" className="map-filter-tab" type="button" aria-pressed={!activeWalk && filter === 'must_visit'} onClick={() => chooseFilter('must_visit')}>{t("Must visit")}</button>
+        <button id="tabRecommended" className="map-filter-tab" type="button" aria-pressed={!activeWalk && filter === 'recommended'} onClick={() => chooseFilter('recommended')}>{t("Recommended")}</button>
       </div>
-      <div className="header-actions"><button type="button" className="header-progress" aria-label={`My Walk, ${count} of ${total} visited`} onClick={() => openSection('progress')}><strong>{count}/{total}</strong><span> visited</span></button><button id="btnHelp" type="button" className="ui-icon-button header-help" aria-label="Help and preferences" onClick={() => navigatePanel({ kind: 'help' })}><Icon name="help" /></button></div>
+      <div className="header-actions"><button type="button" className="header-progress" aria-label={`My Walk, ${count} of ${total} visited`} onClick={() => openSection('progress')}><strong>{count}/{total}</strong><span> {t('visited')}</span></button><button id="btnHelp" type="button" className="ui-icon-button header-help" aria-label={t("Help and preferences")} onClick={() => navigatePanel({ kind: 'help' })}><Icon name="help" /></button></div>
     </header>
     <main className="exploration-workspace" aria-label="Heritage exploration">
       <aside className="exploration-sidebar" aria-label="Explore heritage">
         <nav className="map-action-dock" aria-label="Heritage walk">
-          <button id="btnSearch" className="map-action-button" type="button" aria-current={contentKind === 'search' || contentKind === 'site' || !contentKind ? 'page' : undefined} onClick={() => openSection('search')}><Icon name="sites" /><span>Explore</span></button>
-          <button id="btnTrails" className="map-action-button" type="button" aria-current={contentKind === 'trails' ? 'page' : undefined} onClick={() => openSection('trails')}><Icon name="walks" /><span>Walks</span></button>
-          <button id="btnPassport" className="map-action-button" type="button" aria-current={contentKind === 'progress' ? 'page' : undefined} onClick={() => openSection('progress')}><Icon name="progress" /><span>My Walk</span></button>
+          <button id="btnSearch" className="map-action-button" type="button" aria-current={contentKind === 'search' || contentKind === 'site' || !contentKind ? 'page' : undefined} onClick={() => openSection('search')}><Icon name="sites" /><span>{t("Explore")}</span></button>
+          <button id="btnTrails" className="map-action-button" type="button" aria-current={contentKind === 'trails' ? 'page' : undefined} onClick={() => openSection('trails')}><Icon name="walks" /><span>{t("Walks")}</span></button>
+          <button id="btnPassport" className="map-action-button" type="button" aria-current={contentKind === 'progress' ? 'page' : undefined} onClick={() => openSection('progress')}><Icon name="progress" /><span>{t("My Walk")}</span></button>
           {desktop && <button className="map-action-button sidebar-toggle" type="button" aria-label={sidebarOpen ? 'Collapse exploration sidebar' : 'Expand exploration sidebar'} aria-expanded={sidebarOpen} onClick={() => { if (sidebarOpen) close(); else openSection('search'); }}><Icon name="panel" /></button>}
         </nav>
         <div className="exploration-panel">
@@ -100,10 +102,11 @@ export function App() {
       </div>
     </main>
     {(notice || progress.storageError) && <div className="public-status" role="status">{progress.storageError ? 'Progress could not be saved on this device.' : notice}<button type="button" aria-label="Dismiss notice" onClick={() => setNotice('')}>×</button></div>}
-    {panel?.kind === 'help' && <Dialog id="helpModal" titleId="helpTitle" title="Help &amp; settings" panelClass="help-panel" closeId="closeHelpModal" closeLabel="Close help" onClose={dismissHelp}>
-      <section className="help-intro"><p>Explore heritage sites, follow a walk and mark your visits.</p><p className="ui-copy">Progress stays on this device. GPS is optional. Maps and directions need internet access.</p></section>
-      <section className="reading-section"><h3>Text size</h3><div className="reading-size"><button id="btnUIScaleDown" className="ui-icon-button" type="button" aria-label="Decrease text size" disabled={scale <= 90} onClick={() => setScale(Math.max(90, scale - 10))}><Icon name="minus" /></button><span>{scale}%</span><button id="btnUIScaleUp" className="ui-icon-button" type="button" aria-label="Increase text size" disabled={scale >= 120} onClick={() => setScale(Math.min(120, scale + 10))}><Icon name="plus" /></button></div></section>
-      {!standalone && install && <button id="installAppBtn" className="ui-button ui-button--secondary" type="button" onClick={() => { void install.prompt().catch(() => setNotice('Use the browser menu to install the app.')); setInstall(null); }}>Install app</button>}
+    {panel?.kind === 'help' && <Dialog id="helpModal" titleId="helpTitle" title={t("Help & settings")} panelClass="help-panel" closeId="closeHelpModal" closeLabel={t("Close help")} onClose={dismissHelp}>
+      <section className="help-intro"><p>{t("Explore heritage sites, follow a walk and mark your visits.")}</p><p className="ui-copy">{t("Progress stays on this device. GPS is optional. Maps and directions need internet access.")}</p></section>
+      <section className="reading-section"><label htmlFor="appLanguage" className="ui-field-label">{t('Language')}</label><select id="appLanguage" className="ui-field" value={language} onChange={event => setLanguage(event.target.value as Language)}>{LANGUAGES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></section>
+      <section className="reading-section"><h3>{t("Text size")}</h3><div className="reading-size"><button id="btnUIScaleDown" className="ui-icon-button" type="button" aria-label="Decrease text size" disabled={scale <= 90} onClick={() => setScale(Math.max(90, scale - 10))}><Icon name="minus" /></button><span>{scale}%</span><button id="btnUIScaleUp" className="ui-icon-button" type="button" aria-label="Increase text size" disabled={scale >= 120} onClick={() => setScale(Math.min(120, scale + 10))}><Icon name="plus" /></button></div></section>
+      {!standalone && install && <button id="installAppBtn" className="ui-button ui-button--secondary" type="button" onClick={() => { void install.prompt().catch(() => setNotice('Use the browser menu to install the app.')); setInstall(null); }}>{t("Install app")}</button>}
       {!standalone && !install && <p className="install-hint">Install from your browser menu. On iPhone, use Share → Add to Home Screen.</p>}
       <footer className="help-credit">Student project for Badan Warisan Malaysia. Not an official BWM service. Content rights belong to their respective owners.</footer>
     </Dialog>}
