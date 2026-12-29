@@ -30,10 +30,12 @@ test('map markers scale at each zoom and nearby sites group at low zoom', async 
   await expect(page.locator('.heritage-cluster').first()).toBeVisible();
 });
 test('failed tiles do not prevent browsing sites', async ({ page }) => {
-  await page.route('https://tiles.openfreemap.org/**', route => route.abort());
-  await page.route('https://tile.openstreetmap.org/**', route => route.abort());
+  // Explicit HTTP failures are deterministic across Chromium and WebKit.
+  await page.route('https://tiles.openfreemap.org/**', route => route.fulfill({ status: 503, headers: { 'Access-Control-Allow-Origin': '*' }, body: 'Unavailable' }));
+  await page.route('https://tile.openstreetmap.org/**', route => route.fulfill({ status: 503, body: 'Unavailable' }));
   await page.goto('/');
-  // Vector initialization can take its full 8-second watchdog before raster fallback.
+  // Wait for vector fallback and the bounded raster watchdog.
+  await expect(page.locator('.map-view')).toHaveAttribute('data-basemap', 'raster', { timeout: 10000 });
   await expect(page.getByText('Map tiles are unavailable. You can still explore sites.')).toBeVisible({ timeout: 15000 });
   await page.locator('#btnSearch').click();
   await expect(page.locator('#siteSearchResults button').first()).toBeVisible();

@@ -37,7 +37,14 @@ export function HeritageMap({ sites, visited, filter, activeWalk, selectedSiteId
   const useRasterFallback = useCallback(() => setBasemap('raster'), []);
   const tileCounts = useRef({ ok: 0, error: 0 });
   const location = useLocation(onStatus);
-  function retry() { setTileFailed(false); setBasemap('vector'); setAttempt(value => value + 1); }
+  useEffect(() => {
+    if (basemap !== 'raster') return;
+    // A browser may never finish a failed tile request or emit Leaflet's load event.
+    // Preserve catalogue access and show retry when no raster tile has loaded.
+    const timer = setTimeout(() => { if (tileCounts.current.ok === 0) setTileFailed(true); }, 5000);
+    return () => clearTimeout(timer);
+  }, [basemap, attempt]);
+  function retry() { tileCounts.current = { ok: 0, error: 0 }; setTileFailed(false); setBasemap('vector'); setAttempt(value => value + 1); }
   return <section className="map-view" aria-label="Heritage map" data-basemap={basemap}>
     <MapErrorBoundary key={attempt} onRetry={retry}>
       <MapContainer ref={mapRef} id="map" center={DEFAULT_CENTER} zoom={ZOOM} zoomControl={false} zoomAnimation={motionAllowed()} fadeAnimation={motionAllowed()} markerZoomAnimation={motionAllowed()} minZoom={14} maxZoom={20} maxBounds={[[3.13,101.67],[3.17,101.72]]} maxBoundsViscosity={1}>
