@@ -95,3 +95,8 @@
 .walk-progress-summary progress { display: block; width: 100%; height: 6px; accent-color: var(--ui-primary); margin: .7rem 0; }
 .public-visit-state svg { width: 14px; height: 14px; }
 @media (max-width:540px) { .site-sheet.public-dialog { max-height: min(90dvh,calc(100dvh - env(safe-area-inset-top) - .5rem)); } }
+
+.help-intro { margin-bottom: 1rem; font-size: .9375rem; line-height: 1.55; }
+.help-intro .ui-copy { margin-top: .5rem; }
+.help-panel .reading-size { gap: .75rem; }
+.help-credit { border-top: 1px solid var(--ui-border); padding-top: .75rem; margin-top: .5rem; font-size: .8125rem; line-height: 1.5; color: var(--ui-muted); }
