@@ -26,12 +26,15 @@ test('map, navigation and dialog do not overlap at mobile or desktop widths', as
   await page.goto('/');
   for (const size of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 1280, height: 800 }, { width: 812, height: 375 }]) {
     await page.setViewportSize(size);
+    await expect(page.locator('.sidebar-toggle')).toHaveCount(size.width >= 900 ? 1 : 0);
     const map = await page.locator('#map').boundingBox();
     const dock = await page.locator('.map-action-dock').boundingBox();
     if (size.width >= 900) expect(dock.x + dock.width).toBeLessThanOrEqual(map.x + 1);
     else expect(map.y + map.height).toBeLessThanOrEqual(dock.y + 1);
     expect(dock.y + dock.height).toBeLessThanOrEqual(size.height + 1);
-    await page.locator('#btnSearch').click();
+    // Closing desktop details restores the catalogue route. After resizing,
+    // that same route can already be an open mobile modal, blocking the dock.
+    if (!await page.locator('#searchModal').isVisible()) await page.locator('#btnSearch').click();
     await expect(page.locator('#siteSearchResults button').first()).toBeVisible();
     await page.locator('#siteSearchResults button').first().click();
     const dialog = page.locator('#siteModal');
