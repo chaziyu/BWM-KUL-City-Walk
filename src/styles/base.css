@@ -55,7 +55,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; transition-duration: .001ms !important; } }
 
 .brand-mark { display: grid; place-items: center; width: 36px; height: 36px; flex: none; color: var(--ui-primary); border-right: 1px solid var(--ui-border); padding-right: .5rem; }
-.brand-mark svg { width: 26px; height: 26px; }
+.brand-mark img { width: 30px; height: 30px; object-fit: contain; display: block; }
 .header-actions { grid-area: actions; justify-self: end; display: flex; align-items: center; gap: .5rem; }
 .header-help { border: 0; background: transparent; }
 .exploration-workspace { display: grid; grid-template-rows: minmax(0,1fr) auto; grid-template-areas: 'map' 'navigation'; min-height: 0; min-width: 0; overflow: hidden; }
@@ -63,9 +63,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .map-region { grid-area: map; position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 .map-action-button[aria-current='page'] { background: #e6e9df; color: var(--ui-primary); font-weight: 650; }
 @media (max-width:720px) {
-  .header-progress span, .brand-mark { display: none; }
+  .header-progress span { display: none; }
+  .brand-mark { width: 30px; height: 30px; border: 0; padding: 0; }
+  .brand-mark img { width: 28px; height: 28px; }
   .header-actions { gap: .15rem; }
-  .app-header h1 { font-size: 1.125rem; }
+  .app-header h1 { font-size: clamp(.9rem, 4.2vw, 1.125rem); }
+  .header-brand { gap: .4rem; }
 }
 @media (min-width:900px) {
   .exploration-workspace { grid-template-columns: 76px minmax(0,1fr); grid-template-rows: minmax(0,1fr); grid-template-areas: 'sidebar map'; }

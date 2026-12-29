@@ -41,3 +41,20 @@ test('Help returns to the previous desktop panel and honors reduced motion', asy
   await expect(help).toBeHidden();
   await expect(page.locator('#trailModal')).toBeVisible();
 });
+
+
+test('BWM emblem is shown in the mobile header and sheet uses native motion', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const logo = page.locator('.brand-mark img');
+  await expect(logo).toBeVisible();
+  await expect(logo).toHaveAttribute('src', '/images/pwa/bwm-logo.png');
+  expect(await logo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  await page.locator('#btnSearch').click();
+  const sheet = page.locator('#searchModal');
+  await expect(sheet).toBeVisible();
+  await expect(sheet).toHaveCSS('animation-name', 'sheet-enter');
+  await page.locator('#closeSearchModal').click();
+  await expect(sheet).toBeHidden();
+});

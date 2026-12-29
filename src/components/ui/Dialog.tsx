@@ -7,7 +7,7 @@ interface Props {
   panelClass: string; closeId: string; closeLabel: string;
   onClose: () => void; children: ReactNode;
 }
-const CLOSE_FALLBACK_MS = 250;
+const CLOSE_FALLBACK_MS = 330;
 export function Dialog({ id, titleId, title, subtitle, panelClass, closeId, closeLabel, onClose, children }: Props) {
   const inline = useContext(InlinePanelContext);
   const ref = useRef<HTMLDialogElement>(null);
@@ -61,7 +61,9 @@ export function Dialog({ id, titleId, title, subtitle, panelClass, closeId, clos
   function moveDrag(event: PointerEvent<HTMLDivElement>) {
     const start = drag.current;
     if (!start || start.id !== event.pointerId) return;
-    ref.current?.style.setProperty('--sheet-drag-y', Math.min(180, Math.max(0, event.clientY - start.y)) + 'px');
+    const distance = Math.max(0, event.clientY - start.y);
+    ref.current?.style.setProperty('--sheet-drag-y', Math.min(240, distance) + 'px');
+    ref.current?.style.setProperty('--sheet-backdrop-opacity', String(Math.max(.2, 1 - distance / 280)));
   }
   function endDrag(event: PointerEvent<HTMLDivElement>, cancelled = false) {
     const start = drag.current;
@@ -70,6 +72,7 @@ export function Dialog({ id, titleId, title, subtitle, panelClass, closeId, clos
     ref.current?.removeAttribute('data-dragging');
     if (!cancelled && event.clientY - start.y >= 64) requestClose();
     else ref.current?.style.removeProperty('--sheet-drag-y');
+    ref.current?.style.removeProperty('--sheet-backdrop-opacity');
   }
 
   const content = <>
@@ -85,7 +88,7 @@ export function Dialog({ id, titleId, title, subtitle, panelClass, closeId, clos
   if (inline) return <section id={id} className={`inline-panel ${panelClass}`} aria-labelledby={titleId}>{content}</section>;
   return <dialog ref={ref} id={id} className={`public-dialog ${panelClass}`} aria-labelledby={titleId}
     data-closing={closing ? 'true' : undefined}
-    onAnimationEnd={event => { if (event.target === event.currentTarget && event.animationName === 'panel-exit') finishClose(); }}
+    onAnimationEnd={event => { if (event.target === event.currentTarget && (event.animationName === 'panel-exit' || event.animationName === 'sheet-exit')) finishClose(); }}
     onCancel={event => { event.preventDefault(); requestClose(); }}
     onClick={event => {
       if (event.target !== event.currentTarget) return;
