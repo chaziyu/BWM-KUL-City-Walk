@@ -9,6 +9,8 @@ import { MapErrorBoundary } from './MapErrorBoundary';
 import type { HeritageSite, SiteCategory, TrailPlan } from '../../types/domain';
 import { Icon } from '../../components/ui/Icon';
 
+function motionAllowed() { return !window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
 function MapResize() {
   const map = useMap();
   useEffect(() => {
@@ -35,7 +37,7 @@ export function HeritageMap({ sites, visited, filter, activeWalk, selectedSiteId
   function retry() { setTileFailed(false); setAttempt(value => value + 1); }
   return <section className="map-view" aria-label="Heritage map">
     <MapErrorBoundary key={attempt} onRetry={retry}>
-      <MapContainer ref={mapRef} id="map" center={DEFAULT_CENTER} zoom={ZOOM} zoomControl={false} minZoom={14} maxZoom={20} maxBounds={[[3.13,101.67],[3.17,101.72]]} maxBoundsViscosity={1}>
+      <MapContainer ref={mapRef} id="map" center={DEFAULT_CENTER} zoom={ZOOM} zoomControl={false} zoomAnimation={motionAllowed()} fadeAnimation={motionAllowed()} markerZoomAnimation={motionAllowed()} minZoom={14} maxZoom={20} maxBounds={[[3.13,101.67],[3.17,101.72]]} maxBoundsViscosity={1}>
         <TileLayer className="heritage-basemap" url={BASEMAP_URL} attribution={BASEMAP_ATTRIBUTION} maxNativeZoom={19} maxZoom={20} eventHandlers={{
           loading: () => { tileCounts.current = { ok: 0, error: 0 }; },
           tileload: () => { tileCounts.current.ok++; setTileFailed(false); },
@@ -48,9 +50,9 @@ export function HeritageMap({ sites, visited, filter, activeWalk, selectedSiteId
       </MapContainer>
     </MapErrorBoundary>
     <div id="mapUtilityRail" className="map-utility-rail" role="group" aria-label="Map controls">
-      <button id="btnMapZoomIn" className="ui-icon-button map-utility-button" type="button" aria-label="Zoom in" onClick={() => mapRef.current?.zoomIn()}><Icon name="plus" /></button>
-      <button id="btnMapZoomOut" className="ui-icon-button map-utility-button" type="button" aria-label="Zoom out" onClick={() => mapRef.current?.zoomOut()}><Icon name="minus" /></button>
-      <button id="btnRecenter" className="ui-icon-button map-utility-button" type="button" aria-label="Recenter map" onClick={() => mapRef.current?.setView(DEFAULT_CENTER, ZOOM)}><Icon name="recenter" /></button>
+      <button id="btnMapZoomIn" className="ui-icon-button map-utility-button" type="button" aria-label="Zoom in" onClick={() => mapRef.current?.zoomIn(1, { animate: motionAllowed() })}><Icon name="plus" /></button>
+      <button id="btnMapZoomOut" className="ui-icon-button map-utility-button" type="button" aria-label="Zoom out" onClick={() => mapRef.current?.zoomOut(1, { animate: motionAllowed() })}><Icon name="minus" /></button>
+      <button id="btnRecenter" className="ui-icon-button map-utility-button" type="button" aria-label="Recenter map" onClick={() => mapRef.current?.setView(DEFAULT_CENTER, ZOOM, { animate: motionAllowed() })}><Icon name="recenter" /></button>
       <button id="btnLocate" className="ui-icon-button map-utility-button" type="button" aria-label={location.enabled ? 'Stop location tracking' : 'Show my location'} aria-pressed={location.enabled} onClick={location.toggle}><Icon name="locate" /></button>
     </div>
     {activeWalk ? <div className="walk-map-summary"><div><strong>{activeWalk.title}</strong><p>{activeWalk.stops.length} stops · ~{activeWalk.estimatedMinutes} min</p><small>Suggested stop sequence, not a walking path.</small>{activeWalk.stops.find(stop => !visited.includes(stop.site.id)) && <p>Next: {activeWalk.stops.find(stop => !visited.includes(stop.site.id))?.site.name}</p>}</div><button type="button" className="ui-icon-button" aria-label="Clear walk from map" onClick={onClearWalk}><Icon name="close" /></button></div> : <div className="map-legend" aria-label="Map legend"><span><i className="legend-dot must-dot" />Must visit</span><span><i className="legend-dot recommended-dot" />Recommended</span><span><i className="legend-dot visited-dot">✓</i>Visited</span></div>}
