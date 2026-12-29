@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 test('optional quiz gives feedback without marking the site visited', async ({ page }) => {
   await page.goto('/#/site/1');
   await expect(page.locator('#siteModalTitle')).toHaveText('Bangunan Sultan Abdul Samad');
+  await page.getByRole('tab', { name: 'Discover' }).click();
   const quiz = page.locator('#siteModalQuizArea');
   await expect(quiz).not.toHaveAttribute('open', '');
   await quiz.locator('summary').click();
@@ -14,5 +15,6 @@ test('optional quiz gives feedback without marking the site visited', async ({ p
   await quiz.getByRole('button', { name: 'Try again' }).click();
   await expect(quiz.getByRole('status')).toBeEmpty();
   await page.reload();
+  await page.getByRole('tab', { name: 'Discover' }).click();
   await expect(page.locator('#siteModalQuizArea')).not.toHaveAttribute('open', '');
 });

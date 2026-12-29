@@ -27,8 +27,11 @@ describe('React heritage UI', () => {
     expect(document.querySelector('#siteModalTitle').textContent).toBe(site.name);
     expect(document.querySelector('#siteModalInfo').textContent).toBe(site.visitor.summary);
     const history = document.querySelector('.full-history');
-    expect(history.open).toBe(false);
+    expect(history.closest('[role=tabpanel]').hidden).toBe(true);
+    act(() => document.querySelector('#site-tab-history').click());
+    expect(history.closest('[role=tabpanel]').hidden).toBe(false);
     expect(history.textContent).toContain(site.info);
+    act(() => document.querySelector('#site-tab-discover').click());
     const quiz = document.querySelector('#siteModalQuizArea');
     expect(quiz.open).toBe(false);
     expect(quiz.querySelector('[role=status]').textContent).toBe('');

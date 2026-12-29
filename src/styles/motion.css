@@ -69,3 +69,8 @@
   .map-filter-tab:active, .trail-duration__button:active, .quiz-option:active,
   .header-progress:active { transform: none; }
 }
+
+.site-tabs button, .ai-question { transition: color var(--motion-state) ease, border-color var(--motion-state) ease, background-color var(--motion-state) ease; touch-action: manipulation; }
+.site-tab-content:not([hidden]) { animation: content-enter var(--motion-state) var(--motion-out) both; }
+.ai-answer-region { animation: content-enter var(--motion-state) var(--motion-out) both; }
+@media (prefers-reduced-motion: reduce) { .site-tab-content, .ai-answer-region { animation: none !important; } }

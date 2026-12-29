@@ -1,4 +1,4 @@
-import { useContext, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useContext, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode, type Ref } from 'react';
 import { Icon } from './Icon';
 import { InlinePanelContext } from './panel-context';
 
@@ -6,9 +6,10 @@ interface Props {
   id: string; titleId: string; title: string; subtitle?: string;
   panelClass: string; closeId: string; closeLabel: string;
   onClose: () => void; children: ReactNode;
+  leading?: ReactNode; headerExtra?: ReactNode; footer?: ReactNode; bodyRef?: Ref<HTMLDivElement>; sheetSize?: 'compact' | 'expanded';
 }
 const CLOSE_FALLBACK_MS = 330;
-export function Dialog({ id, titleId, title, subtitle, panelClass, closeId, closeLabel, onClose, children }: Props) {
+export function Dialog({ id, titleId, title, subtitle, panelClass, closeId, closeLabel, onClose, children, leading, headerExtra, footer, bodyRef, sheetSize }: Props) {
   const inline = useContext(InlinePanelContext);
   const ref = useRef<HTMLDialogElement>(null);
   const [closing, setClosing] = useState(false);
@@ -80,13 +81,17 @@ export function Dialog({ id, titleId, title, subtitle, panelClass, closeId, clos
       onPointerUp={endDragEvent => endDrag(endDragEvent)} onPointerCancel={event => endDrag(event, true)}
       onLostPointerCapture={event => endDrag(event, true)}><span /></div>}
     <header className="dialog-header">
-      <div>{subtitle && <p className="ui-kicker">{subtitle}</p>}<h2 id={titleId} className="ui-title">{title}</h2></div>
+      {leading}
+      <div className="dialog-heading">{subtitle && <p className="ui-kicker">{subtitle}</p>}<h2 id={titleId} className="ui-title">{title}</h2></div>
       <button id={closeId} type="button" className="ui-icon-button public-dialog-close" aria-label={closeLabel} onClick={requestClose}><Icon name="close" /></button>
     </header>
-    <div className="dialog-body">{children}</div>
+    {headerExtra}
+    <div className="dialog-body" ref={bodyRef}>{children}</div>
+    {footer}
   </>;
   if (inline) return <section id={id} className={`inline-panel ${panelClass}`} aria-labelledby={titleId}>{content}</section>;
   return <dialog ref={ref} id={id} className={`public-dialog ${panelClass}`} aria-labelledby={titleId}
+    data-sheet-size={sheetSize}
     data-closing={closing ? 'true' : undefined}
     onAnimationEnd={event => { if (event.target === event.currentTarget && (event.animationName === 'panel-exit' || event.animationName === 'sheet-exit')) finishClose(); }}
     onCancel={event => { event.preventDefault(); requestClose(); }}

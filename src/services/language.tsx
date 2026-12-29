@@ -3,6 +3,12 @@ export type Language = 'en' | 'ms' | 'zh-CN';
 const KEY = 'bwm_walk_language_v1';
 export const LANGUAGES: { value: Language; label: string }[] = [{ value: 'en', label: 'English' }, { value: 'ms', label: 'Bahasa Melayu' }, { value: 'zh-CN', label: '简体中文' }];
 const translations: Record<string, [string, string]> = {
+  'Overview': ['Gambaran umum', '概览'], 'Discover': ['Terokai', '探索'], 'Site details': ['Butiran tapak', '地点详情'],
+  'Back to catalogue': ['Kembali ke katalog', '返回列表'], 'Expand details': ['Luaskan butiran', '展开详情'], 'Compact details': ['Ringkaskan paparan', '缩小详情'],
+  'Suggested visit': ['Tempoh lawatan', '建议游览时间'], 'min': ['min', '分钟'], 'min stop': ['min berhenti', '分钟停留'],
+  'What is the history of this place?': ['Apakah sejarah tempat ini?', '这里有什么历史？'],
+  'What makes its architecture unique?': ['Apakah keunikan seni binanya?', '这里的建筑有何特色？'],
+  'Why is this place significant?': ['Mengapakah tempat ini penting?', '这里为何重要？'],
   'KL Heritage Walk': ['Jejak Warisan KL', '吉隆坡文化遗产步道'],
   'Every street has a story': ['Setiap jalan ada kisah', '每条街道都有故事'],
   'Must visit': ['Wajib dikunjungi', '必游'], 'Recommended': ['Disyorkan', '推荐'],

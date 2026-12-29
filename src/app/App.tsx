@@ -89,7 +89,7 @@ export function App() {
         <div className="exploration-panel">
           <InlinePanelContext.Provider value={desktop}>
             {contentKind === 'search' && <SiteSearch sites={sites} filter={filter} visited={progress.visited} onSelect={selectSite} onClose={close} loading={loading} failed={failed} onRetry={retry} />}
-            {contentKind === 'site' && selectedSite && <SiteDetails key={selectedSite.id} site={selectedSite} visited={progress.visited.includes(selectedSite.id)} onToggle={() => progress.toggle(selectedSite.id)} onClose={close} />}
+            {contentKind === 'site' && selectedSite && <SiteDetails key={selectedSite.id} site={selectedSite} visited={progress.visited.includes(selectedSite.id)} onToggle={() => progress.toggle(selectedSite.id)} onBack={() => { setCollapsed(false); replacePanel({ kind: 'search' }); }} onClose={close} />}
             {contentKind === 'site' && !selectedSite && <Dialog id="siteUnavailable" titleId="siteUnavailableTitle" title={loading ? "Loading site…" : "Site unavailable"} panelClass="passport-panel" closeId="closeUnavailable" closeLabel="Close" onClose={close}>{!loading && <button type="button" className="ui-button ui-button--secondary" onClick={() => openSection('search')}>Browse sites</button>}</Dialog>}
             {contentKind === 'trails' && <StoryWalks sites={sites} onSelect={selectSite} onClose={close} onShowWalk={showWalk} />}
             {contentKind === 'progress' && <MyWalk sites={sites} visited={progress.visited} onSelect={selectSite} onReset={progress.reset} onClose={close} />}

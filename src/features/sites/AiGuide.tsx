@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../services/language';
 
-type Turnstile = { render: (container: HTMLElement, options: { sitekey: string; action: string; callback: (token: string) => void; 'error-callback': () => void; 'expired-callback': () => void; }) => string; remove: (id: string) => void };
+type Turnstile = { render: (container: HTMLElement, options: { sitekey: string; action: string; appearance: 'interaction-only'; size: 'compact' | 'flexible'; callback: (token: string) => void; 'error-callback': () => void; 'expired-callback': () => void; 'timeout-callback': () => void; }) => string; remove: (id: string) => void };
 const browser = window as Window & { turnstile?: Turnstile };
 let loader: Promise<Turnstile> | undefined;
 function loadTurnstile(): Promise<Turnstile> {
@@ -28,32 +28,37 @@ function Verification({ siteKey, onToken, onError }: { siteKey: string; onToken:
     void loadTurnstile().then(value => {
       if (!active || !ref.current) return;
       api = value;
-      id = value.render(ref.current, { sitekey: siteKey, action: 'heritage_guide',
+      id = value.render(ref.current, { sitekey: siteKey, action: 'heritage_guide', appearance: 'interaction-only', size: ref.current.clientWidth < 300 ? 'compact' : 'flexible',
         callback: token => { if (active) callbacks.current.onToken(token); },
         'error-callback': () => { if (active) callbacks.current.onError(); },
-        'expired-callback': () => { if (active) callbacks.current.onToken(''); },
+        'expired-callback': () => { if (active) callbacks.current.onError(); },
+        'timeout-callback': () => { if (active) callbacks.current.onError(); },
       });
     }).catch(() => { if (active) callbacks.current.onError(); });
     return () => { active = false; if (api && id !== undefined) api.remove(id); };
   }, [siteKey]);
   return <div className="ai-verification" ref={ref} />;
 }
-const TOPICS = [{ value: 'history', label: 'History' }, { value: 'architecture', label: 'Architecture' }, { value: 'significance', label: 'Heritage significance' }];
-export function AiGuide({ siteId }: { siteId: string }) {
+const TOPICS = [
+  { value: 'history', label: 'What is the history of this place?' },
+  { value: 'architecture', label: 'What makes its architecture unique?' },
+  { value: 'significance', label: 'Why is this place significant?' },
+] as const;
+type Topic = typeof TOPICS[number]['value'];
+export function AiGuide({ siteId, active }: { siteId: string; active: boolean }) {
   const { language, t } = useLanguage();
-  const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'unavailable'>('idle');
   const [siteKey, setSiteKey] = useState('');
-  const [topic, setTopic] = useState('history');
-  const [token, setToken] = useState('');
-  const [answer, setAnswer] = useState('');
+  const [topic, setTopic] = useState<Topic | null>(null);
+  const [answers, setAnswers] = useState<Partial<Record<Topic, string>>>({});
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState<'verify' | 'generate' | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [challenge, setChallenge] = useState(0);
   const controller = useRef<AbortController | null>(null);
-  const answerLanguage = useRef(language);
+  const submitting = useRef(false);
   useEffect(() => {
-    if (!open) return;
+    if (!active) return;
     const abort = new AbortController();
     setStatus('loading');
     void fetch('/api/ai/status', { signal: abort.signal, cache: 'no-store' }).then(async response => {
@@ -65,44 +70,56 @@ export function AiGuide({ siteId }: { siteId: string }) {
       } else setStatus('unavailable');
     }).catch(() => { if (!abort.signal.aborted) setStatus('unavailable'); });
     return () => abort.abort();
-  }, [open]);
+  }, [active, attempt]);
   useEffect(() => () => controller.current?.abort(), []);
-  function clearAnswer() { setAnswer(''); setError(''); setToken(''); setChallenge(value => value + 1); }
-  async function ask() {
-    if (busy || !token || status !== 'ready') return;
-    controller.current?.abort();
+  function choose(next: Topic) {
+    if (phase || status !== 'ready') return;
+    setTopic(next); setError('');
+    if (!answers[next]) { setChallenge(value => value + 1); setPhase('verify'); }
+  }
+  function verificationFailed() {
+    if (submitting.current) return;
+    setPhase(null); setError('Verification unavailable. Try again.');
+  }
+  async function ask(token: string) {
+    if (!topic || !token || phase !== 'verify' || submitting.current || !active) return;
+    submitting.current = true;
+    const selected = topic;
     const abort = new AbortController(); controller.current = abort;
-    setBusy(true); setError(''); setAnswer(''); answerLanguage.current = language;
+    setPhase('generate'); setError('');
+    const timeout = window.setTimeout(() => abort.abort(), 30000);
     try {
       const response = await fetch('/api/ai/ask', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ siteId, topic, language, token }), signal: abort.signal,
+        body: JSON.stringify({ siteId, topic: selected, language, token }), signal: abort.signal,
       });
-      if (abort.signal.aborted) return;
       if (response.status === 429) { setError('Guide limit reached. Try later.'); return; }
       if (response.status === 403) { setError('Verification unavailable. Try again.'); return; }
       if (!response.ok) throw new Error('unavailable');
       const data = await response.json();
       if (typeof data.answer !== 'string' || !data.answer.trim()) throw new Error('unavailable');
-      if (!abort.signal.aborted) setAnswer(data.answer);
-    } catch { if (!abort.signal.aborted) setError('Guide unavailable. You can still read the site history.'); }
-    finally { if (!abort.signal.aborted) { setBusy(false); setToken(''); setChallenge(value => value + 1); } }
+      if (!abort.signal.aborted) setAnswers(current => ({ ...current, [selected]: data.answer }));
+    } catch {
+      if (controller.current === abort) setError('Guide unavailable. You can still read the site history.');
+    } finally {
+      clearTimeout(timeout);
+      if (controller.current === abort) { submitting.current = false; setPhase(null); }
+    }
   }
-  return <details className="reading-section ai-guide" onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary>{t('AI heritage guide')}</summary>
-    {open && (status === 'idle' || status === 'loading') && <p role="status">{t('Preparing guide…')}</p>}
-    {open && status === 'unavailable' && <p className="ui-copy">{t('Guide unavailable. You can still read the site history.')}</p>}
-    {open && status === 'ready' && <div className="ai-guide__body">
-      <label className="ui-field-label" htmlFor="aiGuideTopic">{t('Ask a question about this site')}</label>
-      <select id="aiGuideTopic" className="ui-field" value={topic} disabled={busy} onChange={event => { setTopic(event.target.value); clearAnswer(); }}>
-        {TOPICS.map(item => <option key={item.value} value={item.value}>{t(item.label)}</option>)}
-      </select>
-      {answer ? <><p className="ai-guide__answer" lang={answerLanguage.current}>{answer}</p><button type="button" className="ui-button ui-button--secondary" onClick={clearAnswer}>{t('Choose another question')}</button></> : <>
-        <Verification key={challenge} siteKey={siteKey} onToken={setToken} onError={() => { setToken(''); setError('Verification unavailable. Try again.'); }} />
-        <button type="button" className="ui-button ui-button--primary" disabled={!token || busy} onClick={() => void ask()}>{t(busy ? 'Generating answer…' : 'Ask guide')}</button>
-      </>}
-      {error && <p role="status" className="ui-copy">{t(error)} <button type="button" className="quiz-reset" disabled={busy} onClick={clearAnswer}>{t('Try again')}</button></p>}
+  return <section className="reading-section ai-guide" aria-labelledby="ai-guide-title">
+    <h3 id="ai-guide-title">{t('AI heritage guide')}</h3>
+    <p className="ui-copy">{t('Ask a question about this site')}</p>
+    {(status === 'idle' || status === 'loading') && <p role="status">{t('Preparing guide…')}</p>}
+    {status === 'unavailable' && <p className="ui-copy">{t('Guide unavailable. You can still read the site history.')} <button type="button" className="quiz-reset" onClick={() => setAttempt(value => value + 1)}>{t('Try again')}</button></p>}
+    {status === 'ready' && <div className="ai-guide__body">
+      <div className="ai-questions">{TOPICS.map(item => <button key={item.value} type="button" className="ai-question" aria-pressed={topic === item.value} disabled={phase !== null} onClick={() => choose(item.value)}>
+        <span>{t(item.label)}</span><span aria-hidden="true">›</span>
+      </button>)}</div>
+      {active && phase === 'verify' && <Verification key={challenge} siteKey={siteKey} onToken={token => void ask(token)} onError={verificationFailed} />}
+      {phase && <p role="status" className="ai-progress">{t(phase === 'verify' ? 'Checking verification…' : 'Generating answer…')}</p>}
+      {topic && answers[topic] && <div className="ai-answer-region" aria-live="polite"><p className="ai-guide__answer" lang={language}>{answers[topic]}</p></div>}
+      {error && <p role="status" className="ui-copy">{t(error)} {topic && <button type="button" className="quiz-reset" disabled={phase !== null} onClick={() => choose(topic)}>{t('Try again')}</button>}</p>}
       <small className="visit-note">{t('AI-generated from the site catalogue; details may be incomplete.')}</small>
     </div>}
-  </details>;
+  </section>;
 }
