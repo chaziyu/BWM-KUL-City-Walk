@@ -7,12 +7,15 @@ test('mobile sheets dismiss through the handle and remain reopenable', async ({ 
   const sheet = page.locator('#searchModal');
   const handle = sheet.locator('.sheet-handle');
   await expect(handle).toBeVisible();
-  const bounds = await handle.boundingBox();
+  await handle.hover(); // Wait for the entrance animation to settle before measuring.
+  let bounds = await handle.boundingBox();
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.mouse.down();
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2 + 12, { steps: 3 });
   await page.mouse.up();
   await expect(sheet).toBeVisible();
+  await handle.hover(); // Short drag snaps back; measure the settled handle again.
+  bounds = await handle.boundingBox();
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.mouse.down();
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2 + 100, { steps: 6 });
