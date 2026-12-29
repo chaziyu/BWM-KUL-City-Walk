@@ -50,7 +50,7 @@ test('BWM emblem is shown in the mobile header and sheet uses native motion', as
   const logo = page.locator('.brand-mark img');
   await expect(logo).toBeVisible();
   await expect(logo).toHaveAttribute('src', '/images/pwa/bwm-logo.png');
-  expect(await logo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  await expect.poll(() => logo.evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
   await page.locator('#btnSearch').click();
   const sheet = page.locator('#searchModal');
   await expect(sheet).toBeVisible();

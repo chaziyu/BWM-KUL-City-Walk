@@ -33,7 +33,8 @@ test('failed tiles do not prevent browsing sites', async ({ page }) => {
   await page.route('https://tiles.openfreemap.org/**', route => route.abort());
   await page.route('https://tile.openstreetmap.org/**', route => route.abort());
   await page.goto('/');
-  await expect(page.getByText('Map tiles are unavailable. You can still explore sites.')).toBeVisible();
+  // Vector initialization can take its full 8-second watchdog before raster fallback.
+  await expect(page.getByText('Map tiles are unavailable. You can still explore sites.')).toBeVisible({ timeout: 15000 });
   await page.locator('#btnSearch').click();
   await expect(page.locator('#siteSearchResults button').first()).toBeVisible();
 });
