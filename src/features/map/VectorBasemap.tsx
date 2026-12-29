@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { useMap } from 'react-leaflet';
 import { VECTOR_STYLE_URL, VECTOR_ATTRIBUTION } from './basemap';
+import { offlineStyle, type MapPack } from '../../services/offline-map';
 
-export function VectorBasemap({ onFallback }: { onFallback: () => void }) {
+export function VectorBasemap({ onFallback, pack }: { onFallback: () => void; pack?: MapPack }) {
   const map = useMap();
   useEffect(() => {
     let disposed = false;
@@ -21,7 +22,7 @@ export function VectorBasemap({ onFallback }: { onFallback: () => void }) {
     void import('@maplibre/maplibre-gl-leaflet').then(({ maplibreGL }) => {
       if (disposed) return;
       layer = maplibreGL({
-        style: VECTOR_STYLE_URL,
+        style: pack ? offlineStyle(pack) : VECTOR_STYLE_URL,
         attributionControl: { customAttribution: VECTOR_ATTRIBUTION },
         maxZoom: 22,
         renderWorldCopies: false,
@@ -53,6 +54,6 @@ export function VectorBasemap({ onFallback }: { onFallback: () => void }) {
         try { map.removeLayer(layer); } catch { /* A failed WebGL constructor may leave a partial layer. */ }
       }
     };
-  }, [map, onFallback]);
+  }, [map, onFallback, pack]);
   return null;
 }

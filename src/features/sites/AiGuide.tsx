@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../services/language';
+import { cachedAnswers, saveAnswer } from '../../services/answer-cache';
 
 type Turnstile = { render: (container: HTMLElement, options: { sitekey: string; action: string; appearance: 'interaction-only'; size: 'compact' | 'flexible'; callback: (token: string) => void; 'error-callback': () => void; 'expired-callback': () => void; 'timeout-callback': () => void; }) => string; remove: (id: string) => void };
 const browser = window as Window & { turnstile?: Turnstile };
@@ -50,7 +51,7 @@ export function AiGuide({ siteId, active }: { siteId: string; active: boolean })
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'unavailable'>('idle');
   const [siteKey, setSiteKey] = useState('');
   const [topic, setTopic] = useState<Topic | null>(null);
-  const [answers, setAnswers] = useState<Partial<Record<Topic, string>>>({});
+  const [answers, setAnswers] = useState<Partial<Record<Topic, string>>>(() => cachedAnswers(siteId, language));
   const [error, setError] = useState('');
   const [phase, setPhase] = useState<'verify' | 'generate' | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -73,7 +74,7 @@ export function AiGuide({ siteId, active }: { siteId: string; active: boolean })
   }, [active, attempt]);
   useEffect(() => () => controller.current?.abort(), []);
   function choose(next: Topic) {
-    if (phase || status !== 'ready') return;
+    if (phase || (status !== 'ready' && !answers[next])) return;
     setTopic(next); setError('');
     if (!answers[next]) { setChallenge(value => value + 1); setPhase('verify'); }
   }
@@ -98,7 +99,10 @@ export function AiGuide({ siteId, active }: { siteId: string; active: boolean })
       if (!response.ok) throw new Error('unavailable');
       const data = await response.json();
       if (typeof data.answer !== 'string' || !data.answer.trim()) throw new Error('unavailable');
-      if (!abort.signal.aborted) setAnswers(current => ({ ...current, [selected]: data.answer }));
+      if (!abort.signal.aborted) {
+        saveAnswer(siteId, language, selected, data.answer);
+        setAnswers(current => ({ ...current, [selected]: data.answer }));
+      }
     } catch {
       if (controller.current === abort) setError('Guide unavailable. You can still read the site history.');
     } finally {
@@ -111,9 +115,9 @@ export function AiGuide({ siteId, active }: { siteId: string; active: boolean })
     <p className="ui-copy">{t('Ask a question about this site')}</p>
     {(status === 'idle' || status === 'loading') && <p role="status">{t('Preparing guide…')}</p>}
     {status === 'unavailable' && <p className="ui-copy">{t('Guide unavailable. You can still read the site history.')} <button type="button" className="quiz-reset" onClick={() => setAttempt(value => value + 1)}>{t('Try again')}</button></p>}
-    {status === 'ready' && <div className="ai-guide__body">
-      <div className="ai-questions">{TOPICS.map(item => <button key={item.value} type="button" className="ai-question" aria-pressed={topic === item.value} disabled={phase !== null} onClick={() => choose(item.value)}>
-        <span>{t(item.label)}</span><span aria-hidden="true">›</span>
+    {(status === 'ready' || Object.keys(answers).length > 0) && <div className="ai-guide__body">
+      <div className="ai-questions">{TOPICS.map(item => <button key={item.value} type="button" className="ai-question" aria-pressed={topic === item.value} disabled={phase !== null || (status !== 'ready' && !answers[item.value])} onClick={() => choose(item.value)}>
+        <span>{t(item.label)}{answers[item.value] && <small className="ai-saved-label">{t('Saved answer')}</small>}</span><span aria-hidden="true">›</span>
       </button>)}</div>
       {active && phase === 'verify' && <Verification key={challenge} siteKey={siteKey} onToken={token => void ask(token)} onError={verificationFailed} />}
       {phase && <p role="status" className="ai-progress">{t(phase === 'verify' ? 'Checking verification…' : 'Generating answer…')}</p>}

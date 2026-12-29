@@ -204,3 +204,10 @@
 
 
 /* Keep natural overflow for long records, zoomed text and shorter screens. */
+
+.offline-settings .offline-setting-row { display: flex; justify-content: space-between; align-items: center; gap: .75rem; margin-block: .7rem; }
+.offline-setting-row > div { min-width: 0; }
+.offline-setting-row small, .ai-saved-label { display: block; color: var(--ui-muted); font-size: .75rem; margin-top: .2rem; }
+.offline-settings progress { width: 100%; accent-color: var(--ui-primary); }
+.offline-map-notice { position: absolute; z-index: 500; left: .6rem; bottom: 3.5rem; max-width: calc(100% - 5rem); background: var(--ui-paper); color: var(--ui-ink); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); padding: .4rem .65rem; font-size: .8125rem; }
+.offline-map-notice button { color: var(--ui-primary); text-decoration: underline; min-height: 36px; }

@@ -1,7 +1,8 @@
 /* global self, caches */
 const CACHE_PREFIX = 'bwm-kul-shell-';
 const CACHE_VERSION = CACHE_PREFIX + '__PRECACHE_VERSION__';
-const IMAGE_CACHE = CACHE_VERSION + '-images';
+const IMAGE_CACHE = 'bwm-kul-photos-v1';
+const MAP_CACHE = 'bwm-kul-offline-map-v1';
 const APP_SHELL = /* __PRECACHE_ASSETS__ */ [];
 const MAX_IMAGES = 64;
 
@@ -11,11 +12,25 @@ self.addEventListener('install', event => {
   event.waitUntil(self.skipWaiting());
 });
 
-self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys
-    .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_VERSION && key !== IMAGE_CACHE)
-    .map(key => caches.delete(key)))).then(() => self.clients.claim()));
-});
+async function activateCaches() {
+  const keys = await caches.keys();
+  // Retain existing photographs across shell upgrades, including the old versioned cache.
+  try {
+    const photos = await caches.open(IMAGE_CACHE);
+    for (const name of keys.filter(key => key.startsWith(CACHE_PREFIX) && key.endsWith('-images'))) {
+      const previous = await caches.open(name);
+      for (const request of await previous.keys()) {
+        if (await photos.match(request)) continue;
+        const response = await previous.match(request);
+        if (response && response.ok) await photos.put(request, response);
+      }
+    }
+    await trimImages(photos);
+  } catch { /* A full storage quota must not block activation. */ }
+  await Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE_VERSION).map(key => caches.delete(key)));
+  await self.clients.claim();
+}
+self.addEventListener('activate', event => { event.waitUntil(activateCaches()); });
 
 async function shellResponse(request) {
   const cache = await caches.open(CACHE_VERSION);
@@ -30,19 +45,24 @@ async function navigationResponse(request) {
   return fetch(request);
 }
 
-async function imageResponse(request) {
-  const cache = await caches.open(IMAGE_CACHE);
-  const cached = await cache.match(request);
-  if (cached) return cached;
+async function trimImages(cache) {
+  const keys = await cache.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_IMAGES)).map(key => cache.delete(key)));
+}
+async function refreshImage(request) {
   const response = await fetch(request);
   if (response.ok && response.type === 'basic') {
     try {
+      const cache = await caches.open(IMAGE_CACHE);
       await cache.put(request, response.clone());
-      const keys = await cache.keys();
-      await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_IMAGES)).map(key => cache.delete(key)));
+      await trimImages(cache);
     } catch { /* Storage quota must not prevent rendering. */ }
   }
   return response;
+}
+async function offlineTile(request) {
+  const cache = await caches.open(MAP_CACHE);
+  return (await cache.match(request)) || new Response(null, { status: 404 });
 }
 
 self.addEventListener('fetch', event => {
@@ -55,7 +75,13 @@ self.addEventListener('fetch', event => {
     event.respondWith(navigationResponse(request));
   } else if (APP_SHELL.includes(url.pathname)) {
     event.respondWith(shellResponse(url.pathname));
+  } else if (/^\/offline-map\/tiles\/\d+\/\d+\/\d+\.pbf$/.test(url.pathname)) {
+    event.respondWith(offlineTile(request));
   } else if (url.pathname.startsWith('/images/sites/')) {
-    event.respondWith(imageResponse(request));
+    // Cached photos display immediately; successful network refreshes replace stale bytes.
+    const cached = caches.open(IMAGE_CACHE).then(cache => cache.match(request)).catch(() => undefined);
+    const refresh = refreshImage(request);
+    event.waitUntil(refresh.then(() => undefined, () => undefined));
+    event.respondWith(cached.then(response => response || refresh));
   }
 });

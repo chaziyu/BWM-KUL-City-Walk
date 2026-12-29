@@ -9,6 +9,8 @@ import { useLocation } from './useLocation';
 import { MapErrorBoundary } from './MapErrorBoundary';
 import type { HeritageSite, SiteCategory, TrailPlan } from '../../types/domain';
 import { Icon } from '../../components/ui/Icon';
+import { readMapPack, type MapPack } from '../../services/offline-map';
+import { useLanguage } from '../../services/language';
 
 function motionAllowed() { return !window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
@@ -45,8 +47,29 @@ export function HeritageMap({ sites, visited, filter, activeWalk, selectedSiteId
   const mapRef = useRef<LeafletMap>(null);
   const [attempt, setAttempt] = useState(0);
   const [tileFailed, setTileFailed] = useState(false);
-  const [basemap, setBasemap] = useState<'vector' | 'raster'>('vector');
-  const useRasterFallback = useCallback(() => setBasemap('raster'), []);
+  const { t } = useLanguage();
+  const [basemap, setBasemap] = useState<'vector' | 'offline' | 'raster'>('vector');
+  const [pack, setPack] = useState<MapPack>();
+  const useRasterFallback = useCallback(() => {
+    void readMapPack().then(saved => {
+      if (saved && navigator.serviceWorker?.controller) setPack(saved);
+      setBasemap(current => current === 'vector' ? (saved && navigator.serviceWorker?.controller ? 'offline' : 'raster') : current);
+    });
+  }, []);
+  const offlineFallback = useCallback(() => setBasemap(current => current === 'offline' ? 'raster' : current), []);
+  useEffect(() => {
+    let active = true;
+    const check = () => { void readMapPack().then(saved => {
+      if (!active) return;
+      if (saved && navigator.serviceWorker?.controller && !navigator.onLine) {
+        setPack(saved); setBasemap('offline');
+      } else if (!saved) { setBasemap(current => current === 'offline' ? 'vector' : current); }
+    }); };
+    check();
+    window.addEventListener('offline', check);
+    window.addEventListener('bwm-offline-map-change', check);
+    return () => { active = false; window.removeEventListener('offline', check); window.removeEventListener('bwm-offline-map-change', check); };
+  }, []);
   const tileCounts = useRef({ ok: 0, error: 0 });
   const location = useLocation(onStatus);
   useEffect(() => {
@@ -60,7 +83,7 @@ export function HeritageMap({ sites, visited, filter, activeWalk, selectedSiteId
   return <section className="map-view" aria-label="Heritage map" data-basemap={basemap}>
     <MapErrorBoundary key={attempt} onRetry={retry}>
       <MapContainer ref={mapRef} id="map" center={DEFAULT_CENTER} zoom={ZOOM} zoomControl={false} zoomAnimation={motionAllowed()} fadeAnimation={motionAllowed()} markerZoomAnimation={motionAllowed()} minZoom={14} maxZoom={20} maxBounds={[[3.13,101.67],[3.17,101.72]]} maxBoundsViscosity={1}>
-        {basemap === 'vector' ? <VectorBasemap onFallback={useRasterFallback} /> : <TileLayer className="heritage-basemap" url={BASEMAP_URL} attribution={BASEMAP_ATTRIBUTION} maxNativeZoom={19} maxZoom={20} eventHandlers={{
+        {basemap !== 'raster' ? <VectorBasemap key={basemap} pack={basemap === 'offline' ? pack : undefined} onFallback={basemap === 'offline' ? offlineFallback : useRasterFallback} /> : <TileLayer className="heritage-basemap" url={BASEMAP_URL} attribution={BASEMAP_ATTRIBUTION} maxNativeZoom={19} maxZoom={20} eventHandlers={{
           loading: () => { tileCounts.current = { ok: 0, error: 0 }; },
           tileload: () => { tileCounts.current.ok++; setTileFailed(false); },
           tileerror: () => { tileCounts.current.error++; },
@@ -78,6 +101,7 @@ export function HeritageMap({ sites, visited, filter, activeWalk, selectedSiteId
       <button id="btnLocate" className="ui-icon-button map-utility-button" type="button" aria-label={location.enabled ? 'Stop location tracking' : 'Show my location'} aria-pressed={location.enabled} onClick={location.toggle}><Icon name="locate" /></button>
     </div>
     {activeWalk ? <div className="walk-map-summary"><div><strong>{activeWalk.title}</strong><p>{activeWalk.stops.length} stops · ~{activeWalk.estimatedMinutes} min</p><small>Suggested stop sequence, not a walking path.</small>{activeWalk.stops.find(stop => !visited.includes(stop.site.id)) && <p>Next: {activeWalk.stops.find(stop => !visited.includes(stop.site.id))?.site.name}</p>}</div><button type="button" className="ui-icon-button" aria-label="Clear walk from map" onClick={onClearWalk}><Icon name="close" /></button></div> : <div className="map-legend" aria-label="Map legend"><span><i className="legend-dot must-dot" />Must visit</span><span><i className="legend-dot recommended-dot" />Recommended</span><span><i className="legend-dot visited-dot">✓</i>Visited</span></div>}
-    {tileFailed && <div className="public-map-error" role="status"><p>Map tiles are unavailable. You can still explore sites.</p><button type="button" className="ui-button ui-button--secondary" onClick={retry}>Retry map</button></div>}
+    {basemap === 'offline' && <div className="offline-map-notice" role="status">{t('Offline map · heritage area')} <button type="button" onClick={retry}>{t('Try online map')}</button></div>}
+    {basemap === 'raster' && tileFailed && <div className="public-map-error" role="status"><p>Map tiles are unavailable. You can still explore sites.</p><button type="button" className="ui-button ui-button--secondary" onClick={retry}>Retry map</button></div>}
   </section>;
 }

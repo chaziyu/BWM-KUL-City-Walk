@@ -4,6 +4,7 @@ import type { HeritageSite, SiteCategory, TrailPlan } from '../types/domain';
 import { Icon } from '../components/ui/Icon';
 import { getProgress } from '../features/progress/progress';
 import { Dialog } from '../components/ui/Dialog';
+import { OfflineStorage } from '../features/settings/OfflineStorage';
 import { InlinePanelContext, useDesktopLayout } from '../components/ui/panel-context';
 import { HeritageMap } from '../features/map/HeritageMap';
 import { SiteSearch } from '../features/sites/SiteSearch';
@@ -125,11 +126,12 @@ export function App() {
     {panel?.kind === 'site' && !selectedSite && <Dialog id="siteUnavailable" titleId="siteUnavailableTitle" title={loading ? "Loading site…" : "Site unavailable"} panelClass="passport-panel" closeId="closeUnavailable" closeLabel="Close" onClose={closeSite}>{!loading && <button type="button" className="ui-button ui-button--secondary" onClick={() => openSection('search')}>Browse sites</button>}</Dialog>}
     {(notice || progress.storageError) && <div className="public-status" role="status">{progress.storageError ? 'Progress could not be saved on this device.' : notice}<button type="button" aria-label="Dismiss notice" onClick={() => setNotice('')}>×</button></div>}
     {panel?.kind === 'help' && <Dialog id="helpModal" titleId="helpTitle" title={t("Help & settings")} panelClass="help-panel" closeId="closeHelpModal" closeLabel={t("Close help")} onClose={dismissHelp}>
-      <section className="help-intro"><p>{t("Explore heritage sites, follow a walk and mark your visits.")}</p><p className="ui-copy">{t("Progress stays on this device. GPS is optional. Maps and directions need internet access.")}</p></section>
+      <section className="help-intro"><p>{t("Explore heritage sites, follow a walk and mark your visits.")}</p><p className="ui-copy">{t("Progress stays on this device. GPS is optional. Directions need internet access.")}</p></section>
       <section className="reading-section"><label htmlFor="appLanguage" className="ui-field-label">{t('Language')}</label><select id="appLanguage" className="ui-field" value={language} onChange={event => setLanguage(event.target.value as Language)}>{LANGUAGES.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}</select></section>
       <section className="reading-section"><h3>{t("Text size")}</h3><div className="reading-size"><button id="btnUIScaleDown" className="ui-icon-button" type="button" aria-label="Decrease text size" disabled={scale <= 90} onClick={() => setScale(Math.max(90, scale - 10))}><Icon name="minus" /></button><span>{scale}%</span><button id="btnUIScaleUp" className="ui-icon-button" type="button" aria-label="Increase text size" disabled={scale >= 120} onClick={() => setScale(Math.min(120, scale + 10))}><Icon name="plus" /></button></div></section>
       {!standalone && install && <button id="installAppBtn" className="ui-button ui-button--secondary" type="button" onClick={() => { void install.prompt().catch(() => setNotice('Use the browser menu to install the app.')); setInstall(null); }}>{t("Install app")}</button>}
       {!standalone && !install && <p className="install-hint">Install from your browser menu. On iPhone, use Share → Add to Home Screen.</p>}
+      <OfflineStorage />
       <footer className="help-credit">Student project for Badan Warisan Malaysia. Not an official BWM service. Content rights belong to their respective owners.</footer>
     </Dialog>}
   </div>;

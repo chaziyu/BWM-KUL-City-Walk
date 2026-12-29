@@ -3,6 +3,20 @@ export type Language = 'en' | 'ms' | 'zh-CN';
 const KEY = 'bwm_walk_language_v1';
 export const LANGUAGES: { value: Language; label: string }[] = [{ value: 'en', label: 'English' }, { value: 'ms', label: 'Bahasa Melayu' }, { value: 'zh-CN', label: '简体中文' }];
 const translations: Record<string, [string, string]> = {
+  'Offline & storage': ['Luar talian & storan', '离线与存储'],
+  'App data is saved automatically. Download the central KL map before your walk.': ['Data aplikasi disimpan secara automatik. Muat turun peta pusat KL sebelum berjalan.', '应用数据自动保存。出发前可下载吉隆坡市中心地图。'],
+  'Progress stays on this device. GPS is optional. Directions need internet access.': ['Kemajuan disimpan pada peranti ini. GPS adalah pilihan. Arah memerlukan internet.', '进度保存在此设备。定位为可选功能，导航需要互联网。'],
+  'Site storage': ['Storan laman', '网站存储'], 'Offline map': ['Peta luar talian', '离线地图'],
+  'Offline map · heritage area': ['Peta luar talian · kawasan warisan', '离线地图 · 文化遗产区'], 'Try online map': ['Cuba peta dalam talian', '尝试在线地图'],
+  'Not downloaded · up to 40 MB': ['Belum dimuat turun · sehingga 40 MB', '未下载 · 最多 40 MB'],
+  'Download': ['Muat turun', '下载'], 'Remove': ['Buang', '移除'], 'Cancel': ['Batal', '取消'], 'Clear': ['Padam', '清除'], 'tiles': ['jubin', '瓦片'],
+  'Saved photos': ['Foto tersimpan', '已保存照片'], 'Saved AI answers': ['Jawapan AI tersimpan', '已保存 AI 回答'], 'Saved answer': ['Jawapan tersimpan', '已保存回答'],
+  'Open the installed or online production app to enable map downloads.': ['Buka aplikasi terpasang atau dalam talian untuk memuat turun peta.', '打开已安装或正式在线应用以启用地图下载。'],
+  'Offline map shows roads, water, buildings and heritage markers; street labels and directions require internet.': ['Peta luar talian menunjukkan jalan, air, bangunan dan penanda warisan; nama jalan dan arah memerlukan internet.', '离线地图显示道路、水域、建筑及文化遗产标记；街道名称与导航需要互联网。'],
+  'Clearing these caches does not delete your visits or preferences.': ['Memadam cache ini tidak memadam lawatan atau pilihan anda.', '清除这些缓存不会删除到访记录或偏好。'],
+  'Offline map saved.': ['Peta luar talian disimpan.', '离线地图已保存。'], 'Download cancelled.': ['Muat turun dibatalkan.', '已取消下载。'],
+  'Download failed. Check connection and storage.': ['Muat turun gagal. Semak sambungan dan storan.', '下载失败，请检查网络和存储。'],
+  'Saved data cleared.': ['Data tersimpan dipadam.', '已清除保存的数据。'], 'Storage unavailable.': ['Storan tidak tersedia.', '存储不可用。'],
   'Overview': ['Gambaran umum', '概览'], 'Discover': ['Terokai', '探索'], 'Site details': ['Butiran tapak', '地点详情'],
   'Back to catalogue': ['Kembali ke katalog', '返回列表'], 'Expand details': ['Luaskan butiran', '展开详情'], 'Compact details': ['Ringkaskan paparan', '缩小详情'],
   'Suggested visit': ['Tempoh lawatan', '建议游览时间'], 'min': ['min', '分钟'], 'min stop': ['min berhenti', '分钟停留'],
