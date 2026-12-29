@@ -1,7 +1,7 @@
 {
-  "name": "BWM KUL City Walk",
-  "short_name": "BWM Walk",
-  "description": "Offline-capable heritage story walks through Kuala Lumpur",
+  "name": "KL Heritage Walk",
+  "short_name": "Heritage Walk",
+  "description": "Discover Kuala Lumpur's heritage sites and self-guided Story Walks.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f5f2ea",
