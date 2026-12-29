@@ -1,12 +1,6 @@
-@import "tailwindcss";
-@source "../../index.html";
-@source "../**/*.js";
+@import "./reset.css";
 @import "leaflet/dist/leaflet.css";
-@import "./components.css";
 @import "./base.css";
-@import "./modals.css";
-@import "./access.css";
 @import "./map.css";
-@import "./translation.css";
-@import "./chat.css";
-@import "./directions.css";
+@import "./dialogs.css";
+@import "./motion.css";

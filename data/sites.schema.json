@@ -11,7 +11,8 @@
       "coordinates",
       "image",
       "info",
-      "ai_context"
+      "visitor",
+      "quiz"
     ],
     "anyOf": [
       {
@@ -112,36 +113,18 @@
       "quiz": {
         "type": "object",
         "required": [
-          "options"
-        ],
-        "anyOf": [
-          {
-            "required": [
-              "question",
-              "answer"
-            ]
-          },
-          {
-            "required": [
-              "q",
-              "a"
-            ]
-          }
+          "question",
+          "answer",
+          "options",
+          "explanation"
         ],
         "properties": {
           "question": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "maxLength": 160
           },
           "answer": {
-            "type": "string",
-            "minLength": 1
-          },
-          "q": {
-            "type": "string",
-            "minLength": 1
-          },
-          "a": {
             "type": "string",
             "minLength": 1
           },
@@ -149,16 +132,20 @@
             "type": "array",
             "items": {
               "type": "string",
-              "minLength": 1
+              "minLength": 1,
+              "maxLength": 90
             },
-            "minItems": 2,
-            "uniqueItems": true
+            "minItems": 3,
+            "uniqueItems": true,
+            "maxItems": 3
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 220
           }
-        }
-      },
-      "ai_context": {
-        "type": "string",
-        "minLength": 1
+        },
+        "additionalProperties": false
       },
       "source": {
         "type": "string"
@@ -187,6 +174,32 @@
           "minLength": 1
         },
         "uniqueItems": true
+      },
+      "visitor": {
+        "type": "object",
+        "required": [
+          "summary",
+          "lookFor",
+          "tip"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "summary": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "lookFor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "tip": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          }
+        }
       }
     }
   }

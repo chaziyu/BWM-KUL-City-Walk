@@ -1,22 +1,10 @@
 /* @vitest-environment jsdom */
-import { beforeEach, describe, expect, it } from 'vitest';
-import { createProgressService } from '../../src/features/passport/progress-service.js';
-
-describe('Passport Logic', () => {
-  beforeEach(() => {
-    localStorage.clear();
-  });
-
-  it('keeps demo and visitor progress separated', () => {
-    const visitor = createProgressService({ getNamespace: () => 'visitor' });
-    const demo = createProgressService({ getNamespace: () => 'demo' });
-
-    visitor.setMainSites([{ id: '1', category: 'must_visit' }]);
-    demo.setMainSites([{ id: '1', category: 'must_visit' }]);
-    visitor.recordCheckIn('1');
-    demo.load();
-
-    expect(visitor.getCompletionState().count).toBe(1);
-    expect(demo.getCompletionState().count).toBe(0);
+import { describe, expect, it } from 'vitest';
+import { readVisited, writeVisited } from '../../src/services/storage';
+describe('local walk storage', () => {
+  it('handles corrupt or unavailable storage', () => {
+    expect(readVisited({ getItem: () => '{}' })).toEqual([]);
+    expect(readVisited({ getItem: () => { throw new Error('blocked'); } })).toEqual([]);
+    expect(writeVisited(['1'], { setItem: () => { throw new Error('blocked'); } })).toBe(false);
   });
 });

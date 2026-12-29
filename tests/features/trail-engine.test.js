@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildTrailPlan, getTrailById, normalizeTrailBudget } from '../../src/features/trails/trail-engine.js';
+import { buildTrailPlan, getTrailById, normalizeTrailBudget } from '../../src/features/trails/trail-engine';
 
 const sites = [
   { id: '1', name: 'One', category: 'must_visit' },

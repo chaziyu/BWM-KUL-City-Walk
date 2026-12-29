@@ -1,60 +1,18 @@
-# Architecture Notes
+# Public heritage walk architecture
 
-## Product direction
+Stage 2A migrates the user-facing application to React and strict TypeScript with declarative React Leaflet rendering.
 
-The application remains a Vanilla JavaScript modular monolith. The differentiator is the physical heritage walk rather than the presence of a chatbot.
+- React owns navigation, catalogue/search, dialogs, walk progress, Story Walks and preferences. No global app controller or DOM template binding remains.
+- Shared panels use native accessible HTML dialogs on mobile and inline sections on desktop without a UI framework dependency.
+- React Leaflet owns map, markers, polygons, tooltips and tiles. GPS is an opt-in React hook with cleanup; no global window.L or map controller remains. React Leaflet 5 uses the Hippocratic-2.1 license; review its terms before redistribution.
+- Canonical heritage JSON and AJV validation remain authoritative. Obsolete AI-only prompts have been removed; original visitor and historical content is retained. All application modules use strict TypeScript; typed domain contracts and the trail engine are shared by UI features.
+- Local persistence uses the same visited-ID key and rollback-compatible migration.
+- Vite, shared plain CSS, static Vercel and dependency-free Node local hosting remain.
+- No server API, authentication or paid AI.
+- Hash-based navigation supports direct site links and history without static host rewrites. Native dialogs and a small route parser avoid additional UI/router packages. Remaining follow-up: replace the custom service worker with generated precache and add real localization after translations are reviewed. CI must pass before merge.
 
-The primary experience is now built around **Heritage Threads**: curated narratives that connect verified heritage sites into 30, 60, or 90 minute walks. Thread planning is deterministic and runs in the browser, so it has no routing API cost.
+The map uses OpenStreetMap standard raster tiles under its tile usage policy. The header, map viewport and navigation are separate grid rows; modal panels share one bounded scroll region, typography and restrained radii.
 
-## Runtime boundaries
+The contemporary heritage layout uses a collapsible desktop sidebar and three-item mobile navigation. Shared panels render inline on desktop and as native modal dialogs on mobile. App owns the active Story Walk preview; the map draws numbered stops and a dashed sequence, not a routed walking path. No additional dependencies.
 
-### Browser-owned
-
-- Heritage map and site catalogue
-- Heritage Thread planning
-- Passport and challenge progress
-- Demo-mode access to public trail features
-- PWA cache and offline app shell
-- Local browser storage
-
-### Server-owned
-
-- Visitor/admin authorization
-- Signed HttpOnly sessions
-- AI quota and rate limiting
-- Gemini synthesis
-- Shared AI answer cache
-
-Demo mode is intentionally static-first. It can enter the public trail even when the session API is unavailable. When online, it still attempts to obtain a signed demo cookie so AI chat can use the protected API.
-
-## AI cost path
-
-Chat requests follow this order:
-
-1. Resolve site context with Unicode-safe names and curated multilingual aliases.
-2. Retrieve a compact 1–3 site verified fact packet and derive retrieval confidence server-side.
-3. Return deterministic answers for dates, architects, opening hours, fees, visit duration, and curated visitor tips.
-4. Check the in-memory answer cache, then the shared Upstash cache when configured.
-5. Apply rate/quota controls only when a provider call is still required.
-6. Call `gemini-3.5-flash-lite` with minimal thinking, bounded output, structured JSON, compact context, and conversation history only for dependent follow-ups.
-7. Use `gemini-3.1-flash-lite` only after transient provider failures.
-
-The model does not self-rate confidence. Deterministic, no-match, and cache-hit paths return `remainingQuota: null`, meaning quota is unchanged and no quota read is required on those fast paths.
-
-Provider logs record request-path latency, provider latency, context size, history size, and token usage metadata when available. No user query text is logged.
-
-This keeps the free-tier-oriented architecture while reducing provider calls, token volume, and avoidable network round trips.
-
-## Offline behavior
-
-The service worker caches the same-origin app shell, heritage site data, Heritage Thread data, and same-origin static assets after they are requested.
-
-The service worker deliberately does **not** cache:
-
-- `/api/*` responses
-- CARTO Positron basemap tiles
-- Google Maps
-- Google Translate
-- Gemini or other third-party services
-
-Offline mode is therefore an app/content fallback, not an attempt to replicate an offline basemap.
+Native-like interactions use one CSS motion system (90ms press, 150ms state/exit, 220ms entrance). Mobile panels slide in with an optional drag handle; dismissal completes once and cancels on unmount. Desktop panels animate content rather than map/layout geometry. Reduced-motion preferences disable these effects and programmatic map animations. Help restores the previous in-app route; closing an exploration panel replaces the current route rather than pushing a new empty history entry. Standalone display is preserved and installation guidance is hidden when installed.

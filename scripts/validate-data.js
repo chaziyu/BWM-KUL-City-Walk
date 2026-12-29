@@ -27,24 +27,24 @@ function appendSchemaErrors(validate, errors) {
 
 function validateQuiz(site, errors) {
   if (!site.quiz) {
-    if (site.category === 'must_visit') {
-      errors.push(`${site.id}: must_visit sites require a quiz`);
-    }
+    errors.push(`${site.id}: site requires a quiz`);
     return;
   }
 
-  const question = site.quiz.question || site.quiz.q;
-  const answer = site.quiz.answer || site.quiz.a;
+  const question = site.quiz.question;
+  const answer = site.quiz.answer;
   const { options } = site.quiz;
   if (!hasText(question)) errors.push(`${site.id}: quiz.question is required`);
   if (!hasText(answer)) errors.push(`${site.id}: quiz.answer is required`);
-  if (!Array.isArray(options) || options.length < 2) {
-    errors.push(`${site.id}: quiz.options must contain at least two options`);
+  if (!hasText(site.quiz.explanation)) errors.push(`${site.id}: quiz.explanation is required`);
+  if (!Array.isArray(options) || options.length !== 3) {
+    errors.push(`${site.id}: quiz.options must contain exactly three options`);
     return;
   }
 
   const normalisedOptions = options.map(option => String(option).trim().toLowerCase());
   const normalisedAnswer = String(answer).trim().toLowerCase();
+  if (new Set(normalisedOptions).size !== 3) errors.push(`${site.id}: quiz options must be distinct`);
   if (!normalisedOptions.includes(normalisedAnswer)) {
     errors.push(`${site.id}: quiz.answer must match one of quiz.options`);
   }
@@ -65,7 +65,7 @@ function validateUniqueField(records, field, errors, label = field) {
   });
 }
 
-function validateAiAliases(sites, errors) {
+function validateSearchAliases(sites, errors) {
   const seen = new Map();
 
   sites.forEach(site => {
@@ -76,7 +76,7 @@ function validateAiAliases(sites, errors) {
 
       const owner = seen.get(key);
       if (owner && owner !== site.id) {
-        errors.push(`${site.id}: AI alias "${candidate}" is already used by site ${owner}`);
+        errors.push(`${site.id}: Search alias "${candidate}" is already used by site ${owner}`);
         return;
       }
       seen.set(key, site.id);
@@ -85,13 +85,15 @@ function validateAiAliases(sites, errors) {
 }
 
 function validateImage(site, errors) {
-  if (!hasText(site.image)) return;
+  for (const image of [site.image, site.flyer_image]) {
+    if (!hasText(image)) continue;
 
   const publicRoot = path.resolve(ROOT, 'public');
-  const imagePath = path.resolve(publicRoot, site.image);
+  const imagePath = path.resolve(publicRoot, image);
   const isInsidePublic = imagePath === publicRoot || imagePath.startsWith(`${publicRoot}${path.sep}`);
   if (!isInsidePublic || !fs.existsSync(imagePath)) {
-    errors.push(`${site.id}: image must resolve to an existing file inside public/: ${site.image}`);
+    errors.push(`${site.id}: image must resolve to an existing file inside public/: ${image}`);
+  }
   }
 }
 
@@ -141,15 +143,11 @@ function validateSites(options = {}) {
 
   validateUniqueField(sites, 'id', errors);
   validateUniqueField(sites, 'name', errors);
-  validateAiAliases(sites, errors);
+  validateSearchAliases(sites, errors);
 
   sites.forEach(site => {
     validateImage(site, errors);
     validateQuiz(site, errors);
-
-    if (site.category === 'must_visit' && !hasText(site.ai_context)) {
-      errors.push(`${site.id}: must_visit sites require ai_context`);
-    }
   });
 
   const counts = sites.reduce((result, site) => {
@@ -188,7 +186,7 @@ function runCli() {
   const result = validateSites();
 
   console.log(`Sites: ${result.counts.total} total (${result.counts.must_visit} must_visit, ${result.counts.recommended} recommended)`);
-  console.log(`Heritage Threads: ${result.counts.trails}`);
+  console.log(`Story Walks: ${result.counts.trails}`);
 
   if (!result.ok) {
     console.error('Data validation failed:');

@@ -1,8 +1,8 @@
-import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  plugins: [tailwindcss()],
+  plugins: [react()],
   build: {
     sourcemap: process.env.ENABLE_SOURCEMAPS === 'true',
   },
@@ -13,25 +13,12 @@ export default defineConfig({
       reporter: ['text', 'json-summary', 'html'],
       reportsDirectory: 'coverage',
       include: [
-        'src/services/api-client.js',
-        'src/services/session-client.js',
-        'src/services/storage.js',
-        'src/services/storage-migration.js',
-        'src/features/passport/progress-service.js',
-        'src/features/sites/site-domain.js',
-        'src/features/trails/trail-engine.js',
-        'api/_shared/config.js',
-        'api/_shared/http.js',
-        'api/_shared/security.js',
-        'api/_shared/session.js',
-        'api/_shared/chat-quota.js',
-        'api/_shared/rate-limit.js',
-        'api/_shared/ai/answer-cache.js',
-        'api/_shared/ai/deterministic-answer.js',
-        'api/_shared/ai/history-policy.js',
-        'api/_shared/ai/language.js',
-        'api/_shared/ai/retrieve-sites.js',
-        'api/_shared/ai/response-contract.js',
+        'src/services/storage.ts',
+        'src/services/storage-migration.ts',
+        'src/features/progress/progress.ts',
+        'src/features/map/map-domain.ts',
+        'src/features/sites/search.ts',
+        'src/features/trails/trail-engine.ts',
       ],
       thresholds: {
         statements: 70,
