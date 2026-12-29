@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Hosted CI runners have no physical GPU. Use a deterministic Chromium WebGL backend.
+const chromiumLaunchOptions = process.env.CI ? { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } : undefined;
+
 export default defineConfig({
   testDir: './tests/browser',
   fullyParallel: true,
@@ -14,11 +17,11 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...devices['Desktop Chrome'], launchOptions: chromiumLaunchOptions },
     },
     {
       name: 'Mobile Chrome',
-      use: { ...devices['Pixel 5'] },
+      use: { ...devices['Pixel 5'], launchOptions: chromiumLaunchOptions },
     },
     {
       name: 'Mobile Safari',

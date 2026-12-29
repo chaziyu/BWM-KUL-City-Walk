@@ -45,14 +45,13 @@ test('uses the OpenFreeMap style when WebGL is available', async ({ page, browse
     status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' },
     body: JSON.stringify({ version: 8, sources: {}, layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#e9ece5' } }] }),
   }));
+  // Probe before navigation: creating and losing a second WebGL context while
+  // MapLibre initializes can interfere with Chromium's GPU process.
+  const supported = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'));
+  if (process.env.CI) expect(supported, 'CI SwiftShader must provide WebGL2').toBe(true);
+  else test.skip(!supported, 'Local browser has no WebGL2');
   await page.goto('/');
-  const supported = await page.evaluate(() => {
-    const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl2');
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-    return !!gl;
-  });
-  test.skip(!supported, 'CI runner has no WebGL2');
+  await expect(page.locator('#map')).toHaveAttribute('data-vector-ready', 'true', { timeout: 10000 });
   await expect(page.locator('.maplibregl-canvas')).toBeVisible();
   await expect(page.locator('.map-view')).toHaveAttribute('data-basemap', 'vector');
   await expect(page.locator('.leaflet-control-attribution')).toContainText('OpenFreeMap');
