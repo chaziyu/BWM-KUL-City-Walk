@@ -13,5 +13,10 @@
   "main": "worker/index.mjs",
   "ai": {
     "binding": "AI"
+  },
+  "previews": {
+    "ai": {
+      "binding": "AI"
+    }
   }
 }
