@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import { BASEMAP_URL } from '../../src/features/map/basemap';
-const cloudflare = fs.readFileSync('public/_headers', 'utf8');
+const cloudflare = fs.readFileSync('public/_headers', 'utf8').replace(/\r\n/g, '\n');
 const csp = cloudflare.match(/^\s+Content-Security-Policy:\s*(.+)$/m)?.[1] || '';
 describe('public CSP', () => {
   it('permits configured tiles and rejects injected scripts and frames', () => {

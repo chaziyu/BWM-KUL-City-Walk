@@ -18,7 +18,7 @@ updates:
       leaflet:
         patterns: ["leaflet", "react-leaflet", "@types/leaflet"]
       lint:
-        patterns: ["eslint", "@eslint/*", "typescript-eslint", "@typescript-eslint/*", "eslint-plugin-*"]
+        patterns: ["oxlint", "typescript"]
       other-minor-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
