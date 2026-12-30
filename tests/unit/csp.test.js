@@ -13,8 +13,8 @@ describe('public CSP', () => {
     expect(cloudflare).toContain('Cache-Control: public, max-age=31536000, immutable');
     expect(cloudflare).toContain('/sw.js\n  Cache-Control: no-cache');
     expect(csp).toContain("script-src 'self'");
-    expect(csp).toContain('frame-src https://challenges.cloudflare.com;');
     expect(csp).toContain('https://static.cloudflareinsights.com');
+    expect(csp).not.toContain('challenges.cloudflare.com');
     expect(csp).not.toContain("'unsafe-inline'; img-src *");
     expect(csp).not.toContain("'unsafe-eval'");
   });

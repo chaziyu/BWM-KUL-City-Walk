@@ -4,6 +4,7 @@ import { PROGRESS_KEY, writeVisited } from './storage';
 export function migrateData() {
   try {
     const storage = globalThis.localStorage;
+    try { storage.removeItem('bwm_ai_answers_v1'); } catch {}
     if (storage.getItem(PROGRESS_KEY) !== null) return;
     const ids: string[] = [];
     for (const prefix of ['jejak_', 'jejak_demo_', 'jejak_visitor_', 'jejak_admin_']) {

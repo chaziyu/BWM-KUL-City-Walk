@@ -5,7 +5,6 @@ import { Icon } from '../../components/ui/Icon';
 import { buildWalkingDirectionsUrl } from '../../utils/google-maps';
 import { readingParagraphs } from './reading';
 import { SiteQuiz } from './SiteQuiz';
-import { AiGuide } from './AiGuide';
 import { useLanguage } from '../../services/language';
 
 const TABS = [{ id: 'overview', label: 'Overview' }, { id: 'history', label: 'History' }, { id: 'discover', label: 'Discover' }] as const;
@@ -88,10 +87,7 @@ export function SiteDetails({ site, visited, onToggle, onClose, onBack }: { site
       {site.source && <p className="site-source">{t('Source:')} {site.source}</p>}
     </section>
     <section id="site-panel-discover" className="site-tab-content" role="tabpanel" aria-labelledby="site-tab-discover" hidden={tab !== 'discover'} tabIndex={0}>
-      <div className="site-discover-grid">
-        <AiGuide key={site.id + language} siteId={site.id} active={tab === 'discover'} />
-        <div className="site-discover-quiz"><SiteQuiz key={site.id} quiz={site.quiz} /></div>
-      </div>
+      <SiteQuiz key={site.id} quiz={site.quiz} />
       {language !== 'en' && <small className="visit-note">{t('The original heritage records and quizzes remain in English.')}</small>}
     </section>
   </Dialog>;

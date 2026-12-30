@@ -33,6 +33,7 @@ describe('React heritage UI', () => {
     expect(history.textContent).toContain(site.info);
     act(() => document.querySelector('#site-tab-discover').click());
     const quiz = document.querySelector('#siteModalQuizArea');
+    expect(quiz).not.toBeNull();
     expect(quiz.open).toBe(false);
     expect(quiz.querySelector('[role=status]').textContent).toBe('');
     quiz.open = true;

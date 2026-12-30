@@ -71,10 +71,9 @@
   .header-progress:active { transform: none; }
 }
 
-.site-tabs button, .ai-question { transition: color var(--motion-state) ease, border-color var(--motion-state) ease, background-color var(--motion-state) ease; touch-action: manipulation; }
+.site-tabs button { transition: color var(--motion-state) ease, border-color var(--motion-state) ease, background-color var(--motion-state) ease; touch-action: manipulation; }
 .site-tab-content:not([hidden]) { animation: content-enter var(--motion-state) var(--motion-out) both; }
-.ai-answer-region { animation: content-enter var(--motion-state) var(--motion-out) both; }
-@media (prefers-reduced-motion: reduce) { .site-tab-content, .ai-answer-region { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .site-tab-content { animation: none !important; } }
 
 @media (min-width:900px) and (prefers-reduced-motion: no-preference) {
   @keyframes site-modal-enter { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }

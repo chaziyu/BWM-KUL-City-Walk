@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../../services/language';
-import { answerCount, clearAnswers } from '../../services/answer-cache';
 import { PHOTO_CACHE } from '../../services/offline-map';
 import type { OfflineMapState } from '../../services/useOfflineMap';
 const size = (bytes: number) => (bytes / 1024 / 1024).toFixed(1) + ' MB';
@@ -9,22 +8,19 @@ export function OfflineStorage({ offline }: { offline: OfflineMapState }) {
   const { pack, busy, progress, supported, online } = offline;
   const [estimate, setEstimate] = useState<StorageEstimate>();
   const [photos, setPhotos] = useState(0);
-  const [answers, setAnswers] = useState(answerCount);
   const [message, setMessage] = useState('');
   async function refresh() {
-    setAnswers(answerCount());
     try {
       setEstimate(await navigator.storage?.estimate?.());
       setPhotos(globalThis.caches && await caches.has(PHOTO_CACHE) ? (await (await caches.open(PHOTO_CACHE)).keys()).length : 0);
     } catch { /* Storage may be blocked in private browsing. */ }
   }
   useEffect(() => { void refresh(); }, [pack, busy]);
-  async function remove(kind: 'photos' | 'answers') {
+  async function removePhotos() {
     if (busy) return;
     setMessage('');
     try {
-      if (kind === 'photos') await caches.delete(PHOTO_CACHE);
-      else if (!clearAnswers()) throw new Error('Storage unavailable');
+      await caches.delete(PHOTO_CACHE);
       setMessage('Saved data cleared.');
     } catch { setMessage('Storage unavailable.'); }
     await refresh();
@@ -38,9 +34,8 @@ export function OfflineStorage({ offline }: { offline: OfflineMapState }) {
     {!supported && <small className="visit-note">{t('Open the installed or online production app to enable map downloads.')}</small>}
     {busy && !pack && <div><progress value={progress.done} max={progress.total || 1} /><p role="status">{progress.done}/{progress.total || '…'} {t('tiles')}</p><button className="ui-button ui-button--secondary" onClick={offline.cancel}>{t('Cancel')}</button></div>}
     <small className="visit-note">{t('Offline map shows roads, water, buildings and heritage markers; street labels and directions require internet.')}</small>
-    <div className="offline-setting-row"><div><strong>{t('Saved photos')}</strong><small>{photos} / 64</small></div><button className="ui-button ui-button--secondary" disabled={busy || !photos} onClick={() => void remove('photos')}>{t('Clear')}</button></div>
-    <div className="offline-setting-row"><div><strong>{t('Saved AI answers')}</strong><small>{answers} / 32</small></div><button className="ui-button ui-button--secondary" disabled={busy || !answers} onClick={() => void remove('answers')}>{t('Clear')}</button></div>
-    <small className="visit-note">{t('Clearing these caches does not delete your visits or preferences.')}</small>
+    <div className="offline-setting-row"><div><strong>{t('Saved photos')}</strong><small>{photos} / 64</small></div><button className="ui-button ui-button--secondary" disabled={busy || !photos} onClick={() => void removePhotos()}>{t('Clear')}</button></div>
+    <small className="visit-note">{t('Clearing saved photos does not delete your visits or preferences.')}</small>
     {(message || offline.message) && <p role="status" className="ui-copy">{t(message || offline.message)}</p>}
   </section>;
 }

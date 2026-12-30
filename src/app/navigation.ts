@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+export type ExplorerSection = 'search' | 'trails' | 'progress';
 export type PanelRoute = { kind: 'search' | 'trails' | 'progress' | 'help' } | { kind: 'site'; siteId: string } | null;
 export function parsePanel(hash: string): PanelRoute {
   const value = hash.replace(/^#\/?/, '');

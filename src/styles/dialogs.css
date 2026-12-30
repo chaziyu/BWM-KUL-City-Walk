@@ -103,13 +103,6 @@
 .help-panel .reading-size { gap: .75rem; }
 .help-credit { border-top: 1px solid var(--ui-border); padding-top: .75rem; margin-top: .5rem; font-size: .8125rem; line-height: 1.5; color: var(--ui-muted); }
 
-.ai-guide summary { color: var(--ui-primary); }
-.ai-guide__body { display: grid; gap: .65rem; margin-top: .75rem; }
-.ai-guide__body .ui-field-label { margin: 0; }
-.ai-guide__answer { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9375rem; line-height: 1.7; }
-.ai-verification { max-width: 100%; min-width: 0; overflow: hidden; }
-.ai-guide .visit-note { margin: 0; }
-
 /* Site detail chrome stays fixed; the body is the only scrolling surface. */
 .site-sheet .dialog-header { align-items: center; gap: .45rem; padding: .75rem 1rem; }
 .site-sheet .dialog-heading { flex: 1; min-width: 0; }
@@ -136,13 +129,6 @@
 .site-quick-facts dd { margin: .15rem 0 0; font-weight: 650; overflow-wrap: anywhere; }
 .site-sheet .visit-facts { font-size: .9375rem; }
 .site-sheet .site-source { margin-top: 1rem; }
-.site-sheet .ai-guide { border-top: 0; padding-top: 0; }
-.ai-questions { display: grid; gap: .45rem; }
-.ai-question { display: flex; align-items: center; justify-content: space-between; gap: .65rem; min-height: 48px; padding: .7rem .8rem; text-align: left; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); font-size: .9375rem; line-height: 1.45; }
-.ai-question[aria-pressed="true"] { background: var(--ui-surface-soft); border-color: var(--ui-primary); color: var(--ui-primary); }
-.ai-question span:first-child { min-width: 0; overflow-wrap: anywhere; }
-.ai-answer-region { border-left: 2px solid var(--ui-primary); padding: .65rem .8rem; background: var(--ui-surface-soft); }
-.ai-progress { color: var(--ui-muted) !important; }
 @media (max-width:899px) {
   .site-sheet.public-dialog[open] { height: min(74dvh, calc(100dvh - env(safe-area-inset-top) - .5rem)); max-height: none; }
   .site-sheet.public-dialog[open][data-sheet-size="expanded"] { height: min(94dvh, calc(100dvh - env(safe-area-inset-top) - .5rem)); }
@@ -156,7 +142,7 @@
   .site-sheet .site-support-actions { padding-block: .35rem; }
 }
 /* Desktop details use a native modal, independent of the catalogue sidebar. */
-.site-overview-grid, .site-overview-visual, .site-overview-copy, .site-discover-grid, .site-discover-quiz { min-width: 0; }
+.site-overview-grid, .site-overview-visual, .site-overview-copy { min-width: 0; }
 @media (max-width:899px) {
   .site-overview-grid { display: flex; flex-direction: column; }
   .site-overview-visual { display: contents; }
@@ -195,9 +181,6 @@
   .site-sheet .site-overview { margin-bottom: .35rem; }
   #site-panel-history { max-width: 74ch; margin-inline: auto; }
   #site-panel-history .reading-content img { display: block; max-height: 360px; width: auto; object-fit: contain; margin-inline: auto; }
-  .site-discover-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
-  .site-discover-quiz { border-left: 1px solid var(--ui-border); padding-left: 1.5rem; }
-  .site-discover-quiz .site-quiz { border-top: 0; padding-top: 0; }
   .site-sheet .site-support-actions { padding: .6rem 1.35rem; gap: .75rem; }
   .site-sheet .site-support-actions > * { min-height: 48px; }
 }
@@ -207,7 +190,7 @@
 
 .offline-settings .offline-setting-row { display: flex; justify-content: space-between; align-items: center; gap: .75rem; margin-block: .7rem; }
 .offline-setting-row > div { min-width: 0; }
-.offline-setting-row small, .ai-saved-label { display: block; color: var(--ui-muted); font-size: .75rem; margin-top: .2rem; }
+.offline-setting-row small { display: block; color: var(--ui-muted); font-size: .75rem; margin-top: .2rem; }
 .offline-settings progress { width: 100%; accent-color: var(--ui-primary); }
 .offline-map-notice { position: absolute; z-index: 500; left: .6rem; bottom: 3.5rem; max-width: calc(100% - 5rem); background: var(--ui-paper); color: var(--ui-ink); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); padding: .4rem .65rem; font-size: .8125rem; }
 .offline-map-notice button { color: var(--ui-primary); text-decoration: underline; min-height: 36px; }
