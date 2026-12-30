@@ -42,13 +42,13 @@ jobs:
           echo "version=${ID}-${VERSION_ID}" >> "$GITHUB_OUTPUT"
       - name: Cache Playwright browsers on Linux
         if: runner.os == 'Linux'
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.browser-platform.outputs.version }}-${{ hashFiles('node_modules/playwright-core/browsers.json') }}
       - name: Cache Playwright browsers on Windows
         if: runner.os == 'Windows'
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/AppData/Local/ms-playwright
           key: playwright-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('node_modules/playwright-core/browsers.json') }}
